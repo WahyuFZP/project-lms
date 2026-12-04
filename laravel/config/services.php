@@ -28,6 +28,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // CS number for the landing's floating button, digits with country code (62...). Empty hides the button.
+    'whatsapp' => [
+        'number' => env('WHATSAPP_NUMBER'),
+    ],
+
     'exam_engine' => [
         'url' => env('EXAM_ENGINE_URL', 'http://localhost:8080'),
         'private_key' => env('JWT_PRIVATE_KEY'), // base64 raw 64-byte Ed25519 secret key

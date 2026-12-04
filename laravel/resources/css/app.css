@@ -16,6 +16,13 @@
     /* Serif headings read like a printed exam booklet; the sans stays for UI and answers. */
     --font-display: 'Source Serif 4', ui-serif, Georgia, serif;
 
+    /* Landing: Montserrat for headlines, Plus Jakarta Sans (made for Jakarta's identity) for text. */
+    --font-heading: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-footer: var(--footer);
+    --color-footer-foreground: var(--footer-foreground);
+    --color-teal: var(--teal);
     --color-highlight: var(--highlight);
     --color-highlight-foreground: var(--highlight-foreground);
 
@@ -68,83 +75,91 @@
 }
 
 /*
- * 60-30-10: warm paper neutrals (60%), deep green surfaces such as the sidebar and
- * filled states (30%), amber for the one action or signal that matters on a screen (10%).
- * Amber is the "needs your attention" colour everywhere: main CTA, ragu-ragu, the timer chip.
+ * 60-30-10 from the reference: warm white and peach neutrals (60%), teal for surfaces
+ * and filled states (30%), orange for the one action or signal that matters (10%).
+ * Teal and orange are deepened slightly from the reference so text on them stays readable
+ * (white on teal and navy on orange both pass 4.5:1). Orange is still "needs attention":
+ * main CTA, ragu-ragu, the timer when time runs low.
  */
 :root {
-    --background: #faf8f3;
-    --foreground: #1a1f1c;
+    --background: #fffaf6;
+    --foreground: #1b1d3a;
     --card: #ffffff;
-    --card-foreground: #1a1f1c;
+    --card-foreground: #1b1d3a;
     --popover: #ffffff;
-    --popover-foreground: #1a1f1c;
-    --primary: #1f4d45;
-    --primary-foreground: #faf8f3;
-    --secondary: #e6efeb;
-    --secondary-foreground: #1f4d45;
-    --muted: #efebe2;
-    --muted-foreground: #5b625d;
-    --accent: #ece7dc;
-    --accent-foreground: #1a1f1c;
-    --highlight: #e8a33d;
-    --highlight-foreground: #1a1f1c;
-    --destructive: #b42318;
-    --destructive-foreground: #b42318;
-    --border: #e3ded2;
-    --input: #d8d2c4;
-    --ring: #1f4d45;
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.5rem;
-    --sidebar: #1f4d45;
-    --sidebar-foreground: #e9f0ec;
-    --sidebar-primary: #e8a33d;
-    --sidebar-primary-foreground: #1a1f1c;
-    --sidebar-accent: #2b6157;
-    --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #2e5e55;
-    --sidebar-ring: #e8a33d;
+    --popover-foreground: #1b1d3a;
+    --primary: #0b7f6b;
+    --primary-foreground: #ffffff;
+    --secondary: #e2f5f0;
+    --secondary-foreground: #0a5f51;
+    --muted: #f7efea;
+    --muted-foreground: #5d607a;
+    --accent: #fdece4;
+    --accent-foreground: #1b1d3a;
+    --footer: #1b1d3a;
+    --footer-foreground: #f3eee9;
+    --teal: #1fb59a; /* the reference's bright teal, for large shapes only, never behind text */
+    --highlight: #f26b3d;
+    --highlight-foreground: #1b1d3a;
+    --destructive: #c0301c;
+    --destructive-foreground: #c0301c;
+    --border: #efe4dd;
+    --input: #e4d8d0;
+    --ring: #1fb59a;
+    --chart-1: #0b7f6b;
+    --chart-2: #f26b3d;
+    --chart-3: #1fb59a;
+    --chart-4: #1b1d3a;
+    --chart-5: #f5a623;
+    --radius: 0.625rem;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #1b1d3a;
+    --sidebar-primary: #f26b3d;
+    --sidebar-primary-foreground: #1b1d3a;
+    --sidebar-accent: #e2f5f0;
+    --sidebar-accent-foreground: #0a5f51;
+    --sidebar-border: #efe4dd;
+    --sidebar-ring: #1fb59a;
 }
 
 .dark {
-    --background: #111714;
-    --foreground: #ece9e1;
-    --card: #18201c;
-    --card-foreground: #ece9e1;
-    --popover: #18201c;
-    --popover-foreground: #ece9e1;
-    --primary: #8fc7b6;
-    --primary-foreground: #0e1a17;
-    --secondary: #1d2d28;
-    --secondary-foreground: #cfe5dd;
-    --muted: #1f2925;
-    --muted-foreground: #a4ada7;
-    --accent: #232e29;
-    --accent-foreground: #ece9e1;
-    --highlight: #f0b254;
-    --highlight-foreground: #1a1f1c;
-    --destructive: #f2867a;
-    --destructive-foreground: #f2867a;
-    --border: #2a3530;
-    --input: #34413b;
-    --ring: #8fc7b6;
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: #142824;
-    --sidebar-foreground: #e3ece7;
-    --sidebar-primary: #f0b254;
-    --sidebar-primary-foreground: #1a1f1c;
-    --sidebar-accent: #1f3d36;
-    --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #24403a;
-    --sidebar-ring: #f0b254;
+    --background: #13152a;
+    --foreground: #f3eee9;
+    --card: #1b1e36;
+    --card-foreground: #f3eee9;
+    --popover: #1b1e36;
+    --popover-foreground: #f3eee9;
+    --primary: #2fc6a8;
+    --primary-foreground: #0c1d1a;
+    --secondary: #173a36;
+    --secondary-foreground: #c9efe6;
+    --muted: #22253f;
+    --muted-foreground: #a7aac0;
+    --accent: #2a2440;
+    --accent-foreground: #f3eee9;
+    --footer: #0c0e1f;
+    --footer-foreground: #f3eee9;
+    --teal: #2fc6a8;
+    --highlight: #ff8459;
+    --highlight-foreground: #1b1d3a;
+    --destructive: #ff8a78;
+    --destructive-foreground: #ff8a78;
+    --border: #2c2f4a;
+    --input: #383b58;
+    --ring: #2fc6a8;
+    --chart-1: #2fc6a8;
+    --chart-2: #ff8459;
+    --chart-3: #7fe0cb;
+    --chart-4: #f3eee9;
+    --chart-5: #f5b84a;
+    --sidebar: #171a31;
+    --sidebar-foreground: #e9e6f0;
+    --sidebar-primary: #ff8459;
+    --sidebar-primary-foreground: #1b1d3a;
+    --sidebar-accent: #173a36;
+    --sidebar-accent-foreground: #c9efe6;
+    --sidebar-border: #2c2f4a;
+    --sidebar-ring: #2fc6a8;
 }
 
 @layer base {
@@ -210,6 +225,28 @@
     animation: pop 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+@keyframes slant-in {
+    from {
+        opacity: 0;
+        transform: skewX(-12deg) translateY(40px);
+    }
+}
+
+@keyframes float {
+    to {
+        transform: translateY(-5px);
+    }
+}
+
+@utility animate-slant-in {
+    animation: slant-in 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Gentle bob on the hero's floating labels, the reference's floating chips. */
+@utility animate-float {
+    animation: float 3s ease-in-out infinite alternate;
+}
+
 @utility animate-cell {
     animation: cell-answer 400ms ease-out both;
 }
@@ -267,7 +304,40 @@ details[open]::details-content {
     }
 
     .reveal,
-    .reveal-bar {
+    .reveal-bar,
+    .animate-float {
         animation: none !important;
     }
+}
+
+/* Landing surfaces that light up under the pointer (the page feeds --x/--y). */
+.spotlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms ease;
+    background: radial-gradient(
+        360px circle at var(--x, 50%) var(--y, 50%),
+        color-mix(in oklab, var(--teal) 16%, transparent),
+        transparent 65%
+    );
+}
+
+.spotlight:hover::before {
+    opacity: 1;
+}
+
+/* Outlined index numbers that fill with the accent on hover. */
+.text-stroke {
+    color: transparent;
+    -webkit-text-stroke: 1.5px color-mix(in oklab, var(--foreground) 28%, transparent);
+    transition: color 300ms ease;
+}
+
+.group:hover .text-stroke {
+    color: color-mix(in oklab, var(--highlight) 25%, transparent);
 }

@@ -18,6 +18,12 @@ export default defineConfig({
                 bunny('Source Serif 4', {
                     weights: [600],
                 }),
+                bunny('Montserrat', {
+                    weights: [700, 800],
+                }),
+                bunny('Plus Jakarta Sans', {
+                    weights: [400, 500, 600, 700, 800],
+                }),
             ],
         }),
         inertia(),

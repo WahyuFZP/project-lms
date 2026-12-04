@@ -15,7 +15,7 @@ Route::get('/', function () {
         'minutes' => intdiv($b->duration_sec, 60),
         'sections' => json_decode($b->sections, true),
         'passingGrade' => json_decode($b->passing_grade, true),
-    ] : null]);
+    ] : null, 'whatsapp' => config('services.whatsapp.number')]);
 })->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {

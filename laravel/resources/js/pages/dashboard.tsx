@@ -1,13 +1,13 @@
-import { Form, Head, Link, usePage } from "@inertiajs/react";
-import { CalendarDays, ChevronRight, Clock, FileText } from "lucide-react";
-import { useEffect, useState } from "react";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { dashboard } from "@/routes";
-import { result, show } from "@/routes/exam";
-import { start } from "@/routes/tryouts";
-import type { Auth } from "@/types";
+import { Form, Head, Link, usePage } from '@inertiajs/react';
+import { CalendarDays, ChevronRight, Clock, FileText } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { dashboard } from '@/routes';
+import { result, show } from '@/routes/exam';
+import { start } from '@/routes/tryouts';
+import type { Auth } from '@/types';
 
 type Package = {
     id: number;
@@ -44,16 +44,16 @@ type Props = {
 };
 
 const FILTERS = [
-    ["all", "Semua"],
-    ["todo", "Belum dikerjakan"],
-    ["done", "Sudah dikerjakan"],
+    ['all', 'Semua'],
+    ['todo', 'Belum dikerjakan'],
+    ['done', 'Sudah dikerjakan'],
 ] as const;
 type Filter = (typeof FILTERS)[number][0];
 
 const fmt = (iso: string) =>
-    new Date(iso).toLocaleString("id-ID", {
-        dateStyle: "medium",
-        timeStyle: "short",
+    new Date(iso).toLocaleString('id-ID', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
     });
 
 export default function Dashboard({
@@ -64,11 +64,11 @@ export default function Dashboard({
     history,
 }: Props) {
     const { auth } = usePage<{ auth: Auth }>().props;
-    const [filter, setFilter] = useState<Filter>("all");
+    const [filter, setFilter] = useState<Filter>('all');
     const shown = packages.filter(
         (p) =>
-            filter === "all" ||
-            (filter === "done" ? p.attempts > 0 : p.attempts === 0),
+            filter === 'all' ||
+            (filter === 'done' ? p.attempts > 0 : p.attempts === 0),
     );
 
     return (
@@ -78,7 +78,7 @@ export default function Dashboard({
                 <header className="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-semibold sm:text-3xl">
-                            Halo, {auth.user.name.split(" ")[0]}
+                            Halo, {auth.user.name.split(' ')[0]}
                         </h1>
                         <p className="mt-1 text-muted-foreground">
                             Kerjakan satu paket, lalu pelajari pembahasannya
@@ -87,15 +87,15 @@ export default function Dashboard({
                     </div>
                     <p
                         className={cn(
-                            "rounded-md border px-3 py-1.5 text-sm",
+                            'rounded-md border px-3 py-1.5 text-sm',
                             attemptsLeft === 0 &&
-                                "border-destructive/40 text-destructive",
+                                'border-destructive/40 text-destructive',
                         )}
                     >
-                        Sisa kuota{" "}
+                        Sisa kuota{' '}
                         <span className="font-semibold tabular-nums">
                             {attemptsLeft}
-                        </span>{" "}
+                        </span>{' '}
                         kali
                     </p>
                 </header>
@@ -142,8 +142,8 @@ export default function Dashboard({
                     {shown.length === 0 ? (
                         <p className="mt-6 rounded-lg border border-dashed p-8 text-center text-muted-foreground">
                             {packages.length === 0
-                                ? "Belum ada paket try-out yang terbit."
-                                : "Tidak ada paket di kategori ini."}
+                                ? 'Belum ada paket try-out yang terbit.'
+                                : 'Tidak ada paket di kategori ini.'}
                         </p>
                     ) : (
                         <ul
@@ -223,11 +223,11 @@ function PassLabel({ passed }: { passed: boolean }) {
     return (
         <span
             className={cn(
-                "text-xs font-medium",
-                passed ? "text-primary" : "text-destructive",
+                'text-xs font-medium',
+                passed ? 'text-primary' : 'text-destructive',
             )}
         >
-            {passed ? "Lolos" : "Belum lolos"}
+            {passed ? 'Lolos' : 'Belum lolos'}
         </span>
     );
 }
@@ -239,15 +239,15 @@ function Navigator({
     className,
 }: {
     filled: number;
-    tone: "primary" | "highlight";
+    tone: 'primary' | 'highlight';
     className?: string;
 }) {
     return (
         <div
             aria-hidden
             className={cn(
-                "grid h-full grid-cols-10 content-center gap-1 p-4",
-                tone === "primary" ? "bg-secondary" : "bg-highlight/15",
+                'grid h-full grid-cols-10 content-center gap-1 p-4',
+                tone === 'primary' ? 'bg-secondary' : 'bg-highlight/15',
                 className,
             )}
         >
@@ -255,12 +255,12 @@ function Navigator({
                 <span
                     key={i}
                     className={cn(
-                        "aspect-square rounded-[3px] border",
+                        'aspect-square rounded-[3px] border',
                         i < filled
-                            ? tone === "primary"
-                                ? "border-primary bg-primary"
-                                : "border-highlight bg-highlight"
-                            : "border-foreground/10 bg-card",
+                            ? tone === 'primary'
+                                ? 'border-primary bg-primary'
+                                : 'border-highlight bg-highlight'
+                            : 'border-foreground/10 bg-card',
                     )}
                 />
             ))}
@@ -330,7 +330,7 @@ function useCountdown(deadline: string): string {
     }, []);
 
     const s = Math.max(0, Math.floor((Date.parse(deadline) - now) / 1000));
-    const pad = (n: number) => String(n).padStart(2, "0");
+    const pad = (n: number) => String(n).padStart(2, '0');
 
     return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
 }
@@ -353,7 +353,7 @@ function PackageCard({
             <div className="relative h-32">
                 <Navigator
                     filled={done ? 30 : 0}
-                    tone={event ? "highlight" : "primary"}
+                    tone={event ? 'highlight' : 'primary'}
                     className="pt-11"
                 />
                 <span className="absolute top-3 left-3 rounded bg-foreground/80 px-2 py-0.5 text-xs font-medium text-background">
@@ -368,7 +368,7 @@ function PackageCard({
                         ) : (
                             <FileText aria-hidden className="size-3.5" />
                         )}
-                        {event ? "Try-out akbar" : "Paket latihan"}
+                        {event ? 'Try-out akbar' : 'Paket latihan'}
                     </p>
                     <h3 className="mt-1 font-semibold">{p.name}</h3>
                 </div>
@@ -387,7 +387,7 @@ function PackageCard({
                         {done ? (
                             <>
                                 <span className="text-muted-foreground">
-                                    Skor terbaik{" "}
+                                    Skor terbaik{' '}
                                 </span>
                                 <span className="font-semibold tabular-nums">
                                     {p.best}
@@ -408,7 +408,7 @@ function PackageCard({
                                 <>
                                     <Button
                                         size="sm"
-                                        variant={done ? "outline" : "default"}
+                                        variant={done ? 'outline' : 'default'}
                                         disabled={
                                             processing ||
                                             noQuota ||
@@ -417,11 +417,11 @@ function PackageCard({
                                     >
                                         {!p.startable
                                             ? notYet
-                                                ? "Belum dibuka"
-                                                : "Sudah ditutup"
+                                                ? 'Belum dibuka'
+                                                : 'Sudah ditutup'
                                             : done
-                                              ? "Ulangi"
-                                              : "Mulai"}
+                                              ? 'Ulangi'
+                                              : 'Mulai'}
                                     </Button>
                                     <InputError message={errors.start} />
                                 </>
@@ -435,5 +435,5 @@ function PackageCard({
 }
 
 Dashboard.layout = {
-    breadcrumbs: [{ title: "Try-out", href: dashboard() }],
+    breadcrumbs: [{ title: 'Try-out', href: dashboard() }],
 };
