@@ -1,0 +1,139 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class TryoutTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private string $publicKey;
+
+    private int $package;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        DB::unprepared(file_get_contents(database_path('sql/seed_skd.sql')));
+        $this->package = (int) DB::table('exam_packages')->value('id');
+        $pair = sodium_crypto_sign_keypair();
+        $this->publicKey = sodium_crypto_sign_publickey($pair);
+        config(['services.exam_engine.private_key' => base64_encode(sodium_crypto_sign_secretkey($pair))]);
+    }
+
+    private function userWithQuota(int $attempts, string $expires = '+30 days'): User
+    {
+        $user = User::factory()->create();
+        DB::table('entitlements')->insert([
+            'user_id' => $user->id, 'attempts_left' => $attempts, 'expires_at' => now()->modify($expires),
+        ]);
+
+        return $user;
+    }
+
+    private function attemptsLeft(User $user): int
+    {
+        return (int) DB::table('entitlements')->where('user_id', $user->id)->sum('attempts_left');
+    }
+
+    public function test_start_spends_one_attempt_and_opens_a_100_minute_session(): void
+    {
+        $user = $this->userWithQuota(2);
+
+        $response = $this->actingAs($user)->post(route('tryouts.start', $this->package));
+
+        $session = DB::table('exam_sessions')->where('user_id', $user->id)->sole();
+        $response->assertRedirect(route('exam.show', $session->id));
+        $this->assertSame(1, $this->attemptsLeft($user));
+        $this->assertSame('active', $session->status);
+        $minutes = (strtotime($session->deadline_at) - strtotime($session->started_at)) / 60;
+        $this->assertEqualsWithDelta(100, $minutes, 0.1);
+    }
+
+    public function test_start_without_quota_is_refused(): void
+    {
+        foreach ([$this->userWithQuota(0), $this->userWithQuota(5, '-1 day')] as $user) {
+            $this->actingAs($user)->post(route('tryouts.start', $this->package))->assertSessionHasErrors('start');
+            $this->assertSame(0, DB::table('exam_sessions')->where('user_id', $user->id)->count());
+        }
+    }
+
+    public function test_start_with_an_active_session_resumes_it_without_spending_quota(): void
+    {
+        $user = $this->userWithQuota(3);
+        $this->actingAs($user)->post(route('tryouts.start', $this->package));
+        $first = DB::table('exam_sessions')->where('user_id', $user->id)->value('id');
+
+        $this->actingAs($user)->post(route('tryouts.start', $this->package))->assertRedirect(route('exam.show', $first));
+
+        $this->assertSame(2, $this->attemptsLeft($user));
+    }
+
+    public function test_start_unknown_package_is_404(): void
+    {
+        $this->actingAs($this->userWithQuota(1))->post(route('tryouts.start', 999))->assertNotFound();
+    }
+
+    public function test_exam_page_carries_a_token_the_engine_can_verify(): void
+    {
+        $user = $this->userWithQuota(1);
+        $this->actingAs($user)->post(route('tryouts.start', $this->package));
+        $session = DB::table('exam_sessions')->where('user_id', $user->id)->sole();
+
+        $response = $this->get(route('exam.show', $session->id))->assertInertia(fn (Assert $page) => $page
+            ->component('exam')
+            ->where('sessionId', $session->id));
+        $token = $response->inertiaPage()['props']['token'];
+
+        [$header, $payload, $sig] = explode('.', $token);
+        $decode = fn ($s) => base64_decode(strtr($s, '-_', '+/'));
+        $this->assertTrue(sodium_crypto_sign_verify_detached($decode($sig), "$header.$payload", $this->publicKey));
+        $this->assertSame('EdDSA', json_decode($decode($header))->alg);
+        $claims = json_decode($decode($payload));
+        $this->assertSame($session->id, $claims->sid);
+        $this->assertSame((string) $user->id, $claims->sub);
+        $this->assertSame(strtotime($session->deadline_at) + 600, $claims->exp);
+    }
+
+    public function test_other_users_cannot_open_a_session(): void
+    {
+        $owner = $this->userWithQuota(1);
+        $this->actingAs($owner)->post(route('tryouts.start', $this->package));
+        $sid = DB::table('exam_sessions')->where('user_id', $owner->id)->value('id');
+
+        $this->actingAs(User::factory()->create())->get(route('exam.show', $sid))->assertNotFound();
+        $this->get(route('exam.result', $sid))->assertNotFound();
+    }
+
+    public function test_result_waits_for_submit_then_shows_scores(): void
+    {
+        $user = $this->userWithQuota(1);
+        $this->actingAs($user)->post(route('tryouts.start', $this->package));
+        $sid = DB::table('exam_sessions')->where('user_id', $user->id)->value('id');
+
+        $this->get(route('exam.result', $sid))->assertRedirect(route('exam.show', $sid));
+
+        // What the Go engine writes on submit.
+        DB::table('exam_results')->insert([
+            'session_id' => $sid, 'scores' => json_encode(['TWK' => 70, 'TIU' => 85, 'TKP' => 160]),
+            'total' => 315, 'passed' => false, 'per_topic' => '{}',
+        ]);
+        DB::table('exam_sessions')->where('id', $sid)->update(['status' => 'submitted', 'submitted_at' => now()]);
+
+        $this->get(route('exam.show', $sid))->assertRedirect(route('exam.result', $sid));
+        $this->get(route('exam.result', $sid))->assertInertia(fn (Assert $page) => $page
+            ->component('exam-result')
+            ->where('total', 315)
+            ->where('passed', false)
+            ->where('passingGrade.TKP', 166)
+            ->where('sections', ['TWK', 'TIU', 'TKP']));
+        $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+            ->where('activeSessionId', null)
+            ->has('history', 1));
+    }
+}

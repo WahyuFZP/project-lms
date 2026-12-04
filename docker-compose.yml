@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lms
+      POSTGRES_PASSWORD: lms
+      POSTGRES_DB: lms
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "lms"]
+      interval: 2s
+      retries: 15
+
+  web:
+    build: ./laravel
+    command: php artisan serve --host 0.0.0.0 --port 8000
+    # vendor/ lives in a volume: reading it through the Windows bind mount made every request take ~12 s.
+    volumes: ["./laravel:/app", "vendor:/app/vendor"]
+    # All config (DB, JWT_PRIVATE_KEY, EXAM_ENGINE_URL) is in laravel/.env: `artisan serve` drops other env vars.
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  engine:
+    build: ./engine
+    environment:
+      DATABASE_URL: postgres://lms:lms@db:5432/lms
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-} # from "docker compose run --rm dev keygen", kept in .env
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:8000}
+    ports: ["8080:8080"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  dev:
+    build: { context: ./engine, target: build }
+    entrypoint: ["/out/dev"]
+    environment:
+      DATABASE_URL: postgres://lms:lms@db:5432/lms
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:-}
+    profiles: [tools]
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  vendor:

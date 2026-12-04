@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Support\ExamToken;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class TryoutController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $userId = $request->user()->id;
+
+        return Inertia::render('dashboard', [
+            'packages' => DB::select('
+                SELECT p.id, p.name, b.duration_sec, COUNT(pq.question_id) AS question_count
+                FROM exam_packages p
+                JOIN blueprints b ON b.id = p.blueprint_id
+                LEFT JOIN package_questions pq ON pq.package_id = p.id
+                GROUP BY p.id, b.duration_sec ORDER BY p.id'),
+            'attemptsLeft' => (int) DB::table('entitlements')
+                ->where('user_id', $userId)->where('expires_at', '>', now())->sum('attempts_left'),
+            'activeSessionId' => $this->activeSessionId($userId),
+            'history' => DB::select('
+                SELECT s.id, p.name, s.submitted_at, r.total, r.passed
+                FROM exam_sessions s
+                JOIN exam_packages p ON p.id = s.package_id
+                JOIN exam_results r ON r.session_id = s.id
+                WHERE s.user_id = ? ORDER BY s.submitted_at DESC LIMIT 10', [$userId]),
+        ]);
+    }
+
+    public function start(Request $request, int $package): RedirectResponse
+    {
+        $userId = $request->user()->id;
+        abort_unless(DB::table('exam_packages')->where('id', $package)->exists(), 404);
+
+        if ($active = $this->activeSessionId($userId)) {
+            return to_route('exam.show', $active);
+        }
+
+        try {
+            $sessionId = DB::transaction(function () use ($userId, $package) {
+                // Quota is spent when the attempt starts, not on submit (PRD).
+                $entitlement = DB::table('entitlements')
+                    ->where('user_id', $userId)->where('attempts_left', '>', 0)->where('expires_at', '>', now())
+                    ->orderBy('expires_at')->lockForUpdate()->first();
+                if (! $entitlement) {
+                    return null;
+                }
+                DB::table('entitlements')->where('id', $entitlement->id)->decrement('attempts_left');
+
+                $sessionId = (string) Str::ulid();
+                DB::insert('
+                    INSERT INTO exam_sessions (id, user_id, package_id, deadline_at, option_seed)
+                    SELECT ?, ?, p.id, now() + make_interval(secs => b.duration_sec), ?
+                    FROM exam_packages p JOIN blueprints b ON b.id = p.blueprint_id WHERE p.id = ?',
+                    [$sessionId, $userId, random_int(1, PHP_INT_MAX), $package]);
+
+                return $sessionId;
+            });
+        } catch (UniqueConstraintViolationException) {
+            // A parallel start won the one-active-session race; the quota decrement was rolled back.
+            return to_route('exam.show', $this->activeSessionId($userId));
+        }
+
+        if (! $sessionId) {
+            return back()->withErrors(['start' => 'Kuota try-out kamu habis atau sudah kedaluwarsa.']);
+        }
+
+        return to_route('exam.show', $sessionId);
+    }
+
+    public function show(Request $request, string $session): Response|RedirectResponse
+    {
+        $row = $this->ownedSession($request, $session);
+        if ($row->status === 'submitted') {
+            return to_route('exam.result', $session);
+        }
+
+        return Inertia::render('exam', [
+            'sessionId' => $session,
+            'packageName' => $row->name,
+            'token' => ExamToken::sign($session, $request->user()->id, Carbon::parse($row->deadline_at)),
+            'engineUrl' => config('services.exam_engine.url'),
+            'watermark' => $request->user()->email,
+        ]);
+    }
+
+    public function result(Request $request, string $session): Response|RedirectResponse
+    {
+        $row = $this->ownedSession($request, $session);
+        $result = DB::table('exam_results')->where('session_id', $session)->first();
+        if (! $result) {
+            return to_route('exam.show', $session);
+        }
+
+        return Inertia::render('exam-result', [
+            'packageName' => $row->name,
+            'scores' => json_decode($result->scores, true),
+            'passingGrade' => json_decode($row->passing_grade, true),
+            // jsonb sorts object keys; the blueprint's sections array keeps the official TWK → TIU → TKP order.
+            'sections' => array_column(json_decode($row->sections, true), 'section'),
+            'total' => $result->total,
+            'passed' => $result->passed,
+        ]);
+    }
+
+    private function activeSessionId(int $userId): ?string
+    {
+        return DB::table('exam_sessions')->where('user_id', $userId)->where('status', 'active')->value('id');
+    }
+
+    private function ownedSession(Request $request, string $session): object
+    {
+        $row = DB::table('exam_sessions as s')
+            ->join('exam_packages as p', 'p.id', '=', 's.package_id')
+            ->join('blueprints as b', 'b.id', '=', 'p.blueprint_id')
+            ->where('s.id', $session)->where('s.user_id', $request->user()->id)
+            ->first(['s.status', 's.deadline_at', 'p.name', 'b.passing_grade', 'b.sections']);
+        abort_unless($row, 404);
+
+        return $row;
+    }
+}

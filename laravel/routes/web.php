@@ -1,0 +1,15 @@
+<?php
+
+use App\Http\Controllers\TryoutController;
+use Illuminate\Support\Facades\Route;
+
+Route::inertia('/', 'welcome')->name('home');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('dashboard', [TryoutController::class, 'index'])->name('dashboard');
+    Route::post('tryouts/{package}/start', [TryoutController::class, 'start'])->whereNumber('package')->name('tryouts.start');
+    Route::get('exam/{session}', [TryoutController::class, 'show'])->name('exam.show');
+    Route::get('exam/{session}/result', [TryoutController::class, 'result'])->name('exam.result');
+});
+
+require __DIR__.'/settings.php';
