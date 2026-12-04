@@ -20,11 +20,14 @@ class TryoutController extends Controller
 
         return Inertia::render('dashboard', [
             'packages' => DB::select('
-                SELECT p.id, p.name, b.duration_sec, COUNT(pq.question_id) AS question_count
+                SELECT p.id, p.name, b.duration_sec, COUNT(pq.question_id) AS question_count,
+                       e.id AS event_id, e.opens_at, e.closes_at,
+                       e.id IS NULL OR (now() >= e.opens_at AND now() < e.closes_at) AS startable
                 FROM exam_packages p
                 JOIN blueprints b ON b.id = p.blueprint_id
+                LEFT JOIN events e ON e.package_id = p.id
                 LEFT JOIN package_questions pq ON pq.package_id = p.id
-                GROUP BY p.id, b.duration_sec ORDER BY p.id'),
+                GROUP BY p.id, b.duration_sec, e.id ORDER BY e.id IS NULL, p.id'),
             'attemptsLeft' => (int) DB::table('entitlements')
                 ->where('user_id', $userId)->where('expires_at', '>', now())->sum('attempts_left'),
             'activeSessionId' => $this->activeSessionId($userId),
@@ -44,6 +47,11 @@ class TryoutController extends Controller
 
         if ($active = $this->activeSessionId($userId)) {
             return to_route('exam.show', $active);
+        }
+
+        if (DB::table('events')->where('package_id', $package)
+            ->whereRaw('NOT (now() >= opens_at AND now() < closes_at)')->exists()) {
+            return back()->withErrors(['start' => 'Try-out akbar ini hanya bisa dimulai selama jadwalnya berlangsung.']);
         }
 
         try {
@@ -111,6 +119,7 @@ class TryoutController extends Controller
             'sections' => array_column(json_decode($row->sections, true), 'section'),
             'total' => $result->total,
             'passed' => $result->passed,
+            'reviewOpensAt' => $row->review_locked ? $row->review_opens_at : null,
         ]);
     }
 
@@ -120,6 +129,10 @@ class TryoutController extends Controller
         // Keys and weights leave the server only after the session is scored.
         if ($row->status !== 'submitted') {
             return to_route('exam.show', $session);
+        }
+        // Try-out akbar: keys stay hidden until the event's review time, so they can't leak to people still taking it.
+        if ($row->review_locked) {
+            return to_route('exam.result', $session);
         }
 
         $options = collect(DB::select('
@@ -165,8 +178,10 @@ class TryoutController extends Controller
         $row = DB::table('exam_sessions as s')
             ->join('exam_packages as p', 'p.id', '=', 's.package_id')
             ->join('blueprints as b', 'b.id', '=', 'p.blueprint_id')
+            ->leftJoin('events as e', 'e.package_id', '=', 's.package_id')
             ->where('s.id', $session)->where('s.user_id', $request->user()->id)
-            ->first(['s.status', 's.deadline_at', 's.package_id', 'p.name', 'b.passing_grade', 'b.sections']);
+            ->first(['s.status', 's.deadline_at', 's.package_id', 'p.name', 'b.passing_grade', 'b.sections',
+                'e.review_opens_at', DB::raw('COALESCE(now() < e.review_opens_at, false) AS review_locked')]);
         abort_unless($row, 404);
 
         return $row;

@@ -21,6 +21,13 @@ services:
     depends_on:
       db: { condition: service_healthy }
 
+  scheduler: # runs rankings:compute every 5 minutes
+    build: ./laravel
+    command: php artisan schedule:work
+    volumes: ["./laravel:/app", "vendor:/app/vendor"]
+    depends_on:
+      db: { condition: service_healthy }
+
   engine:
     build: ./engine
     environment:

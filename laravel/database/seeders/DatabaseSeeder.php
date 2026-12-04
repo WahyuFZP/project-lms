@@ -15,6 +15,32 @@ class DatabaseSeeder extends Seeder
     {
         DB::unprepared(file_get_contents(database_path('sql/seed_skd.sql')));
 
+        // Placeholder list: the real top 5–10 SKB formations are still an open question in the PRD.
+        DB::table('formations')->insert(array_map(fn ($f) => ['code' => $f[0], 'name' => $f[1]], [
+            ['PK', 'Pranata Komputer Ahli Pertama'],
+            ['AKP', 'Analis Kebijakan Ahli Pertama'],
+            ['GURU', 'Guru Ahli Pertama'],
+            ['PERAWAT', 'Perawat Ahli Pertama'],
+            ['AUDITOR', 'Auditor Ahli Pertama'],
+        ]));
+
+        // A try-out akbar that is open now, reusing the SKD question set.
+        $akbar = DB::table('exam_packages')->insertGetId([
+            'blueprint_id' => DB::table('blueprints')->value('id'),
+            'name' => 'Try-out Akbar Desember 2026',
+        ]);
+        DB::insert('INSERT INTO package_questions (package_id, question_id, section, position)
+            SELECT ?, question_id, section, position FROM package_questions
+            WHERE package_id = (SELECT MIN(id) FROM exam_packages)', [$akbar]);
+        DB::table('events')->insert([
+            'package_id' => $akbar,
+            'name' => 'Try-out Akbar Desember 2026',
+            'opens_at' => now()->subHour(),
+            'closes_at' => now()->addDays(3),
+            // after the last possible attempt (closes_at + 100 min) has ended
+            'review_opens_at' => now()->addDays(3)->addHours(2),
+        ]);
+
         $user = User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',

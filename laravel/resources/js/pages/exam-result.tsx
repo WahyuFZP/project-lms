@@ -11,6 +11,7 @@ type Props = {
     sections: string[];
     total: number;
     passed: boolean;
+    reviewOpensAt: string | null;
 };
 
 export default function ExamResult({
@@ -21,6 +22,7 @@ export default function ExamResult({
     sections,
     total,
     passed,
+    reviewOpensAt,
 }: Props) {
     return (
         <>
@@ -82,9 +84,20 @@ export default function ExamResult({
                 </table>
 
                 <div className="flex flex-wrap gap-2">
-                    <Button asChild>
-                        <Link href={review(sessionId)}>Lihat pembahasan</Link>
-                    </Button>
+                    {reviewOpensAt ? (
+                        <p className="w-full text-sm text-muted-foreground">
+                            Pembahasan try-out akbar dibuka{' '}
+                            {new Date(reviewOpensAt).toLocaleString('id-ID', {
+                                dateStyle: 'medium',
+                                timeStyle: 'short',
+                            })}
+                            , setelah semua peserta selesai.
+                        </p>
+                    ) : (
+                        <Button asChild>
+                            <Link href={review(sessionId)}>Lihat pembahasan</Link>
+                        </Button>
+                    )}
                     <Button asChild variant="outline">
                         <Link href={dashboard()}>Kembali ke daftar try-out</Link>
                     </Button>

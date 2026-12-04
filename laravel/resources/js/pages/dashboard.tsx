@@ -10,7 +10,17 @@ type Package = {
     name: string;
     duration_sec: number;
     question_count: number;
+    event_id: number | null;
+    opens_at: string | null;
+    closes_at: string | null;
+    startable: boolean;
 };
+
+const fmt = (iso: string) =>
+    new Date(iso).toLocaleString('id-ID', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+    });
 type Attempt = {
     id: string;
     name: string;
@@ -74,6 +84,12 @@ export default function Dashboard({
                                             {Math.round(p.duration_sec / 60)}{' '}
                                             menit
                                         </p>
+                                        {p.event_id && p.opens_at && p.closes_at && (
+                                            <p className="text-sm text-muted-foreground">
+                                                Try-out akbar · {fmt(p.opens_at)} –{' '}
+                                                {fmt(p.closes_at)}
+                                            </p>
+                                        )}
                                     </div>
                                     {!activeSessionId && (
                                         <Form {...start.form(p.id)}>
@@ -82,7 +98,8 @@ export default function Dashboard({
                                                     <Button
                                                         disabled={
                                                             processing ||
-                                                            attemptsLeft === 0
+                                                            attemptsLeft === 0 ||
+                                                            !p.startable
                                                         }
                                                     >
                                                         Mulai

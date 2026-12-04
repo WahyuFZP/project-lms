@@ -19,9 +19,11 @@ export default function Profile(
     {
         mustVerifyEmail,
         status,
+        formations,
     }: {
         mustVerifyEmail: boolean;
         status?: string;
+        formations: { id: number; name: string }[];
     },
 ) {
     const { auth } = usePage<PageProps>().props;
@@ -84,6 +86,41 @@ export default function Profile(
                                 <InputError
                                     className="mt-2"
                                     message={errors.email}
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="target_formation_id">
+                                    Formasi target
+                                </Label>
+                                <select
+                                    id="target_formation_id"
+                                    name="target_formation_id"
+                                    defaultValue={
+                                        (auth.user.target_formation_id as
+                                            | number
+                                            | null) ?? ''
+                                    }
+                                    aria-describedby="formation-hint"
+                                    className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                >
+                                    <option value="">Belum dipilih</option>
+                                    {formations.map((f) => (
+                                        <option key={f.id} value={f.id}>
+                                            {f.name}
+                                        </option>
+                                    ))}
+                                </select>
+                                <p
+                                    id="formation-hint"
+                                    className="text-sm text-muted-foreground"
+                                >
+                                    Dipakai untuk ranking per formasi di
+                                    try-out akbar.
+                                </p>
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.target_formation_id}
                                 />
                             </div>
 
