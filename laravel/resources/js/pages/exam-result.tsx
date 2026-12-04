@@ -1,8 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
+import { review } from '@/routes/exam';
 
 type Props = {
+    sessionId: string;
     packageName: string;
     scores: Record<string, number>;
     passingGrade: Record<string, number>;
@@ -12,6 +14,7 @@ type Props = {
 };
 
 export default function ExamResult({
+    sessionId,
     packageName,
     scores,
     passingGrade,
@@ -78,9 +81,14 @@ export default function ExamResult({
                     </tbody>
                 </table>
 
-                <Button asChild variant="outline" className="self-start">
-                    <Link href={dashboard()}>Kembali ke daftar try-out</Link>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                    <Button asChild>
+                        <Link href={review(sessionId)}>Lihat pembahasan</Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                        <Link href={dashboard()}>Kembali ke daftar try-out</Link>
+                    </Button>
+                </div>
             </div>
         </>
     );

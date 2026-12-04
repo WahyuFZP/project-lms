@@ -108,6 +108,34 @@ class TryoutTest extends TestCase
 
         $this->actingAs(User::factory()->create())->get(route('exam.show', $sid))->assertNotFound();
         $this->get(route('exam.result', $sid))->assertNotFound();
+        $this->get(route('exam.review', $sid))->assertNotFound();
+    }
+
+    public function test_review_shows_keys_only_after_submit(): void
+    {
+        $user = $this->userWithQuota(1);
+        $this->actingAs($user)->post(route('tryouts.start', $this->package));
+        $sid = DB::table('exam_sessions')->where('user_id', $user->id)->value('id');
+        $first = DB::table('package_questions')->where('package_id', $this->package)->orderBy('position')->value('question_id');
+        $wrong = DB::table('question_options')->where('question_id', $first)->where('weight', 0)->value('id');
+        DB::table('exam_answers')->insert(['session_id' => $sid, 'question_id' => $first, 'option_id' => $wrong, 'flagged' => true, 'seq' => 1]);
+
+        $this->get(route('exam.review', $sid))->assertRedirect(route('exam.show', $sid));
+
+        DB::table('exam_sessions')->where('id', $sid)->update(['status' => 'submitted', 'submitted_at' => now()]);
+
+        $this->get(route('exam.review', $sid))->assertInertia(fn (Assert $page) => $page
+            ->component('exam-review')
+            ->has('questions', 110)
+            ->where('questions.0.number', 1)
+            ->where('questions.0.section', 'TWK')
+            ->where('questions.0.chosen', $wrong)
+            ->where('questions.0.flagged', true)
+            ->where('questions.0.options.0.label', 'A')
+            ->where('questions.0.options.0.weight', 5)
+            ->where('questions.0.explanation.text', fn ($t) => str_contains($t, 'opsi A'))
+            ->where('questions.1.chosen', null)
+            ->where('questions.109.section', 'TKP'));
     }
 
     public function test_result_waits_for_submit_then_shows_scores(): void

@@ -13,8 +13,12 @@ SELECT id, 'Try-out SKD #1' FROM blueprints WHERE name = 'SKD Umum 2026';
 WITH s(section, n, offset_pos) AS (
     VALUES ('TWK', 30, 0), ('TIU', 35, 30), ('TKP', 45, 65)
 ), q AS (
-    INSERT INTO questions (topic_id, body, status)
-    SELECT t.id, jsonb_build_object('text', s.section || ' soal ' || g), 'published'
+    INSERT INTO questions (topic_id, body, explanation, status)
+    SELECT t.id, jsonb_build_object('text', s.section || ' soal ' || g),
+           jsonb_build_object('text', CASE WHEN s.section = 'TKP'
+               THEN 'Contoh pembahasan: opsi A paling menunjukkan sikap pelayanan publik, jadi bernilai 5.'
+               ELSE 'Contoh pembahasan: jawaban yang benar adalah opsi A.' END),
+           'published'
     FROM s JOIN topics t ON t.type = s.section, generate_series(1, s.n) g
     RETURNING id, topic_id
 ), numbered AS (

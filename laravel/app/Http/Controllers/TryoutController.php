@@ -103,6 +103,7 @@ class TryoutController extends Controller
         }
 
         return Inertia::render('exam-result', [
+            'sessionId' => $session,
             'packageName' => $row->name,
             'scores' => json_decode($result->scores, true),
             'passingGrade' => json_decode($row->passing_grade, true),
@@ -110,6 +111,47 @@ class TryoutController extends Controller
             'sections' => array_column(json_decode($row->sections, true), 'section'),
             'total' => $result->total,
             'passed' => $result->passed,
+        ]);
+    }
+
+    public function review(Request $request, string $session): Response|RedirectResponse
+    {
+        $row = $this->ownedSession($request, $session);
+        // Keys and weights leave the server only after the session is scored.
+        if ($row->status !== 'submitted') {
+            return to_route('exam.show', $session);
+        }
+
+        $options = collect(DB::select('
+            SELECT o.id, o.question_id, o.label, o.body, o.weight
+            FROM question_options o
+            JOIN package_questions pq ON pq.question_id = o.question_id
+            WHERE pq.package_id = ?
+            ORDER BY o.question_id, o.label', [$row->package_id]))
+            ->map(fn ($o) => [...(array) $o, 'body' => json_decode($o->body, true)])
+            ->groupBy('question_id');
+
+        $questions = array_map(fn ($q) => [
+            'id' => $q->id,
+            'number' => $q->position,
+            'section' => $q->section,
+            'body' => json_decode($q->body, true),
+            'explanation' => json_decode($q->explanation ?? 'null', true),
+            'chosen' => $q->option_id,
+            'flagged' => (bool) $q->flagged,
+            'options' => $options[$q->id]->map(fn ($o) => collect($o)->except('question_id'))->values(),
+        ], DB::select('
+            SELECT pq.position, pq.section, q.id, q.body, q.explanation, a.option_id, a.flagged
+            FROM package_questions pq
+            JOIN questions q ON q.id = pq.question_id
+            LEFT JOIN exam_answers a ON a.question_id = q.id AND a.session_id = ?
+            WHERE pq.package_id = ?
+            ORDER BY pq.position', [$session, $row->package_id]));
+
+        return Inertia::render('exam-review', [
+            'sessionId' => $session,
+            'packageName' => $row->name,
+            'questions' => $questions,
         ]);
     }
 
@@ -124,7 +166,7 @@ class TryoutController extends Controller
             ->join('exam_packages as p', 'p.id', '=', 's.package_id')
             ->join('blueprints as b', 'b.id', '=', 'p.blueprint_id')
             ->where('s.id', $session)->where('s.user_id', $request->user()->id)
-            ->first(['s.status', 's.deadline_at', 'p.name', 'b.passing_grade', 'b.sections']);
+            ->first(['s.status', 's.deadline_at', 's.package_id', 'p.name', 'b.passing_grade', 'b.sections']);
         abort_unless($row, 404);
 
         return $row;

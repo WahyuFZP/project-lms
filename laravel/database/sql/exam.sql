@@ -8,11 +8,12 @@ CREATE TABLE topics (
 );
 
 CREATE TABLE questions (
-    id       bigserial PRIMARY KEY,
-    topic_id bigint NOT NULL REFERENCES topics (id),
-    body     jsonb NOT NULL,
-    status   text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'review', 'published')),
-    version  int NOT NULL DEFAULT 1
+    id          bigserial PRIMARY KEY,
+    topic_id    bigint NOT NULL REFERENCES topics (id),
+    body        jsonb NOT NULL,
+    explanation jsonb,  -- pembahasan; shown only after submit, never sent by the engine
+    status      text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'review', 'published')),
+    version     int NOT NULL DEFAULT 1
 );
 
 CREATE TABLE question_options (
