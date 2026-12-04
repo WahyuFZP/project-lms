@@ -1,5 +1,6 @@
-import { Link } from '@inertiajs/react';
-import { LayoutGrid, ListOrdered } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { FileQuestion, LayoutGrid, ListOrdered } from 'lucide-react';
+import QuestionController from '@/actions/App/Http/Controllers/Admin/QuestionController';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -14,7 +15,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as rankings } from '@/routes/rankings';
-import type { NavItem } from '@/types';
+import type { Auth, NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
@@ -30,6 +31,19 @@ const mainNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage<{ auth: Auth }>().props;
+    const items =
+        auth.user.role === 'admin'
+            ? [
+                  ...mainNavItems,
+                  {
+                      title: 'Bank soal',
+                      href: QuestionController.index(),
+                      icon: FileQuestion,
+                  },
+              ]
+            : mainNavItems;
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -45,7 +59,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={items} />
             </SidebarContent>
 
             <SidebarFooter>

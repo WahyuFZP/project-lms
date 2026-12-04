@@ -54,5 +54,9 @@ class DatabaseSeeder extends Seeder
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        // Two admins, so the two-stage review (author ≠ approver) can be tried locally. Password: "password".
+        User::factory()->admin()->create(['name' => 'Admin Penulis', 'email' => 'penulis@example.com']);
+        User::factory()->admin()->create(['name' => 'Admin Reviewer', 'email' => 'reviewer@example.com']);
     }
 }

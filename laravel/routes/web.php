@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\RankingController;
 use App\Http\Controllers\TryoutController;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('exam/{session}/review', [TryoutController::class, 'review'])->name('exam.review');
     Route::get('rankings', [RankingController::class, 'index'])->name('rankings.index');
     Route::get('rankings/{event}', [RankingController::class, 'show'])->whereNumber('event')->name('rankings.show');
+
+    Route::middleware('can:admin')->prefix('admin')->name('admin.')->controller(QuestionController::class)->group(function () {
+        Route::get('questions', 'index')->name('questions.index');
+        Route::get('questions/create', 'create')->name('questions.create');
+        Route::post('questions', 'store')->name('questions.store');
+        Route::get('questions/import', 'importForm')->name('questions.import');
+        Route::post('questions/import', 'upload')->name('questions.upload');
+        Route::get('questions/{question}', 'edit')->whereNumber('question')->name('questions.edit');
+        Route::put('questions/{question}', 'update')->whereNumber('question')->name('questions.update');
+        Route::post('questions/{question}/submit', 'submit')->whereNumber('question')->name('questions.submit');
+        Route::post('questions/{question}/approve', 'approve')->whereNumber('question')->name('questions.approve');
+        Route::post('questions/{question}/reject', 'reject')->whereNumber('question')->name('questions.reject');
+    });
 });
 
 require __DIR__.'/settings.php';
