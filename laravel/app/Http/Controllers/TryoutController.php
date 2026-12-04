@@ -17,20 +17,30 @@ class TryoutController extends Controller
     public function index(Request $request): Response
     {
         $userId = $request->user()->id;
+        $activeId = $this->activeSessionId($userId);
 
         return Inertia::render('dashboard', [
             'packages' => DB::select('
-                SELECT p.id, p.name, b.duration_sec, COUNT(pq.question_id) AS question_count,
+                SELECT p.id, p.name, b.duration_sec,
+                       (SELECT COUNT(*) FROM package_questions pq WHERE pq.package_id = p.id) AS question_count,
                        e.id AS event_id, e.opens_at, e.closes_at,
-                       e.id IS NULL OR (now() >= e.opens_at AND now() < e.closes_at) AS startable
+                       e.id IS NULL OR (now() >= e.opens_at AND now() < e.closes_at) AS startable,
+                       COUNT(r.session_id) AS attempts, MAX(r.total) AS best,
+                       COALESCE(BOOL_OR(r.passed), false) AS ever_passed
                 FROM exam_packages p
                 JOIN blueprints b ON b.id = p.blueprint_id
                 LEFT JOIN events e ON e.package_id = p.id
-                LEFT JOIN package_questions pq ON pq.package_id = p.id
-                GROUP BY p.id, b.duration_sec, e.id ORDER BY e.id IS NULL, p.id'),
+                LEFT JOIN exam_sessions s ON s.package_id = p.id AND s.user_id = ?
+                LEFT JOIN exam_results r ON r.session_id = s.id
+                GROUP BY p.id, b.duration_sec, e.id ORDER BY e.id IS NULL, p.id', [$userId]),
             'attemptsLeft' => (int) DB::table('entitlements')
                 ->where('user_id', $userId)->where('expires_at', '>', now())->sum('attempts_left'),
-            'activeSessionId' => $this->activeSessionId($userId),
+            'activeSessionId' => $activeId,
+            'active' => $activeId ? DB::selectOne('
+                SELECT p.name, s.deadline_at,
+                       (SELECT COUNT(*) FROM exam_answers a WHERE a.session_id = s.id AND a.option_id IS NOT NULL) AS answered,
+                       (SELECT COUNT(*) FROM package_questions pq WHERE pq.package_id = p.id) AS total
+                FROM exam_sessions s JOIN exam_packages p ON p.id = s.package_id WHERE s.id = ?', [$activeId]) : null,
             'history' => DB::select('
                 SELECT s.id, p.name, s.submitted_at, r.total, r.passed
                 FROM exam_sessions s
@@ -46,6 +56,8 @@ class TryoutController extends Controller
         abort_unless(DB::table('exam_packages')->where('id', $package)->exists(), 404);
 
         if ($active = $this->activeSessionId($userId)) {
+            Inertia::flash('toast', ['type' => 'info', 'message' => 'Kamu melanjutkan try-out yang belum selesai.']);
+
             return to_route('exam.show', $active);
         }
 
@@ -82,6 +94,7 @@ class TryoutController extends Controller
         if (! $sessionId) {
             return back()->withErrors(['start' => 'Kuota try-out kamu habis atau sudah kedaluwarsa.']);
         }
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Try-out dimulai. Waktu sudah berjalan.']);
 
         return to_route('exam.show', $sessionId);
     }

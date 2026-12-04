@@ -3,9 +3,20 @@
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\RankingController;
 use App\Http\Controllers\TryoutController;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
-Route::inertia('/', 'welcome')->name('home');
+// The landing page states the exam rules from the blueprint itself, so it can't drift from what the engine scores.
+Route::get('/', function () {
+    $b = DB::table('blueprints')->orderBy('id')->first(['duration_sec', 'sections', 'passing_grade']);
+
+    return Inertia::render('welcome', ['blueprint' => $b ? [
+        'minutes' => intdiv($b->duration_sec, 60),
+        'sections' => json_decode($b->sections, true),
+        'passingGrade' => json_decode($b->passing_grade, true),
+    ] : null]);
+})->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [TryoutController::class, 'index'])->name('dashboard');

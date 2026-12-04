@@ -1,6 +1,15 @@
 import { Head, router } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { result } from '@/routes/exam';
 
@@ -50,6 +59,7 @@ export default function Exam({
     const [unsent, setUnsent] = useState(0);
     const [error, setError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
+    const [confirming, setConfirming] = useState(false);
     // Answers not yet ACKed by the engine. Mirrored to localStorage so a closed tab loses nothing.
     const pending = useRef<Record<number, Answer>>({});
     const flushing = useRef<Promise<FlushState> | null>(null);
@@ -147,9 +157,15 @@ export default function Exam({
                 }
 
                 localStorage.removeItem(storeKey);
+                toast.success(
+                    manual
+                        ? 'Ujian terkirim. Ini hasilmu.'
+                        : 'Waktu habis. Ujian terkirim otomatis.',
+                );
                 router.visit(result(sessionId).url);
             } catch {
                 setError('Gagal mengirim ujian. Periksa koneksi, lalu coba lagi.');
+                toast.error('Gagal mengirim ujian. Periksa koneksi, lalu coba lagi.');
                 finishing.current = false; // the timer retries an automatic submit every second
                 setSubmitting(false);
             }
@@ -233,6 +249,30 @@ export default function Exam({
     }, []);
 
     useEffect(() => {
+        // Same toast id, so "back online" replaces the offline warning instead of stacking.
+        const offline = () =>
+            toast.warning(
+                'Koneksi terputus. Jawabanmu disimpan di perangkat ini dan dikirim otomatis nanti.',
+                { id: 'network', duration: Infinity },
+            );
+        const online = () => {
+            toast.success('Koneksi kembali. Jawaban yang tertunda sedang dikirim.', {
+                id: 'network',
+                duration: 4000,
+            });
+            void flush().then(afterFlush);
+        };
+
+        window.addEventListener('offline', offline);
+        window.addEventListener('online', online);
+
+        return () => {
+            window.removeEventListener('offline', offline);
+            window.removeEventListener('online', online);
+        };
+    }, [afterFlush, flush]);
+
+    useEffect(() => {
         if (deadline !== null && now >= deadline) {
             void finish(false);
         } else if (unsent > 0 && now % 5000 < 1000) {
@@ -266,19 +306,8 @@ export default function Exam({
     const remaining = deadline === null ? null : deadline - now;
     const answer = q ? answers[q.id] : undefined;
 
-    const submit = () => {
-        const unanswered = questions.length - answered;
-
-        if (
-            window.confirm(
-                unanswered > 0
-                    ? `Masih ada ${unanswered} soal kosong. Selesaikan ujian sekarang?`
-                    : 'Selesaikan ujian sekarang? Jawaban tidak bisa diubah lagi.',
-            )
-        ) {
-            void finish(true);
-        }
-    };
+    const unanswered = questions.length - answered;
+    const flaggedCount = Object.values(answers).filter((a) => a.flagged).length;
 
     return (
         <>
@@ -295,22 +324,70 @@ export default function Exam({
                     </span>
                     <span
                         className={cn(
-                            'font-medium tabular-nums',
-                            remaining !== null &&
-                                remaining < 5 * 60_000 &&
-                                'text-destructive',
+                            'rounded-md px-2.5 py-1 font-medium tabular-nums',
+                            remaining !== null && remaining < 5 * 60_000
+                                ? 'bg-destructive text-white dark:text-[#1a1f1c]'
+                                : 'bg-primary text-primary-foreground',
                         )}
                         aria-label="Sisa waktu"
                     >
                         {remaining === null ? '--:--' : formatTime(remaining)}
                     </span>
                     <Button
-                        onClick={submit}
+                        variant="highlight"
+                        onClick={() => setConfirming(true)}
                         disabled={submitting || questions.length === 0}
                     >
                         {submitting ? 'Mengirim…' : 'Selesai'}
                     </Button>
                 </header>
+
+                <Dialog open={confirming} onOpenChange={setConfirming}>
+                    <DialogContent>
+                        <DialogTitle>Selesaikan ujian sekarang?</DialogTitle>
+                        <DialogDescription>
+                            Jawaban tidak bisa diubah setelah dikirim.
+                        </DialogDescription>
+                        <ul className="text-sm">
+                            <li>
+                                Terjawab:{' '}
+                                <span className="font-medium tabular-nums">
+                                    {answered} dari {questions.length}
+                                </span>
+                            </li>
+                            {unanswered > 0 && (
+                                <li className="text-destructive">
+                                    Masih kosong:{' '}
+                                    <span className="font-medium tabular-nums">
+                                        {unanswered}
+                                    </span>
+                                </li>
+                            )}
+                            {flaggedCount > 0 && (
+                                <li>
+                                    Ditandai ragu-ragu:{' '}
+                                    <span className="font-medium tabular-nums">
+                                        {flaggedCount}
+                                    </span>
+                                </li>
+                            )}
+                        </ul>
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button variant="outline">Kembali ke soal</Button>
+                            </DialogClose>
+                            <Button
+                                variant="highlight"
+                                onClick={() => {
+                                    setConfirming(false);
+                                    void finish(true);
+                                }}
+                            >
+                                Kirim jawaban
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
 
                 {error && (
                     <p
@@ -399,7 +476,7 @@ export default function Exam({
                                     }
                                     className={cn(
                                         answer?.flagged &&
-                                            'border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200 dark:bg-amber-400 dark:text-black',
+                                            'border-highlight bg-highlight text-highlight-foreground hover:bg-highlight/85',
                                     )}
                                 >
                                     Ragu-ragu
@@ -443,7 +520,7 @@ export default function Exam({
                                                 className={cn(
                                                     'flex h-9 w-full items-center justify-center rounded border text-sm tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                                                     a?.flagged
-                                                        ? 'border-amber-500 bg-amber-400 text-black'
+                                                        ? 'border-highlight bg-highlight text-highlight-foreground'
                                                         : isAnswered
                                                           ? 'border-primary bg-primary text-primary-foreground'
                                                           : 'hover:bg-muted',
