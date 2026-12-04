@@ -204,6 +204,7 @@ function Editor({ question, topics }: Props) {
                                             <input
                                                 type="radio"
                                                 name="key"
+                                                aria-label={`Kunci ${LABELS[i]}`}
                                                 checked={o.weight === 5}
                                                 onChange={() =>
                                                     form.setData(
