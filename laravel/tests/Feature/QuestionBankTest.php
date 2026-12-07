@@ -168,4 +168,14 @@ class QuestionBankTest extends TestCase
         $this->assertStringStartsWith('Baris 3:', $errors->first('rows.0'));
         $this->assertStringStartsWith('Baris 4:', $errors->first('rows.1'));
     }
+
+    public function test_bundled_skd_package_imports_cleanly(): void
+    {
+        // database/soal holds the first 110 original questions; the topics come from the SKD topics migration.
+        $file = new UploadedFile(database_path('soal/soal-skd-paket-1.xlsx'), 'paket-1.xlsx', null, null, true);
+
+        $this->actingAs($this->author)->post('/admin/questions/import', ['file' => $file])->assertSessionHasNoErrors();
+
+        $this->assertSame(110, DB::table('questions')->count());
+    }
 }

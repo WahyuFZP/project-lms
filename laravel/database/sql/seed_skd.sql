@@ -1,6 +1,9 @@
 -- Dev seed: one SKD blueprint + one package with 110 placeholder questions (TWK 30, TIU 35, TKP 45).
 -- IDs are looked up, not assumed: sequences keep advancing across test transactions.
-INSERT INTO topics (type, name) VALUES ('TWK', 'Nasionalisme'), ('TIU', 'Numerik'), ('TKP', 'Pelayanan Publik');
+-- The topics migration already adds these; only fill in what is missing.
+INSERT INTO topics (type, name)
+SELECT v.type, v.name FROM (VALUES ('TWK', 'Nasionalisme'), ('TIU', 'Numerik'), ('TKP', 'Pelayanan Publik')) v(type, name)
+WHERE NOT EXISTS (SELECT 1 FROM topics t WHERE t.type = v.type AND t.name = v.name);
 
 INSERT INTO blueprints (name, duration_sec, sections, passing_grade) VALUES (
     'SKD Umum 2026', 6000,
@@ -19,7 +22,8 @@ WITH s(section, n, offset_pos) AS (
                THEN 'Contoh pembahasan: opsi A paling menunjukkan sikap pelayanan publik, jadi bernilai 5.'
                ELSE 'Contoh pembahasan: jawaban yang benar adalah opsi A.' END),
            'published'
-    FROM s JOIN topics t ON t.type = s.section, generate_series(1, s.n) g
+    FROM s JOIN topics t ON t.type = s.section
+        AND t.name IN ('Nasionalisme', 'Numerik', 'Pelayanan Publik'), generate_series(1, s.n) g
     RETURNING id, topic_id
 ), numbered AS (
     SELECT q.id, s.section, s.offset_pos + row_number() OVER (PARTITION BY s.section ORDER BY q.id) AS position

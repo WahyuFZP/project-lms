@@ -179,13 +179,6 @@
 }
 
 /* Landing motion. Each one shows how the exam behaves, so none of it is decoration. */
-@keyframes cell-answer {
-    from {
-        background-color: transparent;
-        color: var(--muted-foreground);
-    }
-}
-
 @keyframes rise {
     from {
         opacity: 0;
@@ -232,23 +225,8 @@
     }
 }
 
-@keyframes float {
-    to {
-        transform: translateY(-5px);
-    }
-}
-
 @utility animate-slant-in {
     animation: slant-in 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-/* Gentle bob on the hero's floating labels, the reference's floating chips. */
-@utility animate-float {
-    animation: float 3s ease-in-out infinite alternate;
-}
-
-@utility animate-cell {
-    animation: cell-answer 400ms ease-out both;
 }
 
 @utility animate-rise {
@@ -304,8 +282,7 @@ details[open]::details-content {
     }
 
     .reveal,
-    .reveal-bar,
-    .animate-float {
+    .reveal-bar {
         animation: none !important;
     }
 }

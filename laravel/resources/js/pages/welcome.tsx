@@ -11,15 +11,8 @@ import {
     Sun,
     UserRound,
 } from 'lucide-react';
-import {
-    lazy,
-    Suspense,
-    useEffect,
-    useLayoutEffect,
-    useRef,
-    useState,
-} from 'react';
-import type { ComponentProps, PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { PointerEvent } from 'react';
 import {
     Sheet,
     SheetClose,
@@ -43,8 +36,6 @@ const SECTIONS = [
     ['#harga', 'Harga'],
     ['#faq', 'Pertanyaan'],
 ] as const;
-
-const Scene3DLazy = lazy(() => import('@/components/landing/scene3d'));
 
 type Blueprint = {
     minutes: number;
@@ -98,17 +89,6 @@ const ABOUT =
 
 const reducedMotion = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function Scene3D(props: ComponentProps<typeof Scene3DLazy>) {
-    const { resolvedAppearance } = useAppearance();
-
-    // Re-keyed on theme so the scene re-reads the palette.
-    return (
-        <Suspense fallback={null}>
-            <Scene3DLazy key={resolvedAppearance} {...props} />
-        </Suspense>
-    );
-}
 
 /** Counts from 0 to `to` once, after `delay` ms. Jumps straight to `to` under reduced motion. */
 function useCountUp(to: number, duration = 900, delay = 0): number {
@@ -236,35 +216,19 @@ export default function Welcome({
                 })
                 .from(
                     '[data-hero-card]',
-                    {
-                        rotateY: -38,
-                        rotateX: 22,
-                        z: -260,
-                        opacity: 0,
-                        duration: 1.4,
-                    },
-                    0.15,
+                    { y: 32, opacity: 0, duration: 0.9 },
+                    0.2,
                 )
                 .from(
                     '[data-hero-shape]',
                     {
-                        scale: 0.6,
+                        scale: 0.85,
                         opacity: 0,
-                        duration: 1.1,
+                        duration: 0.9,
                         stagger: 0.12,
                     },
                     0.1,
                 );
-
-            // After its entrance the hero card drifts slowly, so the hero is not frozen without the tiles.
-            gsap.to('[data-hero-card]', {
-                y: -12,
-                duration: 3.2,
-                ease: 'sine.inOut',
-                repeat: -1,
-                yoyo: true,
-                delay: 1.6,
-            });
 
             // Cards unmask upward one after another instead of just fading in.
             gsap.utils
@@ -578,9 +542,9 @@ export default function Welcome({
                             onPointerMove={spotlight}
                             className="spotlight relative isolate overflow-hidden rounded-[2rem] bg-primary text-primary-foreground"
                         >
-                            <Scene3D
-                                variant="wave"
-                                className="absolute inset-x-0 bottom-0 -z-10 h-2/3 w-full opacity-70"
+                            <div
+                                aria-hidden
+                                className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-[radial-gradient(currentColor_1px,transparent_1.5px)] [mask-image:linear-gradient(to_top,black,transparent)] bg-[length:18px_18px] opacity-25"
                             />
                             <div className="grid gap-10 px-6 py-14 sm:px-12 md:grid-cols-[1.4fr_1fr] md:items-end md:py-20">
                                 <div data-cta-item>
@@ -738,8 +702,8 @@ function Hero({
                 </div>
 
                 {blueprint && (
-                    <ExamCard3D
-                        sections={blueprint.sections}
+                    <QuestionPreview
+                        total={total}
                         minutes={blueprint.minutes}
                     />
                 )}
@@ -780,74 +744,49 @@ function Fact({ n, label, sub }: { n: number; label: string; sub: string }) {
 }
 
 /**
- * The real exam screen in miniature, tilted in 3D: it follows the pointer, and its labels
- * float above it in depth. The timer ticks and the navigator fills in as on exam day.
+ * One exam question, as a participant sees it on exam day. Kept flat and small on purpose:
+ * ~30 nodes, no 3D, no blur, no endless animation, so it stays light on low-end phones.
  */
-function ExamCard3D({
-    sections,
+const SAMPLE = {
+    text: 'Lanjutkan deret berikut: 2, 6, 12, 20, 30, …',
+    options: ['40', '42', '44', '36', '48'],
+    answer: 1,
+};
+
+function QuestionPreview({
+    total,
     minutes,
 }: {
-    sections: Blueprint['sections'];
+    total: number;
     minutes: number;
 }) {
     const [left, setLeft] = useState(minutes * 60 - 1);
-    const tilt = useRef<HTMLDivElement>(null);
-    const answered = 64;
-    const flagged = new Set([11, 37, 52]);
-    const CELL_START = 900;
-    const CELL_STEP = 28;
-    // The label counts in step with the cells filling, so both tell the same story.
-    const saved = useCountUp(answered, answered * CELL_STEP, CELL_START);
+    const [picked, setPicked] = useState<number | null>(null);
+    const number = 12;
 
     useEffect(() => {
         if (reducedMotion()) {
+            setPicked(SAMPLE.answer);
+
             return;
         }
 
+        // The answer gets picked a moment after the card lands, then the timer keeps running.
+        const pick = setTimeout(() => setPicked(SAMPLE.answer), 1800);
         const tick = setInterval(
-            () => setLeft((s) => Math.max(0, s - 1)),
+            () => setLeft((t) => Math.max(0, t - 1)),
             1000,
         );
-        const el = tilt.current!;
-        gsap.set(el, { rotateY: -10, rotateX: 6 });
-        const ry = gsap.quickTo(el, 'rotateY', {
-            duration: 0.8,
-            ease: 'power3',
-        });
-        const rx = gsap.quickTo(el, 'rotateX', {
-            duration: 0.8,
-            ease: 'power3',
-        });
-        const onMove = (e: globalThis.PointerEvent) => {
-            ry(-10 + ((e.clientX / window.innerWidth) * 2 - 1) * 12);
-            rx(6 - ((e.clientY / window.innerHeight) * 2 - 1) * 8);
-        };
-        window.addEventListener('pointermove', onMove, { passive: true });
 
         return () => {
+            clearTimeout(pick);
             clearInterval(tick);
-            window.removeEventListener('pointermove', onMove);
         };
     }, []);
 
-    const cells = sections.flatMap((s) =>
-        Array.from({ length: s.count }, () => s.section),
-    );
-    let before = 0;
-    const perSection = sections.map((s) => {
-        const done = Math.max(0, Math.min(s.count, answered - before));
-        before += s.count;
-
-        return { ...s, done };
-    });
-
     return (
-        <figure className="relative mx-auto w-full max-w-md [perspective:1400px] lg:max-w-none">
+        <figure className="relative mx-auto w-full max-w-md lg:max-w-none">
             <div aria-hidden className="pointer-events-none absolute inset-0">
-                <span
-                    data-hero-shape
-                    className="absolute -top-8 -right-6 size-72 rounded-full border-2 border-dashed border-teal/40 sm:size-96"
-                />
                 <span
                     data-hero-shape
                     className="absolute top-0 right-2 h-[80%] w-[55%]"
@@ -862,99 +801,76 @@ function ExamCard3D({
                 </span>
             </div>
 
-            <div data-hero-card className="[transform-style:preserve-3d]">
-                <div
-                    ref={tilt}
-                    className="relative mx-6 my-10 [transform-style:preserve-3d] sm:mx-14 sm:my-14"
-                >
-                    <div className="overflow-hidden rounded-2xl border bg-card/95 shadow-2xl shadow-foreground/15 backdrop-blur">
-                        <div className="flex items-center justify-between gap-3 border-b bg-gradient-to-r from-secondary to-card px-4 py-3">
-                            <span className="text-sm font-semibold">
-                                Try-out SKD · Soal {answered + 1}
-                            </span>
-                            <span className="rounded-md bg-primary px-2.5 py-1 text-sm font-semibold text-primary-foreground tabular-nums">
-                                {String(Math.floor(left / 60)).padStart(2, '0')}
-                                :{String(left % 60).padStart(2, '0')}
-                            </span>
-                        </div>
-                        <ol
-                            aria-hidden
-                            className="grid grid-cols-10 gap-1 p-3 sm:p-4"
-                        >
-                            {cells.map((section, i) => (
-                                <li
-                                    key={i}
-                                    title={section}
-                                    style={{
-                                        animationDelay: `${CELL_START + i * CELL_STEP}ms`,
-                                    }}
+            <div
+                data-hero-card
+                aria-hidden
+                className="relative mx-4 my-10 overflow-hidden rounded-2xl border bg-card shadow-xl shadow-foreground/10 sm:mx-12 sm:my-14"
+            >
+                <div className="flex items-center justify-between gap-3 border-b px-5 py-3">
+                    <span className="text-sm">
+                        <span className="font-semibold">TIU</span>
+                        <span className="text-muted-foreground">
+                            {' '}
+                            · Soal {number} dari {total}
+                        </span>
+                    </span>
+                    <span className="rounded-md bg-primary px-2.5 py-1 text-sm font-semibold text-primary-foreground tabular-nums">
+                        {String(Math.floor(left / 60)).padStart(2, '0')}:
+                        {String(left % 60).padStart(2, '0')}
+                    </span>
+                </div>
+                <div className="h-1 bg-muted">
+                    <div
+                        className="h-full bg-primary"
+                        style={{ width: `${(number / total) * 100}%` }}
+                    />
+                </div>
+
+                <div className="p-5 sm:p-6">
+                    <p className="font-semibold">{SAMPLE.text}</p>
+                    <ul className="mt-4 flex flex-col gap-2">
+                        {SAMPLE.options.map((o, i) => (
+                            <li
+                                key={o}
+                                className={cn(
+                                    'flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors duration-300',
+                                    picked === i &&
+                                        'border-primary bg-secondary font-semibold',
+                                )}
+                            >
+                                <span
                                     className={cn(
-                                        'flex aspect-square items-center justify-center rounded-[4px] border text-[9px] tabular-nums sm:text-[11px]',
-                                        i < answered &&
-                                            (flagged.has(i)
-                                                ? 'animate-cell border-highlight bg-highlight text-highlight-foreground'
-                                                : 'animate-cell border-primary bg-primary text-primary-foreground'),
-                                        i === answered &&
-                                            'ring-2 ring-ring ring-offset-1 ring-offset-card',
-                                        i > answered && 'text-muted-foreground',
+                                        'flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors duration-300',
+                                        picked === i &&
+                                            'border-primary bg-primary text-primary-foreground',
                                     )}
                                 >
-                                    {i + 1}
-                                </li>
-                            ))}
-                        </ol>
-                        <div className="grid grid-cols-3 gap-3 border-t px-4 py-3">
-                            {perSection.map((s) => (
-                                <div key={s.section} className="text-xs">
-                                    <div className="flex justify-between">
-                                        <span className="font-semibold">
-                                            {s.section}
-                                        </span>
-                                        <span className="text-muted-foreground tabular-nums">
-                                            {s.done}/{s.count}
-                                        </span>
-                                    </div>
-                                    <div className="mt-1.5 h-1 rounded-full bg-muted">
-                                        <div
-                                            className="h-full origin-left animate-grow rounded-full bg-primary [animation-delay:1.2s]"
-                                            style={{
-                                                width: `${(s.done / s.count) * 100}%`,
-                                            }}
-                                        />
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+                                    {'ABCDE'[i]}
+                                </span>
+                                {o}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
 
-                    <p
-                        aria-hidden
-                        className="absolute -top-6 -left-4 rounded-xl border bg-card px-3 py-2 text-sm shadow-lg [transform:translateZ(70px)] sm:-left-8"
+                <div className="flex items-center justify-between gap-3 border-t px-5 py-3 text-sm">
+                    <span
+                        className={cn(
+                            'flex items-center gap-1.5 whitespace-nowrap text-muted-foreground transition-opacity duration-500',
+                            picked === null && 'opacity-0',
+                        )}
                     >
-                        <span className="block animate-float">
-                            <span className="font-bold tabular-nums">
-                                {saved}
-                            </span>
-                            <span className="text-muted-foreground">
-                                {' '}
-                                jawaban tersimpan
-                            </span>
-                        </span>
-                    </p>
-                    <p
-                        aria-hidden
-                        className="absolute -right-3 -bottom-5 rounded-xl border bg-card px-3 py-2 text-sm shadow-lg [transform:translateZ(90px)] sm:-right-8"
-                    >
-                        <span className="flex animate-float items-center gap-2 [animation-delay:1s]">
-                            <span className="size-3 rounded-sm bg-highlight" />
-                            {flagged.size} ditandai ragu-ragu
-                        </span>
-                    </p>
+                        <Check className="size-4 text-primary" />
+                        Jawaban tersimpan
+                    </span>
+                    <span className="rounded-full bg-foreground px-4 py-1.5 font-semibold text-background">
+                        Berikutnya
+                    </span>
                 </div>
             </div>
             <figcaption className="sr-only">
-                Navigasi soal saat ujian: hijau sudah dijawab, oranye ditandai
-                ragu-ragu.
+                Contoh tampilan satu soal saat try-out: timer berjalan, dan
+                jawaban tersimpan begitu dipilih.
             </figcaption>
         </figure>
     );
@@ -1417,6 +1333,18 @@ const PLANS = [
         featured: false,
     },
     {
+        name: 'Bulanan',
+        price: 'Rp29.000',
+        period: 'per bulan',
+        note: 'Bisa berhenti kapan saja',
+        features: [
+            '10 try-out SKD per bulan',
+            'Ikut try-out akbar dan ranking nasional',
+            'Pembahasan dan riwayat skor',
+        ],
+        featured: false,
+    },
+    {
         name: 'Tahunan',
         price: 'Rp149.000',
         period: 'per tahun',
@@ -1442,18 +1370,18 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                         <Tag>Harga</Tag>
                     </div>
                     <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-                        Satu paket,{' '}
-                        <span className="text-highlight">setahun penuh</span>
+                        Pilih sesuai{' '}
+                        <span className="text-highlight">masa belajarmu</span>
                     </h2>
                     <p className="mt-4 text-muted-foreground">
-                        Coba gratis dulu. Kalau cocok, langganan tahunan cukup
-                        untuk satu musim seleksi CPNS.
+                        Coba gratis dulu. Bulanan untuk persiapan singkat,
+                        tahunan paling hemat untuk satu musim seleksi CPNS.
                     </p>
                 </div>
 
                 <ul
                     data-anim="cards"
-                    className="mt-12 grid max-w-4xl gap-5 md:grid-cols-2"
+                    className="mt-12 grid gap-5 md:grid-cols-3"
                 >
                     {PLANS.map((plan) => (
                         <li
@@ -1498,9 +1426,9 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                                         : 'border bg-background hover:bg-muted',
                                 )}
                             >
-                                {plan.featured
-                                    ? 'Daftar, bayar saat tersedia'
-                                    : 'Coba gratis'}
+                                {plan.price === 'Rp0'
+                                    ? 'Coba gratis'
+                                    : 'Daftar, bayar saat tersedia'}
                             </Link>
                         </li>
                     ))}
