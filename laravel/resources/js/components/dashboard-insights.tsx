@@ -75,7 +75,8 @@ export function StatStrip({ stats }: { stats: Stats }) {
                 <div
                     key={label}
                     className={cn(
-                        'flex flex-col gap-3 p-4 sm:flex-row sm:items-center xl:flex-col xl:items-start',
+                        // dt and dd must be direct children of this div (HTML dl rules), so grid places the icon beside them.
+                        'grid content-start gap-x-3 p-4 sm:grid-cols-[auto_1fr] sm:items-center xl:grid-cols-1',
                         i % 2 === 1 && 'border-l',
                         i >= 2 && 'border-t xl:border-t-0',
                         i === 2 && 'xl:border-l',
@@ -84,7 +85,7 @@ export function StatStrip({ stats }: { stats: Stats }) {
                     <span
                         aria-hidden
                         className={cn(
-                            'grid size-10 shrink-0 place-items-center rounded-lg',
+                            'mb-3 grid size-10 shrink-0 place-items-center rounded-lg sm:row-span-2 sm:mb-0 xl:mb-3',
                             accent
                                 ? 'bg-highlight/15 text-[#b8441c] dark:text-highlight'
                                 : 'bg-secondary text-secondary-foreground',
@@ -92,14 +93,12 @@ export function StatStrip({ stats }: { stats: Stats }) {
                     >
                         <Icon className="size-5" />
                     </span>
-                    <div className="min-w-0">
-                        <dt className="text-sm text-muted-foreground">
-                            {label}
-                        </dt>
-                        <dd className="text-2xl font-semibold tabular-nums">
-                            {value}
-                        </dd>
-                    </div>
+                    <dt className="min-w-0 text-sm text-muted-foreground sm:self-end xl:self-auto">
+                        {label}
+                    </dt>
+                    <dd className="min-w-0 text-2xl font-semibold tabular-nums sm:self-start xl:self-auto">
+                        {value}
+                    </dd>
                 </div>
             ))}
         </dl>
@@ -506,7 +505,7 @@ export function WeakTopics({ topics }: { topics: WeakTopic[] }) {
                         <li key={t.id}>
                             <Link
                                 href={practiceTopic(t.id)}
-                                className="group block rounded-md p-2 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted"
+                                className="group block rounded-md p-2 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
                             >
                                 <div className="flex items-baseline justify-between gap-3 text-sm">
                                     <span className="min-w-0">

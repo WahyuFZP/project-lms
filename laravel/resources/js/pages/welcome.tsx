@@ -5,11 +5,11 @@ import {
     ArrowRight,
     ArrowUpRight,
     Check,
+    Clock,
     Menu,
     Moon,
     Play,
     Sun,
-    UserRound,
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
@@ -466,7 +466,7 @@ export default function Welcome({
                                 </div>
                                 <h2 className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
                                     Tahu persis{' '}
-                                    <span className="text-highlight">
+                                    <span className="text-highlight-ink">
                                         subtes mana
                                     </span>{' '}
                                     yang perlu dikejar
@@ -495,7 +495,7 @@ export default function Welcome({
                                             key={title}
                                             className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-t py-4 last:border-b"
                                         >
-                                            <span className="text-sm font-bold text-highlight tabular-nums">
+                                            <span className="text-sm font-bold text-highlight-ink tabular-nums">
                                                 {String(i + 1).padStart(2, '0')}
                                             </span>
                                             <span>
@@ -571,27 +571,30 @@ export default function Welcome({
                                         />
                                     </Link>
                                 </div>
-                                {!signedIn && (
-                                    <Link
-                                        data-cta-item
-                                        href={login()}
-                                        className="group flex items-center justify-between gap-4 rounded-2xl border border-current/15 p-5 backdrop-blur-sm transition-colors hover:bg-current/5"
-                                    >
-                                        <span>
-                                            <span className="block font-semibold">
-                                                Sudah punya akun?
+                                <div className="flex flex-col gap-6">
+                                    <CtaArt />
+                                    {!signedIn && (
+                                        <Link
+                                            data-cta-item
+                                            href={login()}
+                                            className="group flex items-center justify-between gap-4 rounded-2xl border border-current/15 p-5 backdrop-blur-sm transition-colors hover:bg-current/5"
+                                        >
+                                            <span>
+                                                <span className="block font-semibold">
+                                                    Sudah punya akun?
+                                                </span>
+                                                <span className="text-sm opacity-70">
+                                                    Lanjutkan try-out dan lihat
+                                                    riwayat skormu.
+                                                </span>
                                             </span>
-                                            <span className="text-sm opacity-70">
-                                                Lanjutkan try-out dan lihat
-                                                riwayat skormu.
-                                            </span>
-                                        </span>
-                                        <ArrowUpRight
-                                            aria-hidden
-                                            className="size-5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                                        />
-                                    </Link>
-                                )}
+                                            <ArrowUpRight
+                                                aria-hidden
+                                                className="size-5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                            />
+                                        </Link>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </section>
@@ -601,6 +604,143 @@ export default function Welcome({
                 {whatsapp && <WhatsAppButton number={whatsapp} />}
             </div>
         </>
+    );
+}
+
+/**
+ * A participant at a laptop, mid try-out, inside a soft blob. Flat SVG, drawn for this page.
+ * Only the two chips move (a slow 2D bob), so it costs nothing on low-end phones.
+ */
+function CtaArt() {
+    return (
+        <div
+            data-cta-item
+            aria-hidden
+            className="relative mx-auto w-full max-w-xs"
+        >
+            <svg viewBox="0 0 320 240" className="w-full">
+                <path
+                    d="M58 52c34-38 112-46 170-26 52 18 92 54 84 104-8 52-62 88-128 94-70 6-140-14-162-62-18-40 6-78 36-110z"
+                    fill="#fdf1e4"
+                />
+                {/* leaves */}
+                <g
+                    fill="none"
+                    stroke="#f26b3d"
+                    strokeOpacity=".35"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                >
+                    <path d="M40 196c4-22 14-36 30-44M52 198c0-16 6-28 18-34M44 182c-10-6-16-14-18-24" />
+                    <path d="M282 196c-4-22-14-36-30-44M270 198c0-16-6-28-18-34M278 182c10-6 16-14 18-24" />
+                </g>
+                {/* chair back */}
+                <rect
+                    x="138"
+                    y="96"
+                    width="56"
+                    height="70"
+                    rx="16"
+                    fill="#1b1d3a"
+                    opacity=".85"
+                />
+                {/* torso */}
+                <path
+                    d="M126 176c2-34 18-56 40-56s38 22 40 56z"
+                    fill="#f26b3d"
+                />
+                <path
+                    d="M158 122l8 14 8-14"
+                    fill="none"
+                    stroke="#fdf1e4"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                />
+                {/* neck and head */}
+                <rect
+                    x="160"
+                    y="106"
+                    width="12"
+                    height="16"
+                    rx="5"
+                    fill="#8d5a3b"
+                />
+                <circle cx="166" cy="90" r="20" fill="#8d5a3b" />
+                <path
+                    d="M146 88c0-16 10-26 22-26 14 0 22 10 22 24-6-8-18-12-30-8-6 2-10 6-14 10z"
+                    fill="#1b1d3a"
+                />
+                <circle cx="182" cy="66" r="8" fill="#1b1d3a" />
+                <path
+                    d="M159 94q2 2 4 0M171 94q2 2 4 0"
+                    fill="none"
+                    stroke="#1b1d3a"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                />
+                <path
+                    d="M162 101q4 3 8 0"
+                    fill="none"
+                    stroke="#1b1d3a"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                />
+                {/* desk */}
+                <rect
+                    x="96"
+                    y="174"
+                    width="140"
+                    height="10"
+                    rx="3"
+                    fill="#d9855c"
+                />
+                <path d="M106 184h120l-6 30h-108z" fill="#f6cdb4" />
+                {/* laptop, seen from behind */}
+                <path d="M118 128l48-6 10 52h-62z" fill="#0b7f6b" />
+                <rect
+                    x="104"
+                    y="170"
+                    width="84"
+                    height="6"
+                    rx="2"
+                    fill="#095e50"
+                />
+                <circle
+                    cx="143"
+                    cy="148"
+                    r="6"
+                    fill="none"
+                    stroke="#fdf1e4"
+                    strokeOpacity=".6"
+                    strokeWidth="2"
+                />
+                {/* hands on keyboard */}
+                <ellipse cx="184" cy="170" rx="9" ry="5" fill="#8d5a3b" />
+                <path
+                    d="M196 150c4 10 2 18-8 20"
+                    fill="none"
+                    stroke="#f26b3d"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                />
+            </svg>
+
+            <span className="absolute top-2 -left-2 motion-safe:animate-bob sm:-left-6">
+                <span className="flex items-center gap-2 rounded-xl bg-card px-3 py-2 text-xs font-semibold text-foreground shadow-lg shadow-black/15">
+                    <span className="flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                        <Check className="size-3.5" />
+                    </span>
+                    Jawaban tersimpan
+                </span>
+            </span>
+            <span className="absolute top-10 -right-1 motion-safe:animate-bob [animation-delay:-1.6s] sm:-right-4">
+                <span className="flex items-center gap-1.5 rounded-lg bg-highlight px-2.5 py-1.5 text-xs font-bold text-highlight-foreground tabular-nums shadow-lg shadow-black/15">
+                    <Clock className="size-3.5" />
+                    99:59
+                </span>
+            </span>
+        </div>
     );
 }
 
@@ -641,7 +781,7 @@ function Hero({
                     </div>
                     <h1 className="mt-5 text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]">
                         Latihan SKD Lebih Terarah &amp;{' '}
-                        <span className="relative text-highlight">
+                        <span className="relative text-highlight-ink">
                             Sesuai Aturan
                             <svg
                                 aria-hidden
@@ -740,8 +880,8 @@ function Fact({ n, label, sub }: { n: number; label: string; sub: string }) {
 }
 
 /**
- * One exam question, as a participant sees it on exam day. Kept flat and small on purpose:
- * ~30 nodes, no 3D, no blur, no endless animation, so it stays light on low-end phones.
+ * One exam question on a phone, tilted in 3D. Only the phone and two floating chips are 3D,
+ * all CSS transforms (GPU-composited, no WebGL, no blur), so it stays light on low-end phones.
  */
 const SAMPLE = {
     text: 'Lanjutkan deret berikut: 2, 6, 12, 20, 30, …',
@@ -780,6 +920,44 @@ function QuestionPreview({
         };
     }, []);
 
+    const scene = useRef<HTMLDivElement>(null);
+
+    // Desktop only: the phone leans a few degrees toward the pointer. One rAF per move, CSS vars only.
+    useEffect(() => {
+        const el = scene.current;
+
+        if (
+            !el ||
+            reducedMotion() ||
+            !window.matchMedia('(pointer: fine)').matches
+        ) {
+            return;
+        }
+
+        let frame = 0;
+        const move = (e: globalThis.PointerEvent) => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                el.style.setProperty(
+                    '--tilt-x',
+                    `${(e.clientY / innerHeight - 0.5) * -8}deg`,
+                );
+                el.style.setProperty(
+                    '--tilt-z',
+                    `${(e.clientX / innerWidth - 0.5) * 8}deg`,
+                );
+            });
+        };
+        window.addEventListener('pointermove', move, { passive: true });
+
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener('pointermove', move);
+        };
+    }, []);
+
+    const clock = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+
     return (
         <figure className="relative mx-auto w-full max-w-md lg:max-w-none">
             <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -800,68 +978,104 @@ function QuestionPreview({
             <div
                 data-hero-card
                 aria-hidden
-                className="relative mx-4 my-10 overflow-hidden rounded-2xl border bg-card shadow-xl shadow-foreground/10 sm:mx-12 sm:my-14"
+                className="relative mx-auto mt-6 -mb-16 w-60 [perspective:1600px] sm:my-16 sm:w-72"
             >
-                <div className="flex items-center justify-between gap-3 border-b px-5 py-3">
-                    <span className="text-sm">
-                        <span className="font-semibold">TIU</span>
-                        <span className="text-muted-foreground">
-                            {' '}
-                            · Soal {number} dari {total}
+                <div
+                    ref={scene}
+                    className="relative [transform-style:preserve-3d] transition-transform duration-500 ease-out"
+                    style={{
+                        transform:
+                            'rotateX(calc(46deg + var(--tilt-x, 0deg))) rotateZ(calc(-32deg + var(--tilt-z, 0deg)))',
+                    }}
+                >
+                    {/* Two slabs under the phone give it thickness, like a device lying on a desk. */}
+                    <span className="absolute inset-0 rounded-[2.5rem] bg-[#1b1d3a]/25 [transform:translateZ(-44px)]" />
+                    <span className="absolute inset-0 rounded-[2.5rem] bg-[#1b1d3a] ring-1 ring-white/10 [transform:translateZ(-14px)]" />
+
+                    <div className="relative rounded-[2.5rem] bg-[#1b1d3a] p-2.5 ring-1 ring-white/10">
+                        <div className="overflow-hidden rounded-[2rem] bg-card">
+                            <div className="mx-auto mt-2 h-1.5 w-16 rounded-full bg-muted" />
+                            <div className="px-4 pt-3 pb-2 text-xs">
+                                <span className="font-semibold">TIU</span>
+                                <span className="text-muted-foreground">
+                                    {' '}
+                                    · Soal {number} dari {total}
+                                </span>
+                            </div>
+                            <div className="h-1 bg-muted">
+                                <div
+                                    className="h-full bg-primary"
+                                    style={{
+                                        width: `${(number / total) * 100}%`,
+                                    }}
+                                />
+                            </div>
+
+                            <div className="p-4">
+                                <p className="text-sm font-semibold">
+                                    {SAMPLE.text}
+                                </p>
+                                <ul className="mt-3 flex flex-col gap-1.5">
+                                    {SAMPLE.options.map((o, i) => (
+                                        <li
+                                            key={o}
+                                            className={cn(
+                                                'flex items-center gap-2.5 rounded-lg border px-2.5 py-2 text-xs transition-colors duration-300',
+                                                picked === i &&
+                                                    'border-primary bg-secondary font-semibold',
+                                            )}
+                                        >
+                                            <span
+                                                className={cn(
+                                                    'flex size-6 shrink-0 items-center justify-center rounded-full border text-[0.7rem] font-semibold transition-colors duration-300',
+                                                    picked === i &&
+                                                        'border-primary bg-primary text-primary-foreground',
+                                                )}
+                                            >
+                                                {'ABCDE'[i]}
+                                            </span>
+                                            {o}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            <div className="flex justify-end border-t px-4 py-3">
+                                <span className="rounded-full bg-foreground px-3.5 py-1.5 text-xs font-semibold text-background">
+                                    Berikutnya
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* The two floating chips are the exam's own UI: the server timer and the save receipt.
+                        Each is a raised tile: a solid copy 8px lower in Z gives it an edge. */}
+                    <span className="absolute -top-6 -right-8 [--z:70px] [transform-style:preserve-3d] [transform:translateZ(var(--z))] motion-safe:animate-float">
+                        <span className="absolute inset-0 rounded-xl bg-primary [transform:translateZ(-8px)]" />
+                        <span className="relative block rounded-xl border border-primary/30 bg-card px-3.5 py-2 text-base font-bold text-primary tabular-nums">
+                            {clock}
                         </span>
                     </span>
-                    <span className="rounded-md bg-primary px-2.5 py-1 text-sm font-semibold text-primary-foreground tabular-nums">
-                        {String(Math.floor(left / 60)).padStart(2, '0')}:
-                        {String(left % 60).padStart(2, '0')}
+                    <span className="absolute bottom-20 -left-12 [--z:50px] [transform-style:preserve-3d] [transform:translateZ(var(--z))] motion-safe:animate-float [animation-delay:-2s]">
+                        <span
+                            className={cn(
+                                'absolute inset-0 rounded-xl bg-highlight transition-opacity duration-500 [transform:translateZ(-8px)]',
+                                picked === null && 'opacity-0',
+                            )}
+                        />
+                        <span
+                            className={cn(
+                                'relative flex items-center gap-1.5 rounded-xl border border-highlight/40 bg-card px-3 py-2 text-xs font-semibold whitespace-nowrap transition-opacity duration-500',
+                                picked === null && 'opacity-0',
+                            )}
+                        >
+                            <Check className="size-4 text-primary" />
+                            Jawaban tersimpan
+                        </span>
                     </span>
-                </div>
-                <div className="h-1 bg-muted">
-                    <div
-                        className="h-full bg-primary"
-                        style={{ width: `${(number / total) * 100}%` }}
-                    />
-                </div>
 
-                <div className="p-5 sm:p-6">
-                    <p className="font-semibold">{SAMPLE.text}</p>
-                    <ul className="mt-4 flex flex-col gap-2">
-                        {SAMPLE.options.map((o, i) => (
-                            <li
-                                key={o}
-                                className={cn(
-                                    'flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors duration-300',
-                                    picked === i &&
-                                        'border-primary bg-secondary font-semibold',
-                                )}
-                            >
-                                <span
-                                    className={cn(
-                                        'flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors duration-300',
-                                        picked === i &&
-                                            'border-primary bg-primary text-primary-foreground',
-                                    )}
-                                >
-                                    {'ABCDE'[i]}
-                                </span>
-                                {o}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 border-t px-5 py-3 text-sm">
-                    <span
-                        className={cn(
-                            'flex items-center gap-1.5 whitespace-nowrap text-muted-foreground transition-opacity duration-500',
-                            picked === null && 'opacity-0',
-                        )}
-                    >
-                        <Check className="size-4 text-primary" />
-                        Jawaban tersimpan
-                    </span>
-                    <span className="rounded-full bg-foreground px-4 py-1.5 font-semibold text-background">
-                        Berikutnya
-                    </span>
+                    {/* A small accent disc hovering highest, echoing the orange of the brand. */}
+                    <span className="absolute -top-14 left-8 size-7 rounded-full bg-highlight [--z:110px] [transform:translateZ(var(--z))] motion-safe:animate-float [animation-delay:-1s]" />
                 </div>
             </div>
             <figcaption className="sr-only">
@@ -882,7 +1096,7 @@ function Subtests({ blueprint }: { blueprint: Blueprint }) {
                     </div>
                     <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
                         Tiga subtes,{' '}
-                        <span className="text-highlight">
+                        <span className="text-highlight-ink">
                             tiga ambang batas
                         </span>
                     </h2>
@@ -931,7 +1145,7 @@ function Subtests({ blueprint }: { blueprint: Blueprint }) {
                                         </span>
                                     </span>
                                     <span className="text-right">
-                                        <span className="block text-3xl font-bold text-highlight tabular-nums">
+                                        <span className="block text-3xl font-bold text-highlight-ink tabular-nums">
                                             {pass}
                                         </span>
                                         <span className="text-xs text-muted-foreground tabular-nums">
@@ -1044,7 +1258,9 @@ function Faq() {
                     </div>
                     <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
                         Pertanyaan yang{' '}
-                        <span className="text-highlight">sering diajukan</span>
+                        <span className="text-highlight-ink">
+                            sering diajukan
+                        </span>
                     </h2>
                     <p className="mt-4 leading-relaxed text-muted-foreground">
                         Hal yang paling sering ditanyakan sebelum try-out
@@ -1059,8 +1275,8 @@ function Faq() {
                             open={i === 0}
                             className="group border-b first:border-t"
                         >
-                            <summary className="grid cursor-pointer list-none grid-cols-[2.5rem_1fr_auto] items-center gap-3 py-5 font-semibold outline-none focus-visible:text-primary [&::-webkit-details-marker]:hidden">
-                                <span className="text-sm text-muted-foreground tabular-nums transition-colors group-open:text-highlight">
+                            <summary className="grid cursor-pointer list-none grid-cols-[2.5rem_1fr_auto] items-center gap-3 py-5 font-semibold outline-none focus-visible:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+                                <span className="text-sm text-muted-foreground tabular-nums transition-colors group-open:text-highlight-ink">
                                     {String(i + 1).padStart(2, '0')}
                                 </span>
                                 {q}
@@ -1367,7 +1583,9 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                     </div>
                     <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
                         Pilih sesuai{' '}
-                        <span className="text-highlight">masa belajarmu</span>
+                        <span className="text-highlight-ink">
+                            masa belajarmu
+                        </span>
                     </h2>
                     <p className="mt-4 text-muted-foreground">
                         Coba gratis dulu. Bulanan untuk persiapan singkat,
@@ -1440,11 +1658,30 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
     );
 }
 
-// TODO: placeholder profiles until the real tutors (name, background, photo) are supplied.
+// TODO: temporary photos picked by the owner; replace with photos each tutor agrees to publish before launch.
+// pos: the face's spot in the photo; zoom crops in on it (and past the poster text/watermark).
 const TUTORS = [
-    { subject: 'TWK', area: 'Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika' },
-    { subject: 'TIU', area: 'Verbal, numerik, dan figural' },
     {
+        name: 'Mas Fuad',
+        photo: '/images/tutors/fuad.jpg',
+        pos: '50% 70%',
+        zoom: 1.9,
+        subject: 'TWK',
+        area: 'Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika',
+    },
+    {
+        name: 'Mas Ambacool',
+        photo: '/images/tutors/ambacool.jpg',
+        pos: '52% 14%',
+        zoom: 1.9,
+        subject: 'TIU',
+        area: 'Verbal, numerik, dan figural',
+    },
+    {
+        name: 'Mas Rusdi',
+        photo: '/images/tutors/rusdi.jpg',
+        pos: '50% 12%',
+        zoom: 1,
         subject: 'TKP',
         area: 'Pelayanan publik, jejaring kerja, profesionalisme',
     },
@@ -1460,7 +1697,7 @@ function Tutors() {
                     </div>
                     <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
                         Soal dan pembahasan dari{' '}
-                        <span className="text-highlight">
+                        <span className="text-highlight-ink">
                             tutor tiap subtes
                         </span>
                     </h2>
@@ -1471,30 +1708,34 @@ function Tutors() {
 
                 <ul
                     data-anim="cards"
-                    className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                    className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
                 >
                     {TUTORS.map((t) => (
-                        <li
-                            key={t.subject}
-                            className="rounded-[1.25rem] border bg-card p-6 transition-colors duration-300 hover:border-primary/40"
-                        >
-                            <div className="flex items-center gap-4">
-                                <span className="flex size-14 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-                                    <UserRound aria-hidden className="size-6" />
-                                </span>
-                                <span>
-                                    <span className="block font-bold">
-                                        Tutor {t.subject}
-                                    </span>
-                                    <span className="text-sm text-muted-foreground">
-                                        Profil segera diumumkan
-                                    </span>
+                        <li key={t.subject} className="group text-center">
+                            {/* Arch portrait: a brand-coloured arch frames the photo. */}
+                            <div className="relative mx-auto aspect-[4/5] w-full max-w-72 rounded-t-full rounded-b-3xl p-2 shadow-lg shadow-foreground/10 bg-primary">
+                                <div className="size-full overflow-hidden rounded-t-full rounded-b-2xl bg-secondary">
+                                    <img
+                                        src={t.photo}
+                                        alt={t.name}
+                                        loading="lazy"
+                                        className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                                        style={{
+                                            objectPosition: t.pos,
+                                            transformOrigin: t.pos,
+                                            transform: `scale(${t.zoom})`,
+                                        }}
+                                    />
+                                </div>
+                                <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-full border-4 border-muted bg-card px-4 py-1 text-sm font-bold">
+                                    {t.subject}
                                 </span>
                             </div>
-                            <p className="mt-5 border-t pt-4 text-sm leading-relaxed text-muted-foreground">
-                                <span className="font-semibold text-foreground">
-                                    Materi:
-                                </span>{' '}
+                            <p className="mt-7 text-lg font-bold">{t.name}</p>
+                            <p className="font-medium text-highlight-ink">
+                                Tutor {t.subject}
+                            </p>
+                            <p className="mx-auto mt-2 max-w-72 text-sm leading-relaxed text-muted-foreground">
                                 {t.area}
                             </p>
                         </li>

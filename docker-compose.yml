@@ -19,6 +19,11 @@ services:
     volumes: ["./laravel:/app", "vendor:/app/vendor"]
     # All config (DB, JWT_PRIVATE_KEY, EXAM_ENGINE_URL) is in laravel/.env: `artisan serve` drops other env vars.
     ports: ["8000:8000"]
+    # The base image checks Caddy admin on :2019, which php-server does not open; use Laravel's /up instead.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/up"]
+      interval: 30s
+      retries: 3
     depends_on:
       db: { condition: service_healthy }
 
@@ -38,6 +43,7 @@ services:
     build: ./laravel
     command: php artisan schedule:work
     volumes: ["./laravel:/app", "vendor:/app/vendor"]
+    healthcheck: { disable: true } # no HTTP server here; the inherited :2019 check always fails
     depends_on:
       db: { condition: service_healthy }
 
@@ -45,6 +51,7 @@ services:
     build: ./laravel
     command: php artisan queue:work --tries=3 --backoff=60
     volumes: ["./laravel:/app", "vendor:/app/vendor"]
+    healthcheck: { disable: true } # no HTTP server here; the inherited :2019 check always fails
     depends_on:
       db: { condition: service_healthy }
 

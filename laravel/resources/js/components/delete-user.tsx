@@ -27,7 +27,7 @@ export default function DeleteUser() {
                 description="Hapus akun beserta riwayat try-out dan skormu."
             />
             <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
+                <div className="relative space-y-0.5 text-red-700 dark:text-red-100">
                     <p className="font-medium">Peringatan</p>
                     <p className="text-sm">
                         Akun yang sudah dihapus tidak bisa dipulihkan.
@@ -44,12 +44,10 @@ export default function DeleteUser() {
                         </Button>
                     </DialogTrigger>
                     <DialogContent>
-                        <DialogTitle>
-                            Yakin ingin menghapus akunmu?
-                        </DialogTitle>
+                        <DialogTitle>Yakin ingin menghapus akunmu?</DialogTitle>
                         <DialogDescription>
-                            Semua data akun, termasuk riwayat try-out, skor,
-                            dan posisimu di ranking, akan terhapus permanen.
+                            Semua data akun, termasuk riwayat try-out, skor, dan
+                            posisimu di ranking, akan terhapus permanen.
                             Masukkan kata sandi untuk melanjutkan.
                         </DialogDescription>
 

@@ -9,6 +9,7 @@ import {
     DialogDescription,
     DialogFooter,
     DialogTitle,
+    DialogTrigger,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { result } from '@/routes/exam';
@@ -164,8 +165,12 @@ export default function Exam({
                 );
                 router.visit(result(sessionId).url);
             } catch {
-                setError('Gagal mengirim ujian. Periksa koneksi, lalu coba lagi.');
-                toast.error('Gagal mengirim ujian. Periksa koneksi, lalu coba lagi.');
+                setError(
+                    'Gagal mengirim ujian. Periksa koneksi, lalu coba lagi.',
+                );
+                toast.error(
+                    'Gagal mengirim ujian. Periksa koneksi, lalu coba lagi.',
+                );
                 finishing.current = false; // the timer retries an automatic submit every second
                 setSubmitting(false);
             }
@@ -256,10 +261,13 @@ export default function Exam({
                 { id: 'network', duration: Infinity },
             );
         const online = () => {
-            toast.success('Koneksi kembali. Jawaban yang tertunda sedang dikirim.', {
-                id: 'network',
-                duration: 4000,
-            });
+            toast.success(
+                'Koneksi kembali. Jawaban yang tertunda sedang dikirim.',
+                {
+                    id: 'network',
+                    duration: 4000,
+                },
+            );
             void flush().then(afterFlush);
         };
 
@@ -286,7 +294,11 @@ export default function Exam({
             return;
         }
 
-        const prev = answers[qid] ?? { option_id: null, flagged: false, seq: 0 };
+        const prev = answers[qid] ?? {
+            option_id: null,
+            flagged: false,
+            seq: 0,
+        };
         // Wall-clock seq stays increasing across refreshes and device switches without a stored counter.
         const next = {
             ...prev,
@@ -333,61 +345,66 @@ export default function Exam({
                     >
                         {remaining === null ? '--:--' : formatTime(remaining)}
                     </span>
-                    <Button
-                        variant="highlight"
-                        onClick={() => setConfirming(true)}
-                        disabled={submitting || questions.length === 0}
-                    >
-                        {submitting ? 'Mengirim…' : 'Selesai'}
-                    </Button>
-                </header>
-
-                <Dialog open={confirming} onOpenChange={setConfirming}>
-                    <DialogContent>
-                        <DialogTitle>Selesaikan ujian sekarang?</DialogTitle>
-                        <DialogDescription>
-                            Jawaban tidak bisa diubah setelah dikirim.
-                        </DialogDescription>
-                        <ul className="text-sm">
-                            <li>
-                                Terjawab:{' '}
-                                <span className="font-medium tabular-nums">
-                                    {answered} dari {questions.length}
-                                </span>
-                            </li>
-                            {unanswered > 0 && (
-                                <li className="text-destructive">
-                                    Masih kosong:{' '}
-                                    <span className="font-medium tabular-nums">
-                                        {unanswered}
-                                    </span>
-                                </li>
-                            )}
-                            {flaggedCount > 0 && (
-                                <li>
-                                    Ditandai ragu-ragu:{' '}
-                                    <span className="font-medium tabular-nums">
-                                        {flaggedCount}
-                                    </span>
-                                </li>
-                            )}
-                        </ul>
-                        <DialogFooter>
-                            <DialogClose asChild>
-                                <Button variant="outline">Kembali ke soal</Button>
-                            </DialogClose>
+                    {/* DialogTrigger, not onClick: Radix returns focus to the trigger when the dialog closes. */}
+                    <Dialog open={confirming} onOpenChange={setConfirming}>
+                        <DialogTrigger asChild>
                             <Button
                                 variant="highlight"
-                                onClick={() => {
-                                    setConfirming(false);
-                                    void finish(true);
-                                }}
+                                disabled={submitting || questions.length === 0}
                             >
-                                Kirim jawaban
+                                {submitting ? 'Mengirim…' : 'Selesai'}
                             </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogTitle>
+                                Selesaikan ujian sekarang?
+                            </DialogTitle>
+                            <DialogDescription>
+                                Jawaban tidak bisa diubah setelah dikirim.
+                            </DialogDescription>
+                            <ul className="text-sm">
+                                <li>
+                                    Terjawab:{' '}
+                                    <span className="font-medium tabular-nums">
+                                        {answered} dari {questions.length}
+                                    </span>
+                                </li>
+                                {unanswered > 0 && (
+                                    <li className="text-destructive">
+                                        Masih kosong:{' '}
+                                        <span className="font-medium tabular-nums">
+                                            {unanswered}
+                                        </span>
+                                    </li>
+                                )}
+                                {flaggedCount > 0 && (
+                                    <li>
+                                        Ditandai ragu-ragu:{' '}
+                                        <span className="font-medium tabular-nums">
+                                            {flaggedCount}
+                                        </span>
+                                    </li>
+                                )}
+                            </ul>
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button variant="outline">
+                                        Kembali ke soal
+                                    </Button>
+                                </DialogClose>
+                                <Button
+                                    variant="highlight"
+                                    onClick={() => {
+                                        setConfirming(false);
+                                        void finish(true);
+                                    }}
+                                >
+                                    Kirim jawaban
+                                </Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                </header>
 
                 {error && (
                     <p
@@ -440,7 +457,9 @@ export default function Exam({
                                             aria-checked={checked}
                                             disabled={submitting}
                                             onClick={() =>
-                                                update(q.id, { option_id: o.id })
+                                                update(q.id, {
+                                                    option_id: o.id,
+                                                })
                                             }
                                             className={cn(
                                                 'flex min-h-12 items-start gap-3 rounded-md border px-4 py-3 text-left transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
@@ -471,7 +490,9 @@ export default function Exam({
                                     disabled={submitting}
                                     onClick={() =>
                                         update(q.id, {
-                                            flagged: !(answer?.flagged ?? false),
+                                            flagged: !(
+                                                answer?.flagged ?? false
+                                            ),
                                         })
                                     }
                                     className={cn(

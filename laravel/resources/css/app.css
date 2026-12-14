@@ -18,6 +18,7 @@
     --color-teal: var(--teal);
     --color-highlight: var(--highlight);
     --color-highlight-foreground: var(--highlight-foreground);
+    --color-highlight-ink: var(--highlight-ink);
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -94,6 +95,8 @@
     --teal: #1fb59a; /* the reference's bright teal, for large shapes only, never behind text */
     --highlight: #f26b3d;
     --highlight-foreground: #1b1d3a;
+    /* highlight as text colour: #f26b3d is only 2.75:1 on the page background. */
+    --highlight-ink: #b8441c;
     --destructive: #c0301c;
     --destructive-foreground: #c0301c;
     --border: #efe4dd;
@@ -135,6 +138,7 @@
     --teal: #2fc6a8;
     --highlight: #ff8459;
     --highlight-foreground: #1b1d3a;
+    --highlight-ink: #ff8459;
     --destructive: #ff8a78;
     --destructive-foreground: #ff8a78;
     --border: #2c2f4a;
@@ -219,6 +223,28 @@
 
 @utility animate-slant-in {
     animation: slant-in 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Hero phone chips bob along the Z axis; transform-only so it stays on the compositor. */
+@keyframes float {
+    50% {
+        transform: translateZ(calc(var(--z) + 18px));
+    }
+}
+
+/* CTA illustration chips drift up and down a few pixels. */
+@keyframes bob {
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@utility animate-bob {
+    animation: bob 3.2s ease-in-out infinite;
+}
+
+@utility animate-float {
+    animation: float 4s ease-in-out infinite;
 }
 
 @utility animate-rise {

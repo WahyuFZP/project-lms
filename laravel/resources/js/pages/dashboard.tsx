@@ -268,7 +268,7 @@ export default function Dashboard({
                                 <li key={h.id}>
                                     <Link
                                         href={result(h.id)}
-                                        className="group flex items-center gap-4 px-4 py-3 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted"
+                                        className="group flex items-center gap-4 px-4 py-3 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
                                     >
                                         <span className="min-w-0 flex-1">
                                             <span className="block truncate font-medium">

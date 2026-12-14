@@ -269,6 +269,8 @@ Konvensi kode: setiap logika baru (aturan bisnis, query keamanan, pembayaran) di
 
 **Sign-off fase 4:** laporan uji berisi hasil setiap baris tabel di atas, ditandatangani pemilik produk.
 
+**Status 14 Des 2026:** laporan di `docs/laporan-uji-fase4.md`. Lulus: tes otomatis, load test, ketahanan, keamanan, aksesibilitas (axe + keyboard), perangkat. Belum: UAT dan ukur ulang latensi Laravel di staging.
+
 ---
 
 ## Fase 5: Deployment

@@ -146,7 +146,7 @@ export default function Packages({
                                 <li key={o.id}>
                                     <Link
                                         href={show(o.id)}
-                                        className="flex items-center gap-4 px-4 py-3 outline-none hover:bg-muted/60 focus-visible:bg-muted"
+                                        className="flex items-center gap-4 px-4 py-3 outline-none hover:bg-muted/60 focus-visible:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
                                     >
                                         <span className="min-w-0 flex-1">
                                             <span className="block truncate font-medium">

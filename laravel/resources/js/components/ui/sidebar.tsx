@@ -201,8 +201,10 @@ function Sidebar({
     )
   }
 
+  // aside, not div: every sidebar link must sit inside a landmark for screen-reader navigation.
   return (
-    <div
+    <aside
+      aria-label="Menu utama"
       className="group peer text-sidebar-foreground hidden md:block"
       data-state={state}
       data-collapsible={state === "collapsed" ? collapsible : ""}
@@ -242,7 +244,7 @@ function Sidebar({
           {children}
         </div>
       </div>
-    </div>
+    </aside>
   )
 }
 
