@@ -112,7 +112,7 @@ class PracticeTest extends TestCase
     {
         $user = User::factory()->create();
         $question = $this->topicQuestions()[0];
-        $now = Carbon::parse('2026-12-14 10:00', 'Asia/Jakarta');
+        $now = now()->parse('2026-12-14 10:00', 'Asia/Jakarta'); // the app's own date class (immutable), like production
         // Yesterday 23:30 WIB is 16:30 UTC: it must count as yesterday, not today.
         foreach (['2026-12-11 09:00', '2026-12-12 20:00', '2026-12-13 23:30'] as $wib) {
             DB::table('practice_answers')->insert([

@@ -73,7 +73,7 @@ export function StatStrip({ stats }: { stats: Stats }) {
                 <div
                     key={label}
                     className={cn(
-                        'flex flex-col gap-3 p-4 sm:flex-row sm:items-center',
+                        'flex flex-col gap-3 p-4 sm:flex-row sm:items-center xl:flex-col xl:items-start',
                         i % 2 === 1 && 'border-l',
                         i >= 2 && 'border-t xl:border-t-0',
                         i === 2 && 'xl:border-l',

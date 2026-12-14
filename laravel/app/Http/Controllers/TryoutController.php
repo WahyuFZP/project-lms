@@ -6,6 +6,7 @@ use App\Support\ExamToken;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -80,7 +81,7 @@ class TryoutController extends Controller
     }
 
     /** Daily question target and the run of consecutive study days (WIB), from try-out and practice answers. */
-    public static function study(int $userId, ?Carbon $now = null): array
+    public static function study(int $userId, ?CarbonInterface $now = null): array
     {
         $today = ($now ?? now())->setTimezone('Asia/Jakarta')->startOfDay();
         $days = collect(DB::select("
@@ -97,7 +98,7 @@ class TryoutController extends Controller
         $streak = 0;
         while ($days->has($day->toDateString())) {
             $streak++;
-            $day->subDay();
+            $day = $day->subDay();
         }
 
         return ['today' => (int) ($days[$today->toDateString()] ?? 0), 'target' => self::DAILY_TARGET, 'streak' => $streak];
