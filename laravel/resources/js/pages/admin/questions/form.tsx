@@ -24,7 +24,7 @@ type Question = {
 
 const LABELS = ['A', 'B', 'C', 'D', 'E'];
 const field =
-    'w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60';
+    'w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60';
 
 // TKP: weights 1–5; other types: one key worth 5, the rest 0.
 const blankOptions = (tkp: boolean): Option[] =>
@@ -69,7 +69,7 @@ function Editor({ question, topics }: Props) {
     return (
         <>
             <Head title={question ? `Soal #${question.id}` : 'Tulis soal'} />
-            <div className="flex max-w-3xl flex-col gap-6 p-4">
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
                 <div>
                     <h1 className="text-xl font-semibold">
                         {question ? `Soal #${question.id}` : 'Tulis soal'}

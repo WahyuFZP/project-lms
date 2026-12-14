@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { dateTime } from '@/lib/format';
 import { grant, index, role } from '@/routes/admin/users';
+import { Pager, pageUrl } from '@/components/pager';
 import type { Auth } from '@/types';
 
 type User = {
@@ -21,8 +22,7 @@ type Page = {
     total: number;
     current_page: number;
     last_page: number;
-    prev_page_url: string | null;
-    next_page_url: string | null;
+    first_page_url: string;
 };
 
 export default function AdminUsers({ q, users }: { q: string; users: Page }) {
@@ -31,7 +31,7 @@ export default function AdminUsers({ q, users }: { q: string; users: Page }) {
     return (
         <>
             <Head title="Pengguna" />
-            <div className="flex max-w-5xl flex-col gap-6 p-4 sm:p-6">
+            <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6">
                 <div>
                     <h1 className="text-2xl font-semibold">Pengguna</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -169,26 +169,13 @@ export default function AdminUsers({ q, users }: { q: string; users: Page }) {
                     </ul>
                 )}
 
-                {users.last_page > 1 && (
-                    <nav
-                        aria-label="Halaman"
-                        className="flex items-center justify-between text-sm"
-                    >
-                        {users.prev_page_url ? (
-                            <Link href={users.prev_page_url}>← Sebelumnya</Link>
-                        ) : (
-                            <span />
-                        )}
-                        <span className="text-muted-foreground tabular-nums">
-                            {users.current_page} / {users.last_page}
-                        </span>
-                        {users.next_page_url ? (
-                            <Link href={users.next_page_url}>Berikutnya →</Link>
-                        ) : (
-                            <span />
-                        )}
-                    </nav>
-                )}
+                <Pager
+                    label="Halaman akun"
+                    page={users.current_page}
+                    last={users.last_page}
+                    href={(n) => pageUrl(users.first_page_url, n)}
+                    summary={`${users.total} akun`}
+                />
             </div>
         </>
     );

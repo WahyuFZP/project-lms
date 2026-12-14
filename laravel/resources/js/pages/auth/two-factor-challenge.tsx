@@ -32,8 +32,7 @@ export default function TwoFactorChallenge() {
 
         return {
             title: 'Kode autentikasi',
-            description:
-                'Masukkan kode dari aplikasi autentikator di HP-mu.',
+            description: 'Masukkan kode dari aplikasi autentikator di HP-mu.',
             toggleText: 'masuk dengan kode pemulihan',
         };
     }, [showRecoveryInput]);

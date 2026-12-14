@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { CheckCircle2, PlayCircle } from 'lucide-react';
-import { SubtestArt } from '@/components/card-art';
+import { CardBanner, SubtestArt } from '@/components/card-art';
 import { index, show } from '@/routes/modules';
 
 type Module = {
@@ -30,96 +30,176 @@ export default function ModuleIndex({
     const pick = recommended && modules.find((m) => m.id === recommended.id);
     const sections = [...new Set(modules.map((m) => m.type))];
 
+    const bySection = sections.map((type) => {
+        const items = modules.filter((m) => m.type === type);
+
+        return {
+            type,
+            items,
+            done: items.filter((m) => m.done).length,
+        };
+    });
+
     return (
         <>
             <Head title="Materi" />
-            <div className="flex max-w-5xl flex-col gap-8 p-4 sm:p-6">
-                <div>
-                    <h1 className="text-2xl font-semibold">Materi</h1>
-                    <p className="mt-1 text-muted-foreground">
-                        Baca materi per topik, tandai selesai, lalu uji
-                        pemahamanmu dengan kuis di akhir bab.
-                    </p>
-                    {modules.length > 0 && (
-                        <div className="mt-4 max-w-sm">
-                            <p className="text-sm">
-                                <span className="font-semibold tabular-nums">
-                                    {done} dari {modules.length}
-                                </span>{' '}
-                                modul selesai
-                            </p>
-                            <div
-                                role="progressbar"
-                                aria-label="Modul selesai"
-                                aria-valuemin={0}
-                                aria-valuemax={modules.length}
-                                aria-valuenow={done}
-                                className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
-                            >
-                                <div
-                                    className="h-full rounded-full bg-primary"
-                                    style={{
-                                        width: `${(done / modules.length) * 100}%`,
-                                    }}
-                                />
-                            </div>
-                        </div>
-                    )}
-                </div>
+            <div className="mx-auto grid w-full max-w-7xl gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:p-8">
+                <div className="flex min-w-0 flex-col gap-6">
+                    <div>
+                        <h1 className="text-2xl font-semibold">Materi</h1>
+                        <p className="mt-1 text-muted-foreground">
+                            Baca materi per topik, tandai selesai, lalu uji
+                            pemahamanmu dengan kuis di akhir bab.
+                        </p>
+                        {modules.length > 0 && (
+                            <Progress
+                                className="mt-4 max-w-sm lg:hidden"
+                                done={done}
+                                total={modules.length}
+                                label="modul selesai"
+                            />
+                        )}
+                    </div>
 
-                {pick && (
-                    <Link
-                        href={show(pick.id)}
-                        className="group relative flex flex-col gap-1 overflow-hidden rounded-xl border border-highlight/40 bg-highlight/10 p-4 outline-none hover:bg-highlight/15 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-5 sm:pr-32"
-                    >
-                        <SubtestArt
-                            type={pick.type}
-                            className="absolute -right-3 -bottom-4 hidden h-28 text-highlight opacity-30 sm:block"
-                        />
-                        <span className="text-sm font-medium text-[#b8441c] dark:text-highlight">
-                            {recommended.reason === 'weak'
-                                ? `Disarankan: skor ${pick.topic} kamu baru ${recommended.pct}%`
-                                : 'Lanjutkan belajar'}
-                        </span>
-                        <span className="text-lg font-semibold group-hover:underline">
-                            {pick.title}
-                        </span>
-                        <span className="text-sm text-muted-foreground">
-                            {pick.summary}
-                        </span>
-                    </Link>
-                )}
-
-                {modules.length === 0 ? (
-                    <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-                        Materi belum tersedia.
-                    </p>
-                ) : (
-                    sections.map((section) => (
-                        <section
-                            key={section}
-                            aria-labelledby={`sec-${section}`}
+                    {pick && (
+                        <Link
+                            href={show(pick.id)}
+                            className="group relative flex flex-col gap-1 overflow-hidden rounded-lg border border-highlight/40 bg-highlight/10 p-4 outline-none hover:bg-highlight/15 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-5 sm:pr-40"
                         >
-                            <h2
-                                id={`sec-${section}`}
-                                className="text-lg font-semibold"
+                            <SubtestArt
+                                type={pick.type}
+                                className="absolute -right-3 -bottom-4 hidden h-32 text-highlight opacity-60 sm:block"
+                            />
+                            <span className="relative text-sm font-medium text-highlight-ink dark:text-highlight">
+                                {recommended.reason === 'weak'
+                                    ? `Disarankan: skor ${pick.topic} kamu baru ${recommended.pct}%`
+                                    : 'Lanjutkan belajar'}
+                            </span>
+                            <span className="relative text-lg font-semibold group-hover:underline">
+                                {pick.title}
+                            </span>
+                            <span className="relative text-sm text-muted-foreground">
+                                {pick.summary}
+                            </span>
+                        </Link>
+                    )}
+
+                    {modules.length === 0 ? (
+                        <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+                            Materi belum tersedia.
+                        </p>
+                    ) : (
+                        bySection.map((sec) => (
+                            <section
+                                key={sec.type}
+                                id={`sec-${sec.type}`}
+                                aria-labelledby={`sec-${sec.type}-title`}
+                                className="scroll-mt-20 rounded-lg border bg-muted/40 p-4 sm:p-5"
                             >
-                                {section}
-                            </h2>
-                            <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                                {modules
-                                    .filter((m) => m.type === section)
-                                    .map((m) => (
+                                <div className="flex items-baseline justify-between gap-3">
+                                    <h2
+                                        id={`sec-${sec.type}-title`}
+                                        className="text-lg font-semibold"
+                                    >
+                                        {sec.type}
+                                    </h2>
+                                    <span className="text-sm text-muted-foreground font-mono tabular-nums">
+                                        {sec.done}/{sec.items.length} selesai
+                                    </span>
+                                </div>
+                                <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                                    {sec.items.map((m) => (
                                         <li key={m.id}>
                                             <ModuleCard module={m} />
                                         </li>
                                     ))}
-                            </ul>
-                        </section>
-                    ))
+                                </ul>
+                            </section>
+                        ))
+                    )}
+                </div>
+
+                {modules.length > 0 && (
+                    <aside
+                        aria-label="Daftar isi materi"
+                        className="hidden lg:block"
+                    >
+                        <div className="sticky top-4 flex flex-col gap-4 rounded-lg border bg-card p-5">
+                            <Progress
+                                done={done}
+                                total={modules.length}
+                                label="modul selesai"
+                            />
+                            <nav className="flex flex-col gap-1 border-t pt-4">
+                                <p className="mb-1 text-xs font-medium text-muted-foreground">
+                                    Lompat ke
+                                </p>
+                                {bySection.map((sec) => (
+                                    <a
+                                        key={sec.type}
+                                        href={`#sec-${sec.type}`}
+                                        className="flex flex-col gap-1.5 rounded-md px-2 py-2 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                    >
+                                        <span className="flex items-center justify-between text-sm">
+                                            <span className="font-medium">
+                                                {sec.type}
+                                            </span>
+                                            <span className="text-muted-foreground font-mono tabular-nums">
+                                                {sec.done}/{sec.items.length}
+                                            </span>
+                                        </span>
+                                        <span className="h-1 overflow-hidden rounded-full bg-muted">
+                                            <span
+                                                className="block h-full rounded-full bg-primary"
+                                                style={{
+                                                    width: `${(sec.done / sec.items.length) * 100}%`,
+                                                }}
+                                            />
+                                        </span>
+                                    </a>
+                                ))}
+                            </nav>
+                        </div>
+                    </aside>
                 )}
             </div>
         </>
+    );
+}
+
+function Progress({
+    done,
+    total,
+    label,
+    className,
+}: {
+    done: number;
+    total: number;
+    label: string;
+    className?: string;
+}) {
+    return (
+        <div className={className}>
+            <p className="text-sm">
+                <span className="font-semibold font-mono tabular-nums">
+                    {done} dari {total}
+                </span>{' '}
+                {label}
+            </p>
+            <div
+                role="progressbar"
+                aria-label={label}
+                aria-valuemin={0}
+                aria-valuemax={total}
+                aria-valuenow={done}
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
+            >
+                <div
+                    className="h-full rounded-full bg-primary"
+                    style={{ width: `${(done / total) * 100}%` }}
+                />
+            </div>
+        </div>
     );
 }
 
@@ -127,34 +207,36 @@ function ModuleCard({ module: m }: { module: Module }) {
     return (
         <Link
             href={show(m.id)}
-            className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-xs outline-none hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="group flex h-full flex-col overflow-hidden rounded-lg border bg-card outline-none hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-            <div className="relative h-24 overflow-hidden bg-secondary text-primary">
-                <SubtestArt
-                    type={m.type}
-                    className="absolute -right-2 -bottom-3 h-28 opacity-30"
-                />
-                <span className="absolute top-3 left-3 rounded bg-foreground/80 px-2 py-0.5 text-xs font-medium text-background">
+            <CardBanner art={<SubtestArt type={m.type} />}>
+                <p className="text-xs font-medium text-muted-foreground">
                     {m.topic}
-                </span>
-                {m.done && (
-                    <span className="absolute top-3 right-3 flex items-center gap-1 rounded bg-background/90 px-2 py-0.5 text-xs font-medium text-primary">
-                        <CheckCircle2 aria-hidden className="size-3.5" />
-                        Selesai
-                    </span>
-                )}
-            </div>
-            <div className="flex flex-1 flex-col gap-1 p-4">
-                <h3 className="font-semibold group-hover:underline">
+                </p>
+                <h3 className="leading-snug font-semibold group-hover:underline">
                     {m.title}
                 </h3>
+            </CardBanner>
+            <div className="flex flex-1 flex-col gap-1 p-4">
                 <p className="text-sm text-muted-foreground">{m.summary}</p>
-                {m.video_id && (
-                    <p className="mt-auto flex items-center gap-1 pt-2 text-xs text-muted-foreground">
-                        <PlayCircle aria-hidden className="size-3.5" />
-                        Ada video
-                    </p>
-                )}
+                <p className="mt-auto flex flex-wrap gap-1.5 pt-2 text-xs">
+                    {m.done ? (
+                        <span className="flex items-center gap-1 rounded bg-secondary px-2 py-0.5 font-medium text-secondary-foreground">
+                            <CheckCircle2 aria-hidden className="size-3.5" />
+                            Selesai
+                        </span>
+                    ) : (
+                        <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">
+                            Belum dibaca
+                        </span>
+                    )}
+                    {m.video_id && (
+                        <span className="flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-muted-foreground">
+                            <PlayCircle aria-hidden className="size-3.5" />
+                            Ada video
+                        </span>
+                    )}
+                </p>
             </div>
         </Link>
     );

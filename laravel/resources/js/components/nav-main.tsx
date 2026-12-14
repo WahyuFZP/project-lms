@@ -9,12 +9,18 @@ import {
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
 
-export function NavMain({ items }: { items: NavItem[] }) {
+export type NavGroup = { label: string; items: NavItem[] };
+
+export function NavMain({ groups }: { groups: NavGroup[] }) {
+    return groups.map((g) => <Group key={g.label} {...g} />);
+}
+
+function Group({ label, items }: NavGroup) {
     const { isCurrentUrl } = useCurrentUrl();
 
     return (
-        <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>Menu</SidebarGroupLabel>
+        <SidebarGroup className="px-2 py-1">
+            <SidebarGroupLabel>{label}</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>

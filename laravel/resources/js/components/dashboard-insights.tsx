@@ -1,21 +1,23 @@
-import { FormationArt } from '@/components/card-art';
+import { CardBanner, FormationArt } from '@/components/card-art';
 import { Link } from '@inertiajs/react';
 import {
-    Award,
     CalendarDays,
     ChevronRight,
-    ClipboardCheck,
+    Check,
     Flame,
-    Gauge,
-    Target,
+    Trophy,
     Users,
+    X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useInitials } from '@/hooks/use-initials';
 import { useNow } from '@/hooks/use-now';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
+import { show as exam } from '@/routes/exam';
 import { index as practice, show as practiceTopic } from '@/routes/practice';
 import { edit as profile } from '@/routes/profile';
-import { show as ranking } from '@/routes/rankings';
+import { index as rankings, show as ranking } from '@/routes/rankings';
 
 export type Attempt = {
     id: string;
@@ -55,81 +57,436 @@ const dayFmt = (iso: string) =>
         month: 'short',
     });
 
-export function StatStrip({ stats }: { stats: Stats }) {
-    // The best score is the number the user is chasing, so it alone gets the orange accent.
-    const items = [
-        ['Try-out selesai', stats.taken, ClipboardCheck, false],
-        ['Skor terbaik', stats.best ?? '—', Award, true],
-        ['Rata-rata skor', stats.average ?? '—', Gauge, false],
-        [
-            'Lolos ambang',
-            stats.taken ? `${stats.passed} dari ${stats.taken}` : '—',
-            Target,
-            false,
-        ],
-    ] as const;
+export function ProfileCard({
+    name,
+    avatar,
+    formation,
+    stats,
+    attemptsLeft,
+}: {
+    name: string;
+    avatar?: string;
+    formation: Formation;
+    stats: Stats;
+    attemptsLeft: number;
+}) {
+    const items: [string, string | number][] = [
+        ['Skor terbaik', stats.best ?? '-'],
+        ['Rata-rata', stats.average ?? '-'],
+        ['Lolos ambang', stats.taken ? `${stats.passed}/${stats.taken}` : '-'],
+        ['Sisa kuota', attemptsLeft],
+    ];
 
     return (
-        <dl className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card shadow-sm xl:grid-cols-4">
-            {items.map(([label, value, Icon, accent], i) => (
-                <div
-                    key={label}
+        <section
+            aria-labelledby="profile"
+            className="vivid vivid-blue rounded-lg border p-4 shadow-sm sm:p-5"
+        >
+            <div className="flex items-center gap-3">
+                <Initials
+                    name={name}
+                    src={avatar}
+                    className="size-14 text-lg ring-2 ring-primary ring-offset-2 ring-offset-card"
+                />
+                <div className="min-w-0">
+                    <h2 id="profile" className="truncate font-semibold">
+                        {name}
+                    </h2>
+                    <p className="truncate text-sm text-muted-foreground">
+                        {formation
+                            ? `Target formasi ${formation.code}`
+                            : 'Formasi target belum dipilih'}
+                    </p>
+                </div>
+            </div>
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-4">
+                {items.map(([label, value]) => (
+                    <div key={label}>
+                        <dt className="text-xs text-muted-foreground">
+                            {label}
+                        </dt>
+                        <dd
+                            className={cn(
+                                'font-mono text-xl font-medium tabular-nums',
+                                label === 'Sisa kuota' &&
+                                    attemptsLeft === 0 &&
+                                    'text-destructive',
+                            )}
+                        >
+                            {value}
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
+    );
+}
+
+// Maximum points per SKD subtest (TWK 30×5, TIU 35×5, TKP 45×5).
+const SKD_MAX: Record<string, number> = { TWK: 150, TIU: 175, TKP: 225 };
+
+export function SubtestAverages({ history }: { history: Attempt[] }) {
+    const rows = SKD_ORDER.map((sec) => ({
+        sec,
+        avg: Math.round(
+            history.reduce((t, h) => t + (h.scores[sec] ?? 0), 0) /
+                Math.max(1, history.length),
+        ),
+        pass: history[0]?.passing_grade[sec] ?? 0,
+        max: SKD_MAX[sec],
+    }));
+
+    return (
+        <section
+            aria-labelledby="subtests"
+            className="vivid vivid-purple h-full rounded-lg border p-4 shadow-sm sm:p-5"
+        >
+            <h2 id="subtests" className="font-semibold">
+                Rata-rata per subtes
+            </h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+                {history.length
+                    ? `Dari ${history.length} try-out SKD terakhir, dibanding ambang batas.`
+                    : 'Muncul setelah kamu menyelesaikan try-out SKD pertama.'}
+            </p>
+            {history.length > 0 && (
+                <ul className="mt-4 flex flex-col gap-3">
+                    {rows.map((r) => {
+                        const ok = r.avg >= r.pass;
+
+                        return (
+                            <li key={r.sec}>
+                                <div className="flex items-baseline justify-between gap-2 text-sm">
+                                    <span className="font-medium">{r.sec}</span>
+                                    <span className="font-mono tabular-nums">
+                                        {r.avg}
+                                        <span className="text-muted-foreground">
+                                            {' '}
+                                            / ambang {r.pass}
+                                        </span>
+                                    </span>
+                                </div>
+                                <div className="relative mt-1.5 h-2 rounded-full bg-muted">
+                                    <div
+                                        className={cn(
+                                            'h-full rounded-full',
+                                            ok
+                                                ? 'bg-primary'
+                                                : 'bg-destructive',
+                                        )}
+                                        style={{
+                                            width: `${Math.min(100, (r.avg / r.max) * 100)}%`,
+                                        }}
+                                    />
+                                    <span
+                                        aria-hidden
+                                        className="absolute -top-1 h-4 w-0.5 rounded-full bg-foreground"
+                                        style={{
+                                            left: `${(r.pass / r.max) * 100}%`,
+                                        }}
+                                    />
+                                </div>
+                                <p
+                                    className={cn(
+                                        'mt-1 flex items-center gap-1 text-xs',
+                                        ok
+                                            ? 'text-primary'
+                                            : 'text-destructive',
+                                    )}
+                                >
+                                    {ok ? (
+                                        <Check aria-hidden className="size-4" />
+                                    ) : (
+                                        <X aria-hidden className="size-4" />
+                                    )}
+                                    {ok
+                                        ? 'Di atas ambang'
+                                        : `Kurang ${r.pass - r.avg} poin`}
+                                </p>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+        </section>
+    );
+}
+
+export type Board = {
+    event: { id: number; name: string };
+    top: Row[];
+    me: { rank: number; total: number } | null;
+    participants: number;
+} | null;
+
+type Row = {
+    rank: number;
+    total: number;
+    name: string;
+    isMe: boolean;
+    avatar: string;
+};
+
+function Initials({
+    name,
+    src,
+    className,
+}: {
+    name: string;
+    src?: string;
+    className?: string;
+}) {
+    const initials = useInitials()(name);
+
+    return (
+        <Avatar className={className}>
+            {/* Decorative: the name is always printed next to it. */}
+            <AvatarImage src={src} alt="" className="bg-secondary" />
+            <AvatarFallback className="bg-secondary font-display font-bold text-secondary-foreground">
+                {initials}
+            </AvatarFallback>
+        </Avatar>
+    );
+}
+
+function Podium({ row, first }: { row: Row; first: boolean }) {
+    return (
+        <li
+            className={cn(
+                'row-start-1 flex min-w-0 flex-col items-center text-center',
+                // Fixed columns so the winner stays centred even with fewer than three rows.
+                first
+                    ? 'col-start-2'
+                    : row.rank === 2
+                      ? 'col-start-1 pt-6'
+                      : 'col-start-3 pt-6',
+            )}
+        >
+            <div className="relative">
+                <Initials
+                    name={row.name}
+                    src={row.avatar}
                     className={cn(
-                        // dt and dd must be direct children of this div (HTML dl rules), so grid places the icon beside them.
-                        'grid content-start gap-x-3 p-4 sm:grid-cols-[auto_1fr] sm:items-center xl:grid-cols-1',
-                        i % 2 === 1 && 'border-l',
-                        i >= 2 && 'border-t xl:border-t-0',
-                        i === 2 && 'xl:border-l',
+                        'ring-2 ring-offset-2 ring-offset-card',
+                        first
+                            ? 'size-16 text-lg ring-primary'
+                            : 'size-12 ring-border',
+                    )}
+                />
+                <span
+                    className={cn(
+                        'absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-md px-1.5 font-mono text-xs font-medium tabular-nums',
+                        first
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-muted text-foreground',
                     )}
                 >
-                    <span
-                        aria-hidden
-                        className={cn(
-                            'mb-3 grid size-10 shrink-0 place-items-center rounded-lg sm:row-span-2 sm:mb-0 xl:mb-3',
-                            accent
-                                ? 'bg-highlight/15 text-[#b8441c] dark:text-highlight'
-                                : 'bg-secondary text-secondary-foreground',
-                        )}
-                    >
-                        <Icon className="size-5" />
-                    </span>
-                    <dt className="min-w-0 text-sm text-muted-foreground sm:self-end xl:self-auto">
-                        {label}
-                    </dt>
-                    <dd className="min-w-0 text-2xl font-semibold tabular-nums sm:self-start xl:self-auto">
-                        {value}
-                    </dd>
+                    #{row.rank}
+                </span>
+            </div>
+            <p className="mt-3 w-full truncate text-sm font-semibold">
+                {row.name}
+                {row.isMe && <span className="sr-only"> (kamu)</span>}
+            </p>
+            <p className="font-mono text-sm text-muted-foreground tabular-nums">
+                {row.total}
+            </p>
+        </li>
+    );
+}
+
+export function Leaderboard({ board }: { board: Board }) {
+    const podium = board?.top.slice(0, 3) ?? [];
+    const rest = board?.top.slice(3) ?? [];
+
+    return (
+        <section
+            aria-labelledby="leaderboard"
+            className="rounded-lg border bg-card shadow-sm p-4 sm:p-5"
+        >
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <h2 id="leaderboard" className="font-semibold">
+                        Papan peringkat
+                    </h2>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                        {board
+                            ? `${board.event.name}, ${board.participants} peserta`
+                            : 'Try-out akbar nasional'}
+                    </p>
                 </div>
-            ))}
-        </dl>
+                <Trophy
+                    aria-hidden
+                    className="size-5 shrink-0 text-muted-foreground"
+                />
+            </div>
+            {!board ? (
+                <p className="mt-4 text-sm text-muted-foreground">
+                    Peringkat muncul setelah try-out akbar pertama selesai
+                    dinilai.{' '}
+                    <Link
+                        href={rankings()}
+                        className="font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                        Lihat daftar try-out akbar
+                    </Link>
+                </p>
+            ) : (
+                <>
+                    <ol
+                        aria-label="Tiga teratas"
+                        className="mt-5 grid grid-cols-3 items-start gap-2"
+                    >
+                        {podium.map((r) => (
+                            <Podium
+                                key={r.rank + r.name}
+                                row={r}
+                                first={r.rank === 1}
+                            />
+                        ))}
+                    </ol>
+                    {rest.length > 0 && (
+                        <ol start={4} className="mt-4 divide-y border-t">
+                            {rest.map((r) => (
+                                <li
+                                    key={r.rank + r.name}
+                                    className={cn(
+                                        'flex items-center gap-3 py-2.5',
+                                        r.isMe &&
+                                            '-mx-2 rounded-md bg-secondary px-2',
+                                    )}
+                                >
+                                    <span className="w-6 shrink-0 font-mono text-sm text-muted-foreground tabular-nums">
+                                        {r.rank}
+                                    </span>
+                                    <Initials
+                                        name={r.name}
+                                        src={r.avatar}
+                                        className="size-8 text-xs"
+                                    />
+                                    <span className="min-w-0 flex-1 truncate text-sm">
+                                        {r.name}
+                                        {r.isMe && (
+                                            <span className="text-muted-foreground">
+                                                {' '}
+                                                (kamu)
+                                            </span>
+                                        )}
+                                    </span>
+                                    <span className="font-mono text-sm tabular-nums">
+                                        {r.total}
+                                    </span>
+                                </li>
+                            ))}
+                        </ol>
+                    )}
+                    {board.me && !board.top.some((r) => r.isMe) && (
+                        <p className="mt-3 rounded-md bg-secondary px-3 py-2 text-sm text-secondary-foreground">
+                            Posisimu{' '}
+                            <span className="font-mono font-medium tabular-nums">
+                                #{board.me.rank}
+                            </span>{' '}
+                            dengan skor{' '}
+                            <span className="font-mono tabular-nums">
+                                {board.me.total}
+                            </span>
+                        </p>
+                    )}
+                    <Link
+                        href={ranking(board.event.id)}
+                        className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                        Lihat semua peringkat
+                        <ChevronRight aria-hidden className="size-4" />
+                    </Link>
+                    <p className="mt-3 border-t pt-3 text-xs text-muted-foreground">
+                        Avatar: Ramy Wafaa,{' '}
+                        <a
+                            href="https://creativecommons.org/licenses/by/2.5/"
+                            className="underline underline-offset-2 hover:text-foreground"
+                            rel="license noopener"
+                            target="_blank"
+                        >
+                            CC BY 2.5
+                        </a>
+                    </p>
+                </>
+            )}
+        </section>
     );
 }
 
 export type Study = { today: number; target: number; streak: number };
 
-export function StudyCard({ study }: { study: Study }) {
-    const pct = Math.min(100, (study.today / study.target) * 100);
-    const met = study.today >= study.target;
+type Quest = {
+    title: string;
+    detail: string;
+    value: number;
+    max: number;
+    label?: string;
+    href: ReturnType<typeof practice>;
+    action: string;
+};
+
+export function DailyQuests({
+    study,
+    weak,
+    active,
+}: {
+    study: Study;
+    weak?: WeakTopic;
+    active: { id: string; answered: number; total: number } | null;
+}) {
+    const quests: Quest[] = [
+        {
+            title: `Jawab ${study.target} soal hari ini`,
+            detail: 'Dihitung dari try-out dan latihan.',
+            value: study.today,
+            max: study.target,
+            href: practice(),
+            action: 'Mulai latihan',
+        },
+        ...(active
+            ? [
+                  {
+                      title: 'Selesaikan try-out yang berjalan',
+                      detail: 'Waktu tetap berjalan walau halaman ditutup.',
+                      value: active.answered,
+                      max: active.total,
+                      href: exam(active.id),
+                      action: 'Lanjutkan',
+                  },
+              ]
+            : []),
+        ...(weak
+            ? [
+                  {
+                      title: `Perkuat ${weak.name}`,
+                      detail: `Topik ${weak.type} dengan persentase poin terendah.`,
+                      value: weak.score,
+                      max: weak.max,
+                      label: `${Math.round((weak.score / weak.max) * 100)}% poin`,
+                      href: practiceTopic(weak.id),
+                      action: 'Latih topik',
+                  },
+              ]
+            : []),
+    ];
 
     return (
         <section
-            aria-labelledby="study"
-            className="rounded-xl border bg-card p-4 shadow-sm sm:p-5"
+            aria-labelledby="quests"
+            className="vivid vivid-orange h-full rounded-lg border p-4 shadow-sm sm:p-5"
         >
             <div className="flex items-start justify-between gap-3">
-                <div>
-                    <h2 id="study" className="font-semibold">
-                        Target harian
-                    </h2>
-                    <p className="mt-0.5 text-sm text-muted-foreground">
-                        Soal dijawab hari ini, dari try-out dan latihan.
-                    </p>
-                </div>
+                <h2 id="quests" className="font-semibold">
+                    Misi hari ini
+                </h2>
                 <p
                     className={cn(
-                        'flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-sm font-semibold tabular-nums',
+                        'flex shrink-0 items-center gap-1 rounded-md px-2 py-1 font-mono text-sm font-medium tabular-nums',
                         study.streak > 0
-                            ? 'bg-highlight/15 text-[#b8441c] dark:text-highlight'
+                            ? 'bg-secondary text-secondary-foreground'
                             : 'bg-muted text-muted-foreground',
                     )}
                 >
@@ -138,41 +495,75 @@ export function StudyCard({ study }: { study: Study }) {
                     <span className="sr-only">berturut-turut</span>
                 </p>
             </div>
-            <p className="mt-3 text-2xl font-semibold tabular-nums">
-                {study.today}
-                <span className="text-base font-normal text-muted-foreground">
-                    {' '}
-                    / {study.target} soal
-                </span>
-            </p>
-            <div
-                role="progressbar"
-                aria-label="Target harian"
-                aria-valuemin={0}
-                aria-valuemax={study.target}
-                aria-valuenow={Math.min(study.today, study.target)}
-                className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
-            >
-                <div
-                    className="h-full origin-left animate-grow rounded-full bg-primary"
-                    style={{ width: `${pct}%` }}
-                />
-            </div>
-            <p className="mt-3 text-sm text-muted-foreground">
-                {met
-                    ? 'Target hari ini tercapai. Lanjutkan besok agar streak tidak putus.'
-                    : study.streak > 0
-                      ? 'Jawab minimal satu soal hari ini agar streak tidak putus.'
-                      : 'Jawab satu soal hari ini untuk memulai streak.'}{' '}
-                {!met && (
-                    <Link
-                        href={practice()}
-                        className="font-medium text-primary underline-offset-4 hover:underline"
-                    >
-                        Latihan topik
-                    </Link>
-                )}
-            </p>
+            <ul className="mt-3 divide-y">
+                {quests.map((q) => {
+                    const done = q.value >= q.max;
+
+                    return (
+                        <li key={q.title} className="py-3 first:pt-0 last:pb-0">
+                            <div className="flex items-start gap-3">
+                                <span
+                                    aria-hidden
+                                    className={cn(
+                                        'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2',
+                                        done
+                                            ? 'border-primary bg-primary text-primary-foreground'
+                                            : 'border-input',
+                                    )}
+                                >
+                                    {done && <Check className="size-3" />}
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-sm font-semibold">
+                                        {q.title}
+                                        {done && (
+                                            <span className="sr-only">
+                                                {' '}
+                                                (selesai)
+                                            </span>
+                                        )}
+                                    </p>
+                                    <p className="text-sm text-muted-foreground">
+                                        {q.detail}
+                                    </p>
+                                    <div
+                                        role="progressbar"
+                                        aria-label={q.title}
+                                        aria-valuemin={0}
+                                        aria-valuemax={q.max}
+                                        aria-valuenow={Math.min(q.value, q.max)}
+                                        className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
+                                    >
+                                        <div
+                                            className="h-full rounded-full bg-primary"
+                                            style={{
+                                                width: `${Math.min(100, (q.value / Math.max(1, q.max)) * 100)}%`,
+                                            }}
+                                        />
+                                    </div>
+                                    <div className="mt-2 flex items-center justify-between gap-2">
+                                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                                            {q.label ?? `${q.value}/${q.max}`}
+                                        </span>
+                                        {!done && (
+                                            <Link
+                                                href={q.href}
+                                                className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-sm font-medium text-primary hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                            >
+                                                {q.action}
+                                                <ChevronRight
+                                                    aria-hidden
+                                                    className="size-4"
+                                                />
+                                            </Link>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    );
+                })}
+            </ul>
         </section>
     );
 }
@@ -195,74 +586,67 @@ export function FormationCard({ formation }: { formation: Formation }) {
     return (
         <section
             aria-labelledby="formation"
-            className="overflow-hidden rounded-xl border bg-card p-4 sm:p-5"
+            className="overflow-hidden rounded-lg border bg-card shadow-sm"
         >
-            <div className="relative -mx-4 -mt-4 mb-4 h-20 overflow-hidden bg-secondary text-primary sm:-mx-5 sm:-mt-5">
-                <FormationArt
-                    code={formation?.code}
-                    className="absolute -right-2 -bottom-3 h-28 opacity-30"
-                />
-            </div>
-            <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <Users aria-hidden className="size-3.5" />
-                Posisi di formasi
-            </p>
-            {!formation ? (
-                <>
-                    <h2 id="formation" className="mt-1 font-semibold">
-                        Formasi target belum dipilih
-                    </h2>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Pilih formasi di profil untuk membandingkan skormu
-                        dengan peserta lain yang mengincar formasi yang sama.
-                    </p>
-                    <Link
-                        href={profile()}
-                        className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
-                    >
-                        Pilih formasi
-                    </Link>
-                </>
-            ) : !r ? (
-                <>
-                    <h2 id="formation" className="mt-1 font-semibold">
-                        {formation.name}
-                    </h2>
-                    <p className="mt-1 text-sm text-muted-foreground">
+            <CardBanner art={<FormationArt code={formation?.code} />}>
+                <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <Users aria-hidden className="size-3.5" />
+                    Posisi di formasi
+                </p>
+                <h2 id="formation" className="leading-snug font-semibold">
+                    {formation
+                        ? formation.name
+                        : 'Formasi target belum dipilih'}
+                </h2>
+            </CardBanner>
+            <div className="p-4 sm:p-5">
+                {!formation ? (
+                    <>
+                        <p className="text-sm text-muted-foreground">
+                            Pilih formasi di profil untuk membandingkan skormu
+                            dengan peserta lain yang mengincar formasi yang
+                            sama.
+                        </p>
+                        <Link
+                            href={profile()}
+                            className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+                        >
+                            Pilih formasi
+                        </Link>
+                    </>
+                ) : !r ? (
+                    <p className="text-sm text-muted-foreground">
                         Peringkatmu di formasi ini muncul setelah kamu ikut
                         try-out akbar.
                     </p>
-                </>
-            ) : (
-                <>
-                    <h2 id="formation" className="mt-1 font-semibold">
-                        {formation.name}
-                    </h2>
-                    <p className="mt-2 text-2xl font-semibold tabular-nums">
-                        #{r.rank}
-                        <span className="text-base font-normal text-muted-foreground">
-                            {' '}
-                            dari {r.participants} peserta
-                        </span>
-                    </p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Skor {r.total} di {r.event}, masuk{' '}
-                        {Math.max(
-                            1,
-                            Math.ceil((r.rank / r.participants) * 100),
-                        )}
-                        % teratas.
-                    </p>
-                    <Link
-                        href={ranking(r.event_id, {
-                            query: { scope: 'formation' },
-                        })}
-                        className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
-                    >
-                        Lihat ranking formasi
-                    </Link>
-                </>
-            )}
+                ) : (
+                    <>
+                        <p className="text-2xl font-semibold font-mono tabular-nums">
+                            #{r.rank}
+                            <span className="text-base font-normal text-muted-foreground">
+                                {' '}
+                                dari {r.participants} peserta
+                            </span>
+                        </p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            Skor {r.total} di {r.event}, masuk{' '}
+                            {Math.max(
+                                1,
+                                Math.ceil((r.rank / r.participants) * 100),
+                            )}
+                            % teratas.
+                        </p>
+                        <Link
+                            href={ranking(r.event_id, {
+                                query: { scope: 'formation' },
+                            })}
+                            className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+                        >
+                            Lihat ranking formasi
+                        </Link>
+                    </>
+                )}
+            </div>
         </section>
     );
 }
@@ -307,7 +691,7 @@ export function ScoreProgress({ history }: { history: Attempt[] }) {
     const shown = attempts[active ?? attempts.length - 1];
 
     return (
-        <figure className="rounded-xl border bg-card p-4 sm:p-5">
+        <figure className="rounded-lg border bg-card shadow-sm p-4 sm:p-5">
             <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-semibold">Progres skor per subtes</span>
                 <span className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -347,7 +731,7 @@ export function ScoreProgress({ history }: { history: Attempt[] }) {
                     {' '}
                     · {dayFmt(shown.submitted_at)} ·{' '}
                 </span>
-                <span className="tabular-nums">
+                <span className="font-mono tabular-nums">
                     {sections
                         .map((s) => `${s} ${shown.scores[s] ?? 0}`)
                         .join(' · ')}{' '}
@@ -409,7 +793,7 @@ function SectionChart({
         <div>
             <p className="flex items-baseline justify-between text-sm">
                 <span className="font-medium">{section}</span>
-                <span className="text-muted-foreground tabular-nums">
+                <span className="text-muted-foreground font-mono tabular-nums">
                     terakhir{' '}
                     <span
                         className={cn(
@@ -431,7 +815,7 @@ function SectionChart({
                 />
                 <span
                     aria-hidden
-                    className="absolute right-0 -translate-y-full pb-0.5 text-[11px] text-muted-foreground tabular-nums"
+                    className="absolute right-0 -translate-y-full pb-0.5 text-xs text-muted-foreground font-mono tabular-nums"
                     style={{ top: `${y(threshold)}%` }}
                 >
                     ambang {threshold}
@@ -488,7 +872,7 @@ export function WeakTopics({ topics }: { topics: WeakTopic[] }) {
     return (
         <section
             aria-labelledby="weak-topics"
-            className="rounded-xl border bg-card p-4 sm:p-5"
+            className="rounded-lg border bg-card shadow-sm p-4 sm:p-5"
         >
             <h2 id="weak-topics" className="font-semibold">
                 Topik terlemah
@@ -516,7 +900,7 @@ export function WeakTopics({ topics }: { topics: WeakTopic[] }) {
                                             {t.name}
                                         </span>
                                     </span>
-                                    <span className="flex shrink-0 items-center gap-1 font-semibold tabular-nums">
+                                    <span className="flex shrink-0 items-center gap-1 font-semibold font-mono tabular-nums">
                                         {pct}%
                                         <ChevronRight
                                             aria-hidden
@@ -561,7 +945,7 @@ export function NextEventCard({ event }: { event: NextEvent }) {
     return (
         <section
             aria-labelledby="next-event"
-            className="overflow-hidden rounded-xl border bg-card"
+            className="overflow-hidden rounded-lg border bg-card shadow-sm"
         >
             <div className="bg-highlight/15 p-4 sm:p-5">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -576,7 +960,10 @@ export function NextEventCard({ event }: { event: NextEvent }) {
                 <p className="mt-3 text-sm text-muted-foreground">
                     {open ? 'Ditutup dalam' : 'Dibuka dalam'}
                 </p>
-                <p className="text-2xl font-semibold tabular-nums" role="timer">
+                <p
+                    className="text-2xl font-semibold font-mono tabular-nums"
+                    role="timer"
+                >
                     {now === null
                         ? '—'
                         : duration(

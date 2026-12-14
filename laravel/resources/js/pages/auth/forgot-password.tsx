@@ -15,7 +15,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
             <Head title="Lupa kata sandi" />
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <div className="mb-4 text-center text-sm font-medium text-primary">
                     {status}
                 </div>
             )}
@@ -65,5 +65,6 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
 ForgotPassword.layout = {
     title: 'Lupa kata sandi',
-    description: 'Masukkan email akunmu. Kami kirim tautan untuk membuat kata sandi baru.',
+    description:
+        'Masukkan email akunmu. Kami kirim tautan untuk membuat kata sandi baru.',
 };

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { GovBuilding } from '@/components/dashboard-insights';
+import { cn } from '@/lib/utils';
 
 /**
  * Original line art for card banners (PRD 2.6). Same stroke style as GovBuilding,
@@ -176,8 +177,8 @@ export function AkbarArt({ className }: { className?: string }) {
             className={className}
         >
             <path d="M80 30V4" opacity="0.6" />
-            <path d="M80 4h30v8H80Z" fill="#c8102e" stroke="none" />
-            <path d="M80 12h30v8H80Z" fill="#fff" stroke="none" />
+            <path d="M80 4h30v8H80Z" fill="var(--art-flag-red)" stroke="none" />
+            <path d="M80 12h30v8H80Z" fill="var(--paper)" stroke="none" />
             <path d="M80 4h30v16H80" strokeWidth="1.5" />
             <g transform="translate(0 20)" opacity="0.35">
                 <path d="M12 42 80 8l68 34Z" />
@@ -190,5 +191,47 @@ export function AkbarArt({ className }: { className?: string }) {
                 ))}
             </g>
         </svg>
+    );
+}
+
+/**
+ * Card header that carries the card's label and title over its line art, so the
+ * art reads as a backdrop for content rather than an empty placeholder band.
+ */
+export type Vivid = 'pink' | 'orange' | 'blue' | 'purple';
+export const VIVID: Vivid[] = ['pink', 'orange', 'blue', 'purple'];
+
+export function CardBanner({
+    art,
+    tone = 'primary',
+    vivid,
+    children,
+}: {
+    art: ReactNode;
+    tone?: 'primary' | 'highlight';
+    vivid?: Vivid;
+    children: ReactNode;
+}) {
+    return (
+        <div
+            className={cn(
+                'relative flex min-h-28 flex-col justify-end gap-1 overflow-hidden p-4',
+                vivid
+                    ? `vivid vivid-${vivid} text-primary`
+                    : tone === 'primary'
+                      ? 'bg-secondary text-primary'
+                      : 'bg-highlight/15 text-highlight',
+            )}
+        >
+            <div
+                aria-hidden
+                className="pointer-events-none absolute -right-2 -bottom-2 h-24 w-32 opacity-60 [&>svg]:size-full"
+            >
+                {art}
+            </div>
+            <div className="relative max-w-[calc(100%-6rem)] text-foreground">
+                {children}
+            </div>
+        </div>
     );
 }

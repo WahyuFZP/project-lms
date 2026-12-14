@@ -1,6 +1,12 @@
 @import 'tailwindcss';
 
 @import 'tw-animate-css';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -8,10 +14,17 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    /* One neutral, installed typeface for every page (Arial stands in on Windows/Android): nothing to download. */
-    --font-sans:
-        'Helvetica Neue', Helvetica, Arial, sans-serif, 'Apple Color Emoji',
-        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Three roles, self-hosted via Fontsource: display/UI, reading text, numbers. */
+    --font-display: 'Plus Jakarta Sans Variable', ui-sans-serif, sans-serif;
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+    --color-navy: var(--navy);
+    --color-paper: var(--paper);
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-whatsapp: var(--whatsapp);
+    --color-whatsapp-foreground: var(--whatsapp-foreground);
 
     --color-footer: var(--footer);
     --color-footer-foreground: var(--footer-foreground);
@@ -76,87 +89,104 @@
  * main CTA, ragu-ragu, the timer when time runs low.
  */
 :root {
-    --background: #fffaf6;
-    --foreground: #1b1d3a;
+    /* Fixed in both themes: illustration, logo and third-party brand colours. */
+    --navy: #1c1917;
+    --paper: #ffffff;
+    --logo: #12606b;
+    --logo-dot: #f26b3d;
+    --art-cream: #f5f5f4;
+    --art-skin: #8d5a3b;
+    --art-wood: #d9855c;
+    --art-wood-light: #f6cdb4;
+    --art-laptop: #0d4a52;
+    --art-flag-red: #c8102e;
+    --whatsapp: #1c9e4d;
+    --whatsapp-foreground: #ffffff;
+    /* Amber means ragu-ragu or a warning, nothing else. */
+    --warning: #f5a623;
+    --warning-foreground: #1c1917;
+    /* One accent (petrol) on warm stone neutrals. highlight is kept as an alias of primary. */
+    --background: #fafaf9;
+    --foreground: #1c1917;
     --card: #ffffff;
-    --card-foreground: #1b1d3a;
+    --card-foreground: #1c1917;
     --popover: #ffffff;
-    --popover-foreground: #1b1d3a;
-    --primary: #0b7f6b;
+    --popover-foreground: #1c1917;
+    --primary: #12606b;
     --primary-foreground: #ffffff;
-    --secondary: #e2f5f0;
-    --secondary-foreground: #0a5f51;
-    --muted: #f7efea;
-    --muted-foreground: #5d607a;
-    --accent: #fdece4;
-    --accent-foreground: #1b1d3a;
-    --footer: #1b1d3a;
-    --footer-foreground: #f3eee9;
-    --teal: #1fb59a; /* the reference's bright teal, for large shapes only, never behind text */
-    --highlight: #f26b3d;
-    --highlight-foreground: #1b1d3a;
-    /* highlight as text colour: #f26b3d is only 2.75:1 on the page background. */
-    --highlight-ink: #b8441c;
+    --secondary: #e3eff0;
+    --secondary-foreground: #0d4a52;
+    --muted: #f5f5f4;
+    --muted-foreground: #57534e;
+    --accent: #f5f5f4;
+    --accent-foreground: #1c1917;
+    --footer: #1c1917;
+    --footer-foreground: #f5f5f4;
+    --teal: #4a9aa4;
+    --highlight: #12606b;
+    --highlight-foreground: #ffffff;
+    --highlight-ink: #0d4a52;
     --destructive: #c0301c;
     --destructive-foreground: #c0301c;
-    --border: #efe4dd;
-    --input: #e4d8d0;
-    --ring: #1fb59a;
-    --chart-1: #0b7f6b;
-    --chart-2: #f26b3d;
-    --chart-3: #1fb59a;
-    --chart-4: #1b1d3a;
+    --border: #e7e5e4;
+    --input: #d6d3d1;
+    --ring: #12606b;
+    --chart-1: #12606b;
+    --chart-2: #57534e;
+    --chart-3: #4a9aa4;
+    --chart-4: #1c1917;
     --chart-5: #f5a623;
     --radius: 0.625rem;
     --sidebar: #ffffff;
-    --sidebar-foreground: #1b1d3a;
-    --sidebar-primary: #f26b3d;
-    --sidebar-primary-foreground: #1b1d3a;
-    --sidebar-accent: #e2f5f0;
-    --sidebar-accent-foreground: #0a5f51;
-    --sidebar-border: #efe4dd;
-    --sidebar-ring: #1fb59a;
+    --sidebar-foreground: #1c1917;
+    --sidebar-primary: #12606b;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e3eff0;
+    --sidebar-accent-foreground: #0d4a52;
+    --sidebar-border: #e7e5e4;
+    --sidebar-ring: #12606b;
 }
 
 .dark {
-    --background: #13152a;
-    --foreground: #f3eee9;
-    --card: #1b1e36;
-    --card-foreground: #f3eee9;
-    --popover: #1b1e36;
-    --popover-foreground: #f3eee9;
-    --primary: #2fc6a8;
-    --primary-foreground: #0c1d1a;
-    --secondary: #173a36;
-    --secondary-foreground: #c9efe6;
-    --muted: #22253f;
-    --muted-foreground: #a7aac0;
-    --accent: #2a2440;
-    --accent-foreground: #f3eee9;
-    --footer: #0c0e1f;
-    --footer-foreground: #f3eee9;
-    --teal: #2fc6a8;
-    --highlight: #ff8459;
-    --highlight-foreground: #1b1d3a;
-    --highlight-ink: #ff8459;
+    --warning: #f5b84a;
+    --background: #0c0a09;
+    --foreground: #fafaf9;
+    --card: #1c1917;
+    --card-foreground: #fafaf9;
+    --popover: #1c1917;
+    --popover-foreground: #fafaf9;
+    --primary: #5fb8c2;
+    --primary-foreground: #0a1f22;
+    --secondary: #143a3f;
+    --secondary-foreground: #cbe8eb;
+    --muted: #292524;
+    --muted-foreground: #a8a29e;
+    --accent: #292524;
+    --accent-foreground: #fafaf9;
+    --footer: #0c0a09;
+    --footer-foreground: #f5f5f4;
+    --teal: #5fb8c2;
+    --highlight: #5fb8c2;
+    --highlight-foreground: #0a1f22;
+    --highlight-ink: #5fb8c2;
     --destructive: #ff8a78;
     --destructive-foreground: #ff8a78;
-    --border: #2c2f4a;
-    --input: #383b58;
-    --ring: #2fc6a8;
-    --chart-1: #2fc6a8;
-    --chart-2: #ff8459;
-    --chart-3: #7fe0cb;
-    --chart-4: #f3eee9;
+    --border: #292524;
+    --input: #44403c;
+    --ring: #5fb8c2;
+    --chart-1: #5fb8c2;
+    --chart-2: #a8a29e;
+    --chart-3: #9fd3d9;
+    --chart-4: #fafaf9;
     --chart-5: #f5b84a;
-    --sidebar: #171a31;
-    --sidebar-foreground: #e9e6f0;
-    --sidebar-primary: #ff8459;
-    --sidebar-primary-foreground: #1b1d3a;
-    --sidebar-accent: #173a36;
-    --sidebar-accent-foreground: #c9efe6;
-    --sidebar-border: #2c2f4a;
-    --sidebar-ring: #2fc6a8;
+    --sidebar: #1c1917;
+    --sidebar-foreground: #e7e5e4;
+    --sidebar-primary: #5fb8c2;
+    --sidebar-primary-foreground: #0a1f22;
+    --sidebar-accent: #143a3f;
+    --sidebar-accent-foreground: #cbe8eb;
+    --sidebar-border: #292524;
+    --sidebar-ring: #5fb8c2;
 }
 
 @layer base {
@@ -170,7 +200,21 @@
 
     h1,
     h2 {
-        letter-spacing: -0.01em;
+        letter-spacing: -0.02em;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    button,
+    label,
+    nav,
+    th,
+    legend {
+        @apply font-display;
     }
 }
 
@@ -329,10 +373,59 @@ details[open]::details-content {
 /* Outlined index numbers that fill with the accent on hover. */
 .text-stroke {
     color: transparent;
-    -webkit-text-stroke: 1.5px color-mix(in oklab, var(--foreground) 28%, transparent);
+    -webkit-text-stroke: 1.5px
+        color-mix(in oklab, var(--foreground) 28%, transparent);
     transition: color 300ms ease;
 }
 
 .group:hover .text-stroke {
     color: color-mix(in oklab, var(--highlight) 25%, transparent);
+}
+
+/*
+ * Saturated card washes after the dashboard reference (user request, overrides CLAUDE.md §2).
+ * .vivid remaps the colour tokens inside the card so text, bars, links and icons turn white
+ * without touching the components. Each stop keeps white text at 4.5:1 or more; muted text is
+ * plain white because any transparency drops it below AA. Status meaning stays on icons.
+ */
+@layer components {
+    .vivid {
+        --color-foreground: #fff;
+        --color-muted-foreground: #fff;
+        --color-primary: #fff;
+        --color-primary-foreground: var(--vivid-ink);
+        --color-secondary: rgb(255 255 255 / 0.2);
+        --color-secondary-foreground: #fff;
+        --color-muted: rgb(255 255 255 / 0.25);
+        --color-border: rgb(255 255 255 / 0.3);
+        --color-input: rgb(255 255 255 / 0.75);
+        --color-card: var(--vivid-ink);
+        --color-destructive: #fff;
+        --color-ring: #fff;
+        --color-highlight: #fff;
+        --color-highlight-ink: #fff;
+        color: #fff;
+        border-color: transparent;
+        background-image: linear-gradient(
+            135deg,
+            var(--vivid-ink),
+            var(--vivid-end)
+        );
+    }
+    .vivid-pink {
+        --vivid-ink: #b0174f;
+        --vivid-end: #d6336c;
+    }
+    .vivid-orange {
+        --vivid-ink: #b13a0b;
+        --vivid-end: #c9460e;
+    }
+    .vivid-blue {
+        --vivid-ink: #2f3fb8;
+        --vivid-end: #4a5ee6;
+    }
+    .vivid-purple {
+        --vivid-ink: #5b21b6;
+        --vivid-end: #8b45f0;
+    }
 }

@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { index, show } from '@/routes/practice';
 
 type Props = {
-    topic: { id: number; type: string; name: string };
+    // Null for a retry of try-out mistakes, which mixes topics.
+    topic: { id: number; type: string; name: string } | null;
     score: number;
     max: number;
     questions: ReviewQuestion[];
@@ -19,21 +20,29 @@ export default function PracticeResult({
 }: Props) {
     return (
         <>
-            <Head title={`Hasil latihan ${topic.name}`} />
-            <div className="flex max-w-3xl flex-col gap-6 p-4">
+            <Head
+                title={
+                    topic ? `Hasil latihan ${topic.name}` : 'Hasil ulang soal'
+                }
+            />
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
                 <div>
                     <p className="text-sm text-muted-foreground">
-                        Latihan {topic.type} · {topic.name}
+                        {topic
+                            ? `Latihan ${topic.type} · ${topic.name}`
+                            : 'Ulang soal belum poin penuh'}
                     </p>
                     <h1 className="mt-1 text-2xl font-semibold">
                         {score} dari {max} poin
                     </h1>
                     <div className="mt-3 flex flex-wrap gap-2">
-                        <Button asChild>
-                            <Link href={show(topic.id)}>
-                                Latihan 10 soal lagi
-                            </Link>
-                        </Button>
+                        {topic && (
+                            <Button asChild>
+                                <Link href={show(topic.id)}>
+                                    Latihan 10 soal lagi
+                                </Link>
+                            </Button>
+                        )}
                         <Button asChild variant="outline">
                             <Link href={index()}>Pilih topik lain</Link>
                         </Button>

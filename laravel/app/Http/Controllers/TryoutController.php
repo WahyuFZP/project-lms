@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Support\ExamToken;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -56,6 +57,14 @@ class TryoutController extends Controller
                 JOIN blueprints b ON b.id = p.blueprint_id
                 JOIN exam_results r ON r.session_id = s.id
                 WHERE s.user_id = ? ORDER BY s.submitted_at DESC LIMIT 10', [$userId])),
+            // Every finished attempt, a page at a time; `history` above keeps the last 10 for the score chart.
+            'attempts' => DB::table('exam_sessions as s')
+                ->join('exam_packages as p', 'p.id', '=', 's.package_id')
+                ->join('exam_results as r', 'r.session_id', '=', 's.id')
+                ->where('s.user_id', $userId)
+                ->orderByDesc('s.submitted_at')
+                ->select('s.id', 'p.name', 's.submitted_at', 'r.total', 'r.passed', DB::raw('p.formation_id IS NOT NULL AS skb'))
+                ->paginate(6, pageName: 'riwayat')->withQueryString(),
             'stats' => DB::selectOne('
                 SELECT COUNT(*) AS taken, MAX(r.total) AS best, ROUND(AVG(r.total))::int AS average,
                        COUNT(*) FILTER (WHERE r.passed) AS passed
@@ -71,6 +80,7 @@ class TryoutController extends Controller
                 ->orderByDesc('published_at')->limit(3)->get(['id', 'title', 'body', 'published_at']),
             'study' => self::study($userId),
             'formation' => self::formation($request->user()->target_formation_id, $userId),
+            'leaderboard' => self::leaderboard($userId),
         ]);
     }
 
@@ -118,6 +128,36 @@ class TryoutController extends Controller
 
     // shortcut: one target for everyone; make it a profile setting if users ask to change it.
     private const DAILY_TARGET = 20;
+
+    /** Top eight of the latest try-out akbar that has a national ranking, plus the user's own row. */
+    private static function leaderboard(int $userId): ?array
+    {
+        $event = DB::selectOne('
+            SELECT e.id, e.name FROM events e
+            WHERE EXISTS (SELECT 1 FROM rankings r WHERE r.event_id = e.id AND r.formation_id IS NULL)
+            ORDER BY e.closes_at DESC LIMIT 1');
+        if (! $event) {
+            return null;
+        }
+
+        $board = fn () => DB::table('rankings as r')->join('users as u', 'u.id', '=', 'r.user_id')
+            ->where('r.event_id', $event->id)->whereNull('r.formation_id');
+
+        return [
+            'event' => $event,
+            'top' => $board()->orderBy('r.rank')->orderBy('r.user_id')->limit(8)
+                ->get(['r.rank', 'r.total', 'u.name', 'r.user_id', 'u.avatar'])
+                ->map(fn ($r) => [
+                    'rank' => $r->rank,
+                    'total' => $r->total,
+                    'name' => RankingController::maskName($r->name),
+                    'isMe' => $r->user_id === $userId,
+                    'avatar' => User::avatarUrl($r->avatar),
+                ]),
+            'me' => $board()->where('r.user_id', $userId)->first(['r.rank', 'r.total']),
+            'participants' => $board()->count(),
+        ];
+    }
 
     /** The user's place in their target formation at the latest try-out akbar they were ranked in. */
     private static function formation(?int $formationId, int $userId): ?array
@@ -219,6 +259,8 @@ class TryoutController extends Controller
             'total' => $result->total,
             'passed' => $result->passed,
             'reviewOpensAt' => $row->review_locked ? $row->review_opens_at : null,
+            // Count only once keys are open; a locked event must not hint at which answers missed.
+            'wrongCount' => $row->review_locked ? null : count(PracticeController::wrongIds($session, $row->package_id)),
         ]);
     }
 

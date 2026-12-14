@@ -1,6 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
+import { CardBanner } from '@/components/card-art';
 import { GovBuilding } from '@/components/dashboard-insights';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -68,25 +69,24 @@ export default function Packages({
                     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {products.map((p) => (
                             <li key={p.id}>
-                                <article className="flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-xs">
-                                    <div className="relative h-28 overflow-hidden bg-secondary text-primary">
-                                        <GovBuilding className="absolute -right-4 -bottom-3 h-32 opacity-30" />
-                                        <span className="absolute top-3 left-3 rounded bg-foreground/80 px-2 py-0.5 text-xs font-medium text-background">
-                                            {p.attempts} try-out
-                                        </span>
-                                    </div>
+                                <article className="flex h-full flex-col overflow-hidden rounded-lg border bg-card">
+                                    <CardBanner art={<GovBuilding />}>
+                                        <p className="text-xs font-medium text-muted-foreground font-mono tabular-nums">
+                                            {p.attempts} kali try-out
+                                        </p>
+                                        <h2 className="leading-snug font-semibold">
+                                            {p.name}
+                                        </h2>
+                                    </CardBanner>
                                     <div className="flex flex-1 flex-col gap-3 p-4">
                                         <div>
-                                            <h2 className="font-semibold">
-                                                {p.name}
-                                            </h2>
                                             {p.description && (
                                                 <p className="mt-0.5 text-sm text-muted-foreground">
                                                     {p.description}
                                                 </p>
                                             )}
                                         </div>
-                                        <p className="text-2xl font-semibold tabular-nums">
+                                        <p className="text-2xl font-semibold font-mono tabular-nums">
                                             {rupiah(p.price)}
                                         </p>
                                         <p className="text-sm text-muted-foreground">
@@ -158,7 +158,7 @@ export default function Packages({
                                             </span>
                                         </span>
                                         <span className="text-right text-sm">
-                                            <span className="block font-semibold tabular-nums">
+                                            <span className="block font-semibold font-mono tabular-nums">
                                                 {rupiah(o.total)}
                                             </span>
                                             <StatusText status={o.status} />
@@ -184,7 +184,7 @@ export function StatusText({ status }: { status: string }) {
             className={cn(
                 'text-xs font-medium',
                 status === 'paid' && 'text-primary',
-                status === 'pending' && 'text-[#b8441c] dark:text-highlight',
+                status === 'pending' && 'text-highlight-ink',
                 status === 'cancelled' && 'text-muted-foreground',
             )}
         >

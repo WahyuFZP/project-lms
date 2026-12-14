@@ -29,7 +29,7 @@ export default function ModuleShow({
     return (
         <>
             <Head title={m.title} />
-            <article className="flex max-w-2xl flex-col gap-6 p-4 sm:p-6">
+            <article className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4 sm:p-6">
                 <header>
                     <p className="text-sm text-muted-foreground">
                         {m.type} · {m.topic}
@@ -39,7 +39,7 @@ export default function ModuleShow({
                 </header>
 
                 {m.video_id && (
-                    <div className="aspect-video overflow-hidden rounded-xl border bg-muted">
+                    <div className="aspect-video overflow-hidden rounded-lg border bg-muted">
                         <iframe
                             src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(m.video_id)}`}
                             title={`Video: ${m.title}`}
@@ -65,7 +65,7 @@ export default function ModuleShow({
 
                 <section
                     aria-labelledby="finish"
-                    className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5"
+                    className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:p-5"
                 >
                     <h2 id="finish" className="font-semibold">
                         Selesai membaca?

@@ -4,7 +4,7 @@ import { points, QuestionReview } from '@/components/question-review';
 import type { ReviewQuestion } from '@/components/question-review';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
-import { result } from '@/routes/exam';
+import { result, retry } from '@/routes/exam';
 
 type Props = {
     sessionId: string;
@@ -31,11 +31,12 @@ export default function ExamReview({
         flagged: (q) => Boolean(q.flagged),
     };
     const shown = questions.filter(matches[filter]);
+    const missed = questions.filter(matches.missed).length;
 
     return (
         <>
             <Head title={`Pembahasan ${packageName}`} />
-            <div className="flex max-w-3xl flex-col gap-6 p-4">
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
                 <div>
                     <p className="text-sm text-muted-foreground">
                         {packageName}
@@ -46,6 +47,13 @@ export default function ExamReview({
                         ujian, urutannya diacak, jadi hurufnya bisa berbeda dari
                         yang kamu lihat.
                     </p>
+                    {missed > 0 && (
+                        <Button asChild className="mt-3">
+                            <Link href={retry(sessionId)}>
+                                Ulang {missed} soal belum poin penuh
+                            </Link>
+                        </Button>
+                    )}
                 </div>
 
                 <div

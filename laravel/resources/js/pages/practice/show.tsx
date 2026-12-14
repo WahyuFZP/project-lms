@@ -1,16 +1,23 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { store as retryStore } from '@/routes/exam/retry';
 import { index, store } from '@/routes/practice';
 
 type Option = { id: number; label: string; body: { text?: string } };
 type Question = { id: number; body: { text?: string }; options: Option[] };
 type Props = {
-    topic: { id: number; type: string; name: string };
+    // Null when redoing a try-out's missed questions, which span several topics.
+    topic: { id: number; type: string; name: string } | null;
+    retry?: { session: string; package: string };
     questions: Question[];
 };
 
-export default function PracticeShow({ topic, questions }: Props) {
+export default function PracticeShow({ topic, retry, questions }: Props) {
+    const eyebrow = retry
+        ? 'Ulang soal belum poin penuh'
+        : `Latihan ${topic?.type}`;
+    const title = retry ? retry.package : (topic?.name ?? '');
     const [answers, setAnswers] = useState<Record<number, number>>({});
     const [sending, setSending] = useState(false);
     const answered = Object.keys(answers).length;
@@ -18,7 +25,7 @@ export default function PracticeShow({ topic, questions }: Props) {
     function submit(e: React.FormEvent) {
         e.preventDefault();
         router.post(
-            store(topic.id),
+            retry ? retryStore(retry.session) : store(topic!.id),
             {
                 answers: questions.map((q) => ({
                     question_id: q.id,
@@ -34,18 +41,14 @@ export default function PracticeShow({ topic, questions }: Props) {
 
     return (
         <>
-            <Head title={`Latihan ${topic.name}`} />
+            <Head title={retry ? `Ulang soal ${title}` : `Latihan ${title}`} />
             <form
                 onSubmit={submit}
-                className="flex max-w-3xl flex-col gap-6 p-4"
+                className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4"
             >
                 <div>
-                    <p className="text-sm text-muted-foreground">
-                        Latihan {topic.type}
-                    </p>
-                    <h1 className="mt-1 text-2xl font-semibold">
-                        {topic.name}
-                    </h1>
+                    <p className="text-sm text-muted-foreground">{eyebrow}</p>
+                    <h1 className="mt-1 text-2xl font-semibold">{title}</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Tanpa batas waktu. Soal yang tidak dijawab dihitung 0
                         poin.
@@ -54,7 +57,9 @@ export default function PracticeShow({ topic, questions }: Props) {
 
                 {questions.length === 0 ? (
                     <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-                        Topik ini belum punya soal yang bisa dipakai latihan.{' '}
+                        {retry
+                            ? 'Semua soal try-out ini sudah dapat poin penuh.'
+                            : 'Topik ini belum punya soal yang bisa dipakai latihan.'}{' '}
                         <Link
                             href={index()}
                             className="font-medium text-primary underline underline-offset-4"

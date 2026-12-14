@@ -15,17 +15,15 @@ type PageProps = {
     auth: Auth;
 };
 
-export default function Profile(
-    {
-        mustVerifyEmail,
-        status,
-        formations,
-    }: {
-        mustVerifyEmail: boolean;
-        status?: string;
-        formations: { id: number; name: string }[];
-    },
-) {
+export default function Profile({
+    mustVerifyEmail,
+    status,
+    formations,
+}: {
+    mustVerifyEmail: boolean;
+    status?: string;
+    formations: { id: number; name: string }[];
+}) {
     const { auth } = usePage<PageProps>().props;
 
     return (
@@ -98,11 +96,10 @@ export default function Profile(
                                     name="target_formation_id"
                                     defaultValue={
                                         (auth.user.target_formation_id as
-                                            | number
-                                            | null) ?? ''
+                                            number | null) ?? ''
                                     }
                                     aria-describedby="formation-hint"
-                                    className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                    className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                                 >
                                     <option value="">Belum dipilih</option>
                                     {formations.map((f) => (
@@ -115,8 +112,8 @@ export default function Profile(
                                     id="formation-hint"
                                     className="text-sm text-muted-foreground"
                                 >
-                                    Dipakai untuk ranking per formasi di
-                                    try-out akbar.
+                                    Dipakai untuk ranking per formasi di try-out
+                                    akbar.
                                 </p>
                                 <InputError
                                     className="mt-2"
@@ -134,8 +131,7 @@ export default function Profile(
                                                 as="button"
                                                 className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
                                             >
-                                                Kirim ulang email
-                                                verifikasi.
+                                                Kirim ulang email verifikasi.
                                             </Link>
                                         </p>
 

@@ -28,7 +28,7 @@ export default function AuthSimpleLayout({
                             </p>
                         </div>
                     </div>
-                    <div className="rounded-lg border bg-card p-6 shadow-xs">
+                    <div className="rounded-lg border bg-card p-6">
                         {children}
                     </div>
                 </div>

@@ -155,6 +155,32 @@ class RankingTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('scope', 'national')->where('me', null));
     }
 
+    public function test_dashboard_leaderboard_shows_top_of_latest_event(): void
+    {
+        $other = $this->user($this->formationA, 'Budi Santoso Wijaya');
+        $this->attempt($other, [150, 175, 225]);
+        $me = $this->user($this->formationB, 'Siti Aminah');
+        $this->attempt($me, [100, 100, 166]);
+
+        $this->actingAs($me)->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page->where('leaderboard', null));
+
+        Rankings::compute($this->event);
+
+        $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+            ->where('leaderboard.event.id', $this->event)
+            ->where('leaderboard.participants', 2)
+            ->where('leaderboard.me.rank', 2)
+            ->where('leaderboard.top.0.name', 'Budi W.')
+            ->where('leaderboard.top.1.isMe', true)
+            ->missing('leaderboard.top.0.user_id')
+            ->where('leaderboard.top.0.avatar', null));
+
+        // Only the stock keys map to a file; anything else falls back to initials.
+        $other->forceFill(['avatar' => 'm2'])->save();
+        $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page->where('leaderboard.top.0.avatar', '/avatars/m2.png'));
+        $this->assertNull(User::avatarUrl('../x'));
+    }
+
     public function test_events_that_have_not_opened_are_hidden(): void
     {
         DB::table('events')->where('id', $this->event)->update(['opens_at' => now()->addHour()]);

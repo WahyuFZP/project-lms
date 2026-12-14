@@ -16,6 +16,7 @@ import {
 import QuestionController from '@/actions/App/Http/Controllers/Admin/QuestionController';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
+import type { NavGroup } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
@@ -38,77 +39,45 @@ import { index as rankings } from '@/routes/rankings';
 import { index as saved } from '@/routes/saved';
 import type { Auth, NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
+// Grouped by what the participant is doing: studying, or managing their account.
+const learn: NavItem[] = [
+    { title: 'Try-out', href: dashboard(), icon: LayoutGrid },
+    { title: 'Materi', href: modules(), icon: Library },
+    { title: 'Latihan topik', href: practice(), icon: BookOpenCheck },
+    { title: 'Soal tersimpan', href: saved(), icon: Bookmark },
+    { title: 'Ranking', href: rankings(), icon: ListOrdered },
+];
+const account: NavItem[] = [
+    { title: 'Beli paket', href: packages(), icon: ShoppingBag },
+];
+// Admin work split into what gets written (content) and what gets run (operations).
+const content: NavItem[] = [
     {
-        title: 'Try-out',
-        href: dashboard(),
-        icon: LayoutGrid,
+        title: 'Bank soal',
+        href: QuestionController.index(),
+        icon: FileQuestion,
     },
-    {
-        title: 'Materi',
-        href: modules(),
-        icon: Library,
-    },
-    {
-        title: 'Latihan topik',
-        href: practice(),
-        icon: BookOpenCheck,
-    },
-    {
-        title: 'Soal tersimpan',
-        href: saved(),
-        icon: Bookmark,
-    },
-    {
-        title: 'Beli paket',
-        href: packages(),
-        icon: ShoppingBag,
-    },
-    {
-        title: 'Ranking',
-        href: rankings(),
-        icon: ListOrdered,
-    },
+    { title: 'Kelola materi', href: adminModules(), icon: NotebookPen },
+    { title: 'Pengumuman', href: adminAnnouncements(), icon: Megaphone },
+];
+const operations: NavItem[] = [
+    { title: 'Jadwal akbar', href: adminEvents(), icon: CalendarClock },
+    { title: 'Pesanan', href: adminOrders(), icon: Receipt },
+    { title: 'Pengguna', href: adminUsers(), icon: Users },
 ];
 
 export function AppSidebar() {
     const { auth } = usePage<{ auth: Auth }>().props;
-    const items =
-        auth.user.role === 'admin'
+    const groups: NavGroup[] = [
+        { label: 'Belajar', items: learn },
+        { label: 'Akun', items: account },
+        ...(auth.user.role === 'admin'
             ? [
-                  ...mainNavItems,
-                  {
-                      title: 'Bank soal',
-                      href: QuestionController.index(),
-                      icon: FileQuestion,
-                  },
-                  {
-                      title: 'Pesanan',
-                      href: adminOrders(),
-                      icon: Receipt,
-                  },
-                  {
-                      title: 'Kelola materi',
-                      href: adminModules(),
-                      icon: NotebookPen,
-                  },
-                  {
-                      title: 'Jadwal akbar',
-                      href: adminEvents(),
-                      icon: CalendarClock,
-                  },
-                  {
-                      title: 'Pengguna',
-                      href: adminUsers(),
-                      icon: Users,
-                  },
-                  {
-                      title: 'Pengumuman',
-                      href: adminAnnouncements(),
-                      icon: Megaphone,
-                  },
+                  { label: 'Konten', items: content },
+                  { label: 'Operasional', items: operations },
               ]
-            : mainNavItems;
+            : []),
+    ];
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -125,10 +94,27 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={items} />
+                <NavMain groups={groups} />
             </SidebarContent>
 
             <SidebarFooter>
+                {auth.user.role !== 'admin' && (
+                    // Hidden in icon mode: a card cannot shrink to an icon.
+                    <div className="rounded-lg border bg-card p-3 group-data-[collapsible=icon]:hidden">
+                        <p className="font-display text-sm font-bold">
+                            Tambah kuota try-out
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                            Satu kuota terpakai setiap kali try-out dimulai.
+                        </p>
+                        <Link
+                            href={packages()}
+                            className="mt-3 inline-flex h-9 w-full items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                        >
+                            Lihat Paket
+                        </Link>
+                    </div>
+                )}
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

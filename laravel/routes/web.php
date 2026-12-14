@@ -33,6 +33,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('exam/{session}', [TryoutController::class, 'show'])->name('exam.show');
     Route::get('exam/{session}/result', [TryoutController::class, 'result'])->name('exam.result');
     Route::get('exam/{session}/review', [TryoutController::class, 'review'])->name('exam.review');
+    Route::get('exam/{session}/ulang', [PracticeController::class, 'retry'])->name('exam.retry');
+    Route::post('exam/{session}/ulang', [PracticeController::class, 'retryStore'])->name('exam.retry.store');
     Route::get('rankings', [RankingController::class, 'index'])->name('rankings.index');
     Route::get('rankings/{event}', [RankingController::class, 'show'])->whereNumber('event')->name('rankings.show');
 

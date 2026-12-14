@@ -17,7 +17,7 @@ type Module = {
 type Topic = { id: number; type: string; name: string };
 
 const field =
-    'mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
+    'mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
 export default function ModuleForm({
     module: m,
@@ -29,7 +29,7 @@ export default function ModuleForm({
     return (
         <>
             <Head title={m ? 'Ubah modul' : 'Tambah modul'} />
-            <div className="flex max-w-3xl flex-col gap-6 p-4 sm:p-6">
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:p-6">
                 <h1 className="text-2xl font-semibold">
                     {m ? 'Ubah modul' : 'Tambah modul'}
                 </h1>

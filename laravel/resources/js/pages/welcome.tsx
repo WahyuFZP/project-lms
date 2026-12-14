@@ -21,6 +21,7 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { SubtestArt } from '@/components/card-art';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
 import { dashboard, login, packages, register } from '@/routes';
@@ -228,7 +229,32 @@ export default function Welcome({
                         stagger: 0.12,
                     },
                     0.1,
-                );
+                )
+                // The three subtests lift off the phone screen one by one, each trailing its tether.
+                .from(
+                    '[data-tile]',
+                    {
+                        z: 0,
+                        opacity: 0,
+                        duration: 0.9,
+                        stagger: 0.18,
+                        ease: 'back.out(1.4)',
+                    },
+                    0.9,
+                )
+                .from(
+                    '[data-tether]',
+                    { scaleY: 0, duration: 0.9, stagger: 0.18 },
+                    0.9,
+                )
+                .to('[data-tile]', {
+                    z: '+=14',
+                    duration: 2.6,
+                    ease: 'sine.inOut',
+                    yoyo: true,
+                    repeat: -1,
+                    stagger: 0.6,
+                });
 
             // Cards unmask upward one after another instead of just fading in.
             gsap.utils
@@ -406,7 +432,7 @@ export default function Welcome({
                                 href={startHref}
                                 className={cn(
                                     pill,
-                                    'h-10 bg-foreground px-5 text-background hover:bg-foreground/85',
+                                    'h-10 bg-foreground px-4 whitespace-nowrap text-background hover:bg-foreground/85 sm:px-5',
                                 )}
                             >
                                 {signedIn ? 'Buka try-out' : 'Daftar'}
@@ -465,7 +491,7 @@ export default function Welcome({
                                 <div>
                                     <Tag>Setelah ujian</Tag>
                                 </div>
-                                <h2 className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+                                <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
                                     Tahu persis{' '}
                                     <span className="text-highlight-ink">
                                         subtes mana
@@ -496,7 +522,7 @@ export default function Welcome({
                                             key={title}
                                             className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-t py-4 last:border-b"
                                         >
-                                            <span className="text-sm font-bold text-highlight-ink tabular-nums">
+                                            <span className="text-sm font-bold text-highlight-ink font-mono tabular-nums">
                                                 {String(i + 1).padStart(2, '0')}
                                             </span>
                                             <span>
@@ -537,7 +563,7 @@ export default function Welcome({
                         <div
                             data-cta
                             onPointerMove={spotlight}
-                            className="spotlight relative isolate overflow-hidden rounded-[2rem] bg-primary text-primary-foreground"
+                            className="spotlight relative isolate overflow-hidden rounded-lg bg-primary text-primary-foreground"
                         >
                             <div
                                 aria-hidden
@@ -546,7 +572,7 @@ export default function Welcome({
                             <div className="grid gap-10 px-6 py-14 sm:px-12 md:grid-cols-[1.4fr_1fr] md:items-end md:py-20">
                                 <div data-cta-item>
                                     <Tag>Mulai sekarang</Tag>
-                                    <h2 className="mt-5 max-w-lg text-3xl font-bold tracking-tight text-balance sm:text-5xl">
+                                    <h2 className="mt-5 max-w-lg text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
                                         Siap mencoba{' '}
                                         <span className="whitespace-nowrap">
                                             try-out
@@ -578,7 +604,7 @@ export default function Welcome({
                                         <Link
                                             data-cta-item
                                             href={login()}
-                                            className="group flex items-center justify-between gap-4 rounded-2xl border border-current/15 p-5 backdrop-blur-sm transition-colors hover:bg-current/5"
+                                            className="group flex items-center justify-between gap-4 rounded-lg border border-current/15 p-5 backdrop-blur-sm transition-colors hover:bg-current/5"
                                         >
                                             <span>
                                                 <span className="block font-semibold">
@@ -622,12 +648,12 @@ function CtaArt() {
             <svg viewBox="0 0 320 240" className="w-full">
                 <path
                     d="M58 52c34-38 112-46 170-26 52 18 92 54 84 104-8 52-62 88-128 94-70 6-140-14-162-62-18-40 6-78 36-110z"
-                    fill="#fdf1e4"
+                    fill="var(--art-cream)"
                 />
                 {/* leaves */}
                 <g
                     fill="none"
-                    stroke="#f26b3d"
+                    stroke="var(--highlight)"
                     strokeOpacity=".35"
                     strokeWidth="2"
                     strokeLinecap="round"
@@ -642,18 +668,18 @@ function CtaArt() {
                     width="56"
                     height="70"
                     rx="16"
-                    fill="#1b1d3a"
+                    fill="var(--navy)"
                     opacity=".85"
                 />
                 {/* torso */}
                 <path
                     d="M126 176c2-34 18-56 40-56s38 22 40 56z"
-                    fill="#f26b3d"
+                    fill="var(--highlight)"
                 />
                 <path
                     d="M158 122l8 14 8-14"
                     fill="none"
-                    stroke="#fdf1e4"
+                    stroke="var(--art-cream)"
                     strokeWidth="3"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -665,25 +691,25 @@ function CtaArt() {
                     width="12"
                     height="16"
                     rx="5"
-                    fill="#8d5a3b"
+                    fill="var(--art-skin)"
                 />
-                <circle cx="166" cy="90" r="20" fill="#8d5a3b" />
+                <circle cx="166" cy="90" r="20" fill="var(--art-skin)" />
                 <path
                     d="M146 88c0-16 10-26 22-26 14 0 22 10 22 24-6-8-18-12-30-8-6 2-10 6-14 10z"
-                    fill="#1b1d3a"
+                    fill="var(--navy)"
                 />
-                <circle cx="182" cy="66" r="8" fill="#1b1d3a" />
+                <circle cx="182" cy="66" r="8" fill="var(--navy)" />
                 <path
                     d="M159 94q2 2 4 0M171 94q2 2 4 0"
                     fill="none"
-                    stroke="#1b1d3a"
+                    stroke="var(--navy)"
                     strokeWidth="1.8"
                     strokeLinecap="round"
                 />
                 <path
                     d="M162 101q4 3 8 0"
                     fill="none"
-                    stroke="#1b1d3a"
+                    stroke="var(--navy)"
                     strokeWidth="1.8"
                     strokeLinecap="round"
                 />
@@ -694,41 +720,50 @@ function CtaArt() {
                     width="140"
                     height="10"
                     rx="3"
-                    fill="#d9855c"
+                    fill="var(--art-wood)"
                 />
-                <path d="M106 184h120l-6 30h-108z" fill="#f6cdb4" />
+                <path
+                    d="M106 184h120l-6 30h-108z"
+                    fill="var(--art-wood-light)"
+                />
                 {/* laptop, seen from behind */}
-                <path d="M118 128l48-6 10 52h-62z" fill="#0b7f6b" />
+                <path d="M118 128l48-6 10 52h-62z" fill="var(--primary)" />
                 <rect
                     x="104"
                     y="170"
                     width="84"
                     height="6"
                     rx="2"
-                    fill="#095e50"
+                    fill="var(--art-laptop)"
                 />
                 <circle
                     cx="143"
                     cy="148"
                     r="6"
                     fill="none"
-                    stroke="#fdf1e4"
+                    stroke="var(--art-cream)"
                     strokeOpacity=".6"
                     strokeWidth="2"
                 />
                 {/* hands on keyboard */}
-                <ellipse cx="184" cy="170" rx="9" ry="5" fill="#8d5a3b" />
+                <ellipse
+                    cx="184"
+                    cy="170"
+                    rx="9"
+                    ry="5"
+                    fill="var(--art-skin)"
+                />
                 <path
                     d="M196 150c4 10 2 18-8 20"
                     fill="none"
-                    stroke="#f26b3d"
+                    stroke="var(--highlight)"
                     strokeWidth="10"
                     strokeLinecap="round"
                 />
             </svg>
 
             <span className="absolute top-2 -left-2 motion-safe:animate-bob sm:-left-6">
-                <span className="flex items-center gap-2 rounded-xl bg-card px-3 py-2 text-xs font-semibold text-foreground shadow-lg shadow-black/15">
+                <span className="flex items-center gap-2 rounded-lg bg-card px-3 py-2 text-xs font-semibold text-foreground shadow-lg shadow-navy/15">
                     <span className="flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
                         <Check className="size-3.5" />
                     </span>
@@ -736,7 +771,7 @@ function CtaArt() {
                 </span>
             </span>
             <span className="absolute top-10 -right-1 motion-safe:animate-bob [animation-delay:-1.6s] sm:-right-4">
-                <span className="flex items-center gap-1.5 rounded-lg bg-highlight px-2.5 py-1.5 text-xs font-bold text-highlight-foreground tabular-nums shadow-lg shadow-black/15">
+                <span className="flex items-center gap-1.5 rounded-lg bg-highlight px-2.5 py-1.5 text-xs font-bold text-highlight-foreground font-mono tabular-nums shadow-lg shadow-navy/15">
                     <Clock className="size-3.5" />
                     99:59
                 </span>
@@ -751,7 +786,7 @@ function Wordmark({ name }: { name: string }) {
             href="/"
             className="flex items-center gap-2 rounded-md text-lg font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-            <AppLogoIcon aria-hidden className="size-8" />
+            <AppLogoIcon aria-hidden animate className="size-8" />
             {name}
         </Link>
     );
@@ -769,13 +804,10 @@ function Hero({
     startLabel: string;
 }) {
     return (
-        <section className="relative isolate overflow-hidden bg-gradient-to-b from-highlight/15 via-highlight/5 to-background">
+        <section className="relative isolate overflow-hidden">
             <div className="mx-auto grid max-w-6xl items-center gap-16 px-5 pt-12 pb-24 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:pt-16 lg:pb-32">
                 <div data-hero>
-                    <div>
-                        <Tag>Simulasi CAT SKD</Tag>
-                    </div>
-                    <h1 className="mt-5 text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]">
+                    <h1 className="text-4xl leading-tight font-extrabold tracking-tight text-balance sm:text-5xl">
                         Latihan SKD Lebih Terarah &amp;{' '}
                         <span className="relative text-highlight-ink">
                             Sesuai Aturan
@@ -808,7 +840,7 @@ function Hero({
                             href={startHref}
                             className={cn(
                                 pill,
-                                'group bg-primary text-primary-foreground shadow-sm hover:bg-primary/90',
+                                'group bg-primary text-primary-foreground hover:bg-primary/90',
                             )}
                         >
                             {startLabel}
@@ -837,6 +869,7 @@ function Hero({
                     <QuestionPreview
                         total={total}
                         minutes={blueprint.minutes}
+                        sections={blueprint.sections}
                     />
                 )}
             </div>
@@ -862,7 +895,7 @@ function Fact({ n, label, sub }: { n: number; label: string; sub: string }) {
 
     return (
         <div className="flex flex-col items-center gap-1 sm:flex-row sm:justify-center sm:gap-3">
-            <dd className="text-4xl font-bold tracking-tight tabular-nums sm:text-5xl">
+            <dd className="text-4xl font-bold tracking-tight font-mono tabular-nums sm:text-5xl">
                 {shown}
             </dd>
             <dt className="text-sm leading-tight text-muted-foreground sm:text-left">
@@ -885,12 +918,37 @@ const SAMPLE = {
     answer: 1,
 };
 
+// Where each subtest tile floats over the phone, and how high (px in Z). The higher the tile, the later it lands.
+const TILES: Record<
+    string,
+    { className: string; z: number; tone: 'primary' | 'highlight' | 'navy' }
+> = {
+    TWK: { className: 'top-24 -left-2 sm:-left-28', z: 90, tone: 'primary' },
+    TIU: {
+        className: 'top-[46%] -right-6 sm:-right-28',
+        z: 130,
+        tone: 'highlight',
+    },
+    TKP: {
+        className: '-bottom-16 left-4 sm:left-auto sm:-bottom-14 sm:-right-14',
+        z: 70,
+        tone: 'navy',
+    },
+};
+const TILE_TONE = {
+    primary: { edge: 'bg-primary', icon: 'bg-secondary text-primary' },
+    highlight: { edge: 'bg-highlight', icon: 'bg-highlight/15 text-highlight' },
+    navy: { edge: 'bg-navy', icon: 'bg-muted text-foreground' },
+};
+
 function QuestionPreview({
     total,
     minutes,
+    sections,
 }: {
     total: number;
     minutes: number;
+    sections: Blueprint['sections'];
 }) {
     const [left, setLeft] = useState(minutes * 60 - 1);
     const [picked, setPicked] = useState<number | null>(null);
@@ -984,11 +1042,14 @@ function QuestionPreview({
                             'rotateX(calc(46deg + var(--tilt-x, 0deg))) rotateZ(calc(-32deg + var(--tilt-z, 0deg)))',
                     }}
                 >
+                    {/* A wide two-step stage under everything, so the phone sits on a platform instead of floating in space. */}
+                    <span className="absolute -inset-x-12 -inset-y-10 rounded-[3rem] bg-teal/20 ring-1 ring-teal/30 [transform:translateZ(-76px)]" />
+                    <span className="absolute -inset-x-7 -inset-y-5 rounded-[2.75rem] bg-card/80 ring-1 ring-foreground/5 [transform:translateZ(-60px)]" />
                     {/* Two slabs under the phone give it thickness, like a device lying on a desk. */}
-                    <span className="absolute inset-0 rounded-[2.5rem] bg-[#1b1d3a]/25 [transform:translateZ(-44px)]" />
-                    <span className="absolute inset-0 rounded-[2.5rem] bg-[#1b1d3a] ring-1 ring-white/10 [transform:translateZ(-14px)]" />
+                    <span className="absolute inset-0 rounded-[2.5rem] bg-navy/25 [transform:translateZ(-44px)]" />
+                    <span className="absolute inset-0 rounded-[2.5rem] bg-navy ring-1 ring-paper/10 [transform:translateZ(-14px)]" />
 
-                    <div className="relative rounded-[2.5rem] bg-[#1b1d3a] p-2.5 ring-1 ring-white/10">
+                    <div className="relative rounded-[2.5rem] bg-navy p-2.5 ring-1 ring-paper/10">
                         <div className="overflow-hidden rounded-[2rem] bg-card">
                             <div className="mx-auto mt-2 h-1.5 w-16 rounded-full bg-muted" />
                             <div className="px-4 pt-3 pb-2 text-xs">
@@ -1023,7 +1084,7 @@ function QuestionPreview({
                                         >
                                             <span
                                                 className={cn(
-                                                    'flex size-6 shrink-0 items-center justify-center rounded-full border text-[0.7rem] font-semibold transition-colors duration-300',
+                                                    'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors duration-300',
                                                     picked === i &&
                                                         'border-primary bg-primary text-primary-foreground',
                                                 )}
@@ -1047,21 +1108,21 @@ function QuestionPreview({
                     {/* The two floating chips are the exam's own UI: the server timer and the save receipt.
                         Each is a raised tile: a solid copy 8px lower in Z gives it an edge. */}
                     <span className="absolute -top-6 -right-8 [--z:70px] [transform-style:preserve-3d] [transform:translateZ(var(--z))] motion-safe:animate-float">
-                        <span className="absolute inset-0 rounded-xl bg-primary [transform:translateZ(-8px)]" />
-                        <span className="relative block rounded-xl border border-primary/30 bg-card px-3.5 py-2 text-base font-bold text-primary tabular-nums">
+                        <span className="absolute inset-0 rounded-lg bg-primary [transform:translateZ(-8px)]" />
+                        <span className="relative block rounded-lg border border-primary/30 bg-card px-3.5 py-2 text-base font-bold text-primary font-mono tabular-nums">
                             {clock}
                         </span>
                     </span>
                     <span className="absolute bottom-20 -left-12 [--z:50px] [transform-style:preserve-3d] [transform:translateZ(var(--z))] motion-safe:animate-float [animation-delay:-2s]">
                         <span
                             className={cn(
-                                'absolute inset-0 rounded-xl bg-highlight transition-opacity duration-500 [transform:translateZ(-8px)]',
+                                'absolute inset-0 rounded-lg bg-highlight transition-opacity duration-500 [transform:translateZ(-8px)]',
                                 picked === null && 'opacity-0',
                             )}
                         />
                         <span
                             className={cn(
-                                'relative flex items-center gap-1.5 rounded-xl border border-highlight/40 bg-card px-3 py-2 text-xs font-semibold whitespace-nowrap transition-opacity duration-500',
+                                'relative flex items-center gap-1.5 rounded-lg border border-highlight/40 bg-card px-3 py-2 text-xs font-semibold whitespace-nowrap transition-opacity duration-500',
                                 picked === null && 'opacity-0',
                             )}
                         >
@@ -1069,6 +1130,66 @@ function QuestionPreview({
                             Jawaban tersimpan
                         </span>
                     </span>
+
+                    {/* The blueprint's subtests as raised tiles above the screen, tethered to it: the paper this phone tests. */}
+                    {sections
+                        .filter((s) => TILES[s.section])
+                        .map((s) => {
+                            const t = TILES[s.section];
+                            const tone = TILE_TONE[t.tone];
+
+                            return (
+                                <span
+                                    key={s.section}
+                                    data-tile
+                                    className={cn(
+                                        'absolute [transform-style:preserve-3d]',
+                                        t.className,
+                                    )}
+                                    style={{
+                                        transform: `translateZ(${t.z}px)`,
+                                    }}
+                                >
+                                    {/* Stands upright (rotateX) and runs from the tile down to the screen. */}
+                                    <span
+                                        className="absolute top-1/2 left-1/2 w-0 origin-top [transform:rotateX(-90deg)]"
+                                        style={{ height: t.z }}
+                                    >
+                                        <span
+                                            data-tether
+                                            className="block h-full origin-top border-l-2 border-dashed border-primary/40"
+                                        />
+                                    </span>
+                                    <span
+                                        className={cn(
+                                            'absolute inset-0 rounded-lg [transform:translateZ(-8px)]',
+                                            tone.edge,
+                                        )}
+                                    />
+                                    <span className="relative flex items-center gap-2.5 rounded-lg border bg-card p-2 pr-3.5">
+                                        <span
+                                            className={cn(
+                                                'grid size-10 place-items-center rounded-lg',
+                                                tone.icon,
+                                            )}
+                                        >
+                                            <SubtestArt
+                                                type={s.section}
+                                                className="h-7"
+                                            />
+                                        </span>
+                                        <span className="whitespace-nowrap">
+                                            <span className="block text-sm font-bold">
+                                                {s.section}
+                                            </span>
+                                            <span className="text-xs text-muted-foreground font-mono tabular-nums">
+                                                {s.count} soal
+                                            </span>
+                                        </span>
+                                    </span>
+                                </span>
+                            );
+                        })}
 
                     {/* A small accent disc hovering highest, echoing the orange of the brand. */}
                     <span className="absolute -top-14 left-8 size-7 rounded-full bg-highlight [--z:110px] [transform:translateZ(var(--z))] motion-safe:animate-float [animation-delay:-1s]" />
@@ -1090,7 +1211,7 @@ function Subtests({ blueprint }: { blueprint: Blueprint }) {
                     <div>
                         <Tag>Subtes SKD</Tag>
                     </div>
-                    <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+                    <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
                         Tiga subtes,{' '}
                         <span className="text-highlight-ink">
                             tiga ambang batas
@@ -1115,9 +1236,9 @@ function Subtests({ blueprint }: { blueprint: Blueprint }) {
                                 <li
                                     key={s.section}
                                     onPointerMove={spotlight}
-                                    className="spotlight group relative grid grid-cols-[auto_1fr_auto] items-center gap-x-5 overflow-hidden rounded-2xl border bg-card px-5 py-5 transition-colors duration-300 hover:border-primary/40"
+                                    className="spotlight group relative grid grid-cols-[auto_1fr_auto] items-center gap-x-5 overflow-hidden rounded-lg border bg-card px-5 py-5 transition-colors duration-300 hover:border-primary/40"
                                 >
-                                    <span className="text-stroke text-5xl font-bold tracking-tight tabular-nums">
+                                    <span className="text-stroke text-5xl font-bold tracking-tight font-mono tabular-nums">
                                         {String(i + 1).padStart(2, '0')}
                                     </span>
                                     <span className="min-w-0">
@@ -1133,7 +1254,7 @@ function Subtests({ blueprint }: { blueprint: Blueprint }) {
                                         <span className="mt-3 block h-1.5 rounded-full bg-muted">
                                             <span
                                                 data-bar
-                                                className="block h-full origin-left rounded-full bg-gradient-to-r from-primary to-teal"
+                                                className="block h-full origin-left rounded-full bg-primary"
                                                 style={{
                                                     width: `${(pass / max) * 100}%`,
                                                 }}
@@ -1141,10 +1262,10 @@ function Subtests({ blueprint }: { blueprint: Blueprint }) {
                                         </span>
                                     </span>
                                     <span className="text-right">
-                                        <span className="block text-3xl font-bold text-highlight-ink tabular-nums">
+                                        <span className="block text-3xl font-bold text-highlight-ink font-mono tabular-nums">
                                             {pass}
                                         </span>
-                                        <span className="text-xs text-muted-foreground tabular-nums">
+                                        <span className="text-xs text-muted-foreground font-mono tabular-nums">
                                             dari {max}
                                         </span>
                                     </span>
@@ -1172,14 +1293,14 @@ function ResultStack({ blueprint }: { blueprint: Blueprint }) {
             <div
                 data-layer
                 aria-hidden
-                className="absolute inset-6 translate-x-8 translate-y-6 rotate-6 rounded-3xl bg-highlight/80"
+                className="absolute inset-6 translate-x-8 translate-y-6 rotate-6 rounded-lg bg-highlight/80"
             />
             <div
                 data-layer
                 aria-hidden
-                className="absolute inset-6 -translate-x-6 translate-y-3 -rotate-3 rounded-3xl bg-teal/70"
+                className="absolute inset-6 -translate-x-6 translate-y-3 -rotate-3 rounded-lg bg-teal/70"
             />
-            <div className="relative rounded-3xl border bg-card p-6 shadow-2xl shadow-foreground/10">
+            <div className="relative rounded-lg border bg-card p-6">
                 <div className="flex items-center justify-between">
                     <p className="font-bold">Hasil try-out</p>
                     <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
@@ -1199,7 +1320,7 @@ function ResultStack({ blueprint }: { blueprint: Blueprint }) {
                                     <span className="font-semibold">
                                         {s.section}
                                     </span>
-                                    <span className="tabular-nums">
+                                    <span className="font-mono tabular-nums">
                                         <span className="font-bold">
                                             {score}
                                         </span>
@@ -1233,7 +1354,7 @@ function ResultStack({ blueprint }: { blueprint: Blueprint }) {
                         );
                     })}
                 </ul>
-                <p className="mt-6 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                <p className="mt-6 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
                     Belum lolos: TIU kurang 5 poin dari ambang batas.
                 </p>
             </div>
@@ -1252,7 +1373,7 @@ function Faq() {
                     <div>
                         <Tag>FAQ</Tag>
                     </div>
-                    <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+                    <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
                         Pertanyaan yang{' '}
                         <span className="text-highlight-ink">
                             sering diajukan
@@ -1272,7 +1393,7 @@ function Faq() {
                             className="group border-b first:border-t"
                         >
                             <summary className="grid cursor-pointer list-none grid-cols-[2.5rem_1fr_auto] items-center gap-3 py-5 font-semibold outline-none focus-visible:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
-                                <span className="text-sm text-muted-foreground tabular-nums transition-colors group-open:text-highlight-ink">
+                                <span className="text-sm text-muted-foreground font-mono tabular-nums transition-colors group-open:text-highlight-ink">
                                     {String(i + 1).padStart(2, '0')}
                                 </span>
                                 {q}
@@ -1394,7 +1515,7 @@ function ThresholdChart({ blueprint }: { blueprint: Blueprint }) {
     return (
         <figure
             data-anim="rise"
-            className="rounded-[1.75rem] border bg-card p-6 sm:p-8"
+            className="rounded-lg border bg-card p-6 sm:p-8"
         >
             <figcaption>
                 <p className="font-bold">Nilai minimal per subtes</p>
@@ -1406,7 +1527,7 @@ function ThresholdChart({ blueprint }: { blueprint: Blueprint }) {
             <div className="mt-8 grid grid-cols-[2.25rem_1fr] gap-x-3">
                 <div
                     aria-hidden
-                    className="relative h-56 text-[11px] text-muted-foreground tabular-nums"
+                    className="relative h-56 text-xs text-muted-foreground font-mono tabular-nums"
                 >
                     {[100, 75, 50, 25, 0].map((t) => (
                         <span
@@ -1449,7 +1570,7 @@ function ThresholdChart({ blueprint }: { blueprint: Blueprint }) {
                                     )}
                                     style={{ height: `${r.pct}%` }}
                                 >
-                                    <span className="absolute inset-x-0 -top-7 text-center text-sm font-bold tabular-nums">
+                                    <span className="absolute inset-x-0 -top-7 text-center text-sm font-bold font-mono tabular-nums">
                                         {r.pct}%
                                     </span>
                                 </div>
@@ -1467,7 +1588,7 @@ function ThresholdChart({ blueprint }: { blueprint: Blueprint }) {
                             <span className="block text-sm font-bold">
                                 {r.section}
                             </span>
-                            <span className="text-xs text-muted-foreground tabular-nums">
+                            <span className="text-xs text-muted-foreground font-mono tabular-nums">
                                 {r.pass}/{r.max}
                             </span>
                         </li>
@@ -1577,7 +1698,7 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                     <div>
                         <Tag>Harga</Tag>
                     </div>
-                    <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+                    <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
                         Pilih sesuai{' '}
                         <span className="text-highlight-ink">
                             masa belajarmu
@@ -1597,7 +1718,7 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                         <li
                             key={plan.name}
                             className={cn(
-                                'flex flex-col rounded-[1.25rem] border p-7 transition-colors duration-300 sm:p-8',
+                                'flex flex-col rounded-lg border p-7 transition-colors duration-300 sm:p-8',
                                 plan.featured
                                     ? 'border-primary/40 bg-secondary/70'
                                     : 'bg-card hover:border-primary/40',
@@ -1605,7 +1726,7 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                         >
                             <h3 className="text-lg font-bold">{plan.name}</h3>
                             <p className="mt-4 flex items-baseline gap-2">
-                                <span className="text-4xl font-bold tracking-tight tabular-nums">
+                                <span className="text-4xl font-bold tracking-tight font-mono tabular-nums">
                                     {plan.price}
                                 </span>
                                 <span className="text-sm text-muted-foreground">
@@ -1691,7 +1812,7 @@ function Tutors() {
                     <div>
                         <Tag>Tutor</Tag>
                     </div>
-                    <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+                    <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
                         Soal dan pembahasan dari{' '}
                         <span className="text-highlight-ink">
                             tutor tiap subtes
@@ -1709,7 +1830,7 @@ function Tutors() {
                     {TUTORS.map((t) => (
                         <li key={t.subject} className="group text-center">
                             {/* Arch portrait: a brand-coloured arch frames the photo. */}
-                            <div className="relative mx-auto aspect-[4/5] w-full max-w-72 rounded-t-full rounded-b-3xl p-2 shadow-lg shadow-foreground/10 bg-primary">
+                            <div className="relative mx-auto aspect-[4/5] w-full max-w-72 rounded-t-full rounded-b-lg p-2 bg-primary">
                                 <div className="size-full overflow-hidden rounded-t-full rounded-b-2xl bg-secondary">
                                     <img
                                         src={t.photo}
@@ -1763,7 +1884,7 @@ function WhatsAppButton({ number }: { number: string }) {
             title="Chat CS lewat WhatsApp"
             inert={!shown}
             className={cn(
-                'fixed right-5 bottom-5 z-50 flex size-14 items-center justify-center rounded-full bg-[#1c9e4d] text-white transition-all duration-500 outline-none hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:right-8 sm:bottom-8',
+                'fixed right-5 bottom-5 z-50 flex size-14 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground transition-all duration-500 outline-none hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:right-8 sm:bottom-8',
                 shown ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0',
             )}
         >

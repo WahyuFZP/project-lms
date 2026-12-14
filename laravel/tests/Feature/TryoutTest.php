@@ -138,6 +138,59 @@ class TryoutTest extends TestCase
             ->where('questions.109.section', 'TKP'));
     }
 
+    public function test_retry_redoes_only_questions_below_full_points(): void
+    {
+        $user = $this->userWithQuota(1);
+        $this->actingAs($user)->post(route('tryouts.start', $this->package));
+        $sid = DB::table('exam_sessions')->where('user_id', $user->id)->value('id');
+        $ids = DB::table('package_questions')->where('package_id', $this->package)->orderBy('position')->pluck('question_id')->all();
+        $best = fn (int $q) => DB::table('question_options')->where('question_id', $q)->orderByDesc('weight')->value('id');
+        $tkp = end($ids);
+        // Full points everywhere except: #1 wrong (0), #2 blank, last TKP item answered with a 4.
+        foreach ($ids as $i => $q) {
+            $option = match ($q) {
+                $ids[0] => DB::table('question_options')->where('question_id', $q)->where('weight', 0)->value('id'),
+                $tkp => DB::table('question_options')->where('question_id', $q)->where('weight', 4)->value('id'),
+                default => $best($q),
+            };
+            if ($q !== $ids[1]) {
+                DB::table('exam_answers')->insert(['session_id' => $sid, 'question_id' => $q, 'option_id' => $option, 'seq' => $i + 1]);
+            }
+        }
+
+        // Keys stay closed until the session is scored.
+        $this->get(route('exam.retry', $sid))->assertRedirect(route('exam.result', $sid));
+
+        DB::table('exam_results')->insert([
+            'session_id' => $sid, 'scores' => json_encode(['TWK' => 145, 'TIU' => 175, 'TKP' => 224]),
+            'total' => 544, 'passed' => true, 'per_topic' => '{}',
+        ]);
+        DB::table('exam_sessions')->where('id', $sid)->update(['status' => 'submitted', 'submitted_at' => now()]);
+
+        $this->get(route('exam.result', $sid))->assertInertia(fn (Assert $page) => $page->where('wrongCount', 3));
+        $this->get(route('exam.retry', $sid))->assertInertia(fn (Assert $page) => $page
+            ->component('practice/show')
+            ->where('topic', null)
+            ->where('retry.session', $sid)
+            ->has('questions', 3)
+            ->where('questions.0.id', $ids[0])
+            ->where('questions.1.id', $ids[1])
+            ->where('questions.2.id', $tkp)
+            ->missing('questions.0.options.0.weight'));
+
+        $answers = array_map(fn ($q) => ['question_id' => $q, 'option_id' => $best($q)], [$ids[0], $ids[1], $tkp]);
+        $response = $this->post(route('exam.retry.store', $sid), ['answers' => $answers]);
+        $batch = DB::table('practice_answers')->where('user_id', $user->id)->value('batch_id');
+        $response->assertRedirect(route('practice.result', $batch));
+        $this->get(route('practice.result', $batch))->assertInertia(fn (Assert $page) => $page
+            ->where('score', 15)->where('max', 15)->where('topic', null));
+
+        // Questions outside this try-out would hand out keys the user has not earned.
+        $this->post(route('exam.retry.store', $sid), ['answers' => [['question_id' => 999999, 'option_id' => null]]])
+            ->assertStatus(422);
+        $this->actingAs(User::factory()->create())->get(route('exam.retry', $sid))->assertNotFound();
+    }
+
     public function test_result_waits_for_submit_then_shows_scores(): void
     {
         $user = $this->userWithQuota(1);
@@ -162,7 +215,8 @@ class TryoutTest extends TestCase
             ->where('sections', ['TWK', 'TIU', 'TKP']));
         $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
             ->where('activeSessionId', null)
-            ->has('history', 1));
+            ->has('history', 1)
+            ->where('attempts.total', 1)->has('attempts.data', 1));
     }
 
     public function test_dashboard_summarises_attempts_weak_topics_and_the_next_event(): void

@@ -8,7 +8,7 @@ export default function QuestionImport({ headers }: { headers: string[] }) {
     return (
         <>
             <Head title="Impor soal" />
-            <div className="flex max-w-3xl flex-col gap-6 p-4">
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
                 <div>
                     <h1 className="text-xl font-semibold">
                         Impor soal dari Excel

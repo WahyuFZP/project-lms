@@ -1,0 +1,5 @@
+f1-f8.png: "Female Avatars - free" (https://www.iconfinder.com/iconsets/female-avatars-free)
+m1-m8.png: "Male Avatars - free" (https://www.iconfinder.com/iconsets/male-avatars-free)
+Penulis: Ramy Wafaa (https://www.iconfinder.com/roundicons)
+Lisensi: Creative Commons Attribution 2.5 Generic (http://creativecommons.org/licenses/by/2.5/)
+Diambil dari paket Eagle "50 Cute Cartoon 3D Illustrations Avatars", ukuran 256 px, tanpa perubahan.

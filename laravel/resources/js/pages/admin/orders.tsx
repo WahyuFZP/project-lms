@@ -91,7 +91,7 @@ export default function AdminOrders({
                                 <dt className="text-sm text-muted-foreground">
                                     {label}
                                 </dt>
-                                <dd className="mt-1 text-xl font-semibold tabular-nums">
+                                <dd className="mt-1 text-xl font-semibold font-mono tabular-nums">
                                     {value}
                                 </dd>
                                 <dd className="text-xs text-muted-foreground">
@@ -176,7 +176,7 @@ export default function AdminOrders({
                                             <td className="px-4 py-3">
                                                 {o.product_name}
                                             </td>
-                                            <td className="px-4 py-3 text-right font-semibold tabular-nums">
+                                            <td className="px-4 py-3 text-right font-semibold font-mono tabular-nums">
                                                 {rupiah(o.total)}
                                             </td>
                                             {status === 'pending' && (

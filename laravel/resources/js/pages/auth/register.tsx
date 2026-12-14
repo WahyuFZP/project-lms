@@ -116,5 +116,6 @@ export default function Register({ passwordRules }: Props) {
 
 Register.layout = {
     title: 'Buat akun',
-    description: 'Akun dipakai untuk menyimpan jawaban, skor, dan posisimu di ranking.',
+    description:
+        'Akun dipakai untuk menyimpan jawaban, skor, dan posisimu di ranking.',
 };

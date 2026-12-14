@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
-import { review } from '@/routes/exam';
+import { review, retry } from '@/routes/exam';
 
 type Props = {
     sessionId: string;
@@ -12,6 +12,7 @@ type Props = {
     total: number;
     passed: boolean;
     reviewOpensAt: string | null;
+    wrongCount: number | null;
 };
 
 export default function ExamResult({
@@ -23,6 +24,7 @@ export default function ExamResult({
     total,
     passed,
     reviewOpensAt,
+    wrongCount,
 }: Props) {
     // SKB packages carry no passing grade: show the score only, no pass/fail verdict.
     const graded = Object.keys(passingGrade).length > 0;
@@ -46,7 +48,7 @@ export default function ExamResult({
                         {graded ? (
                             <>
                                 Total skor{' '}
-                                <span className="tabular-nums">{total}</span>.
+                                <span className="font-mono tabular-nums">{total}</span>.
                                 Peserta harus lolos ambang batas di setiap
                                 subtes.
                             </>
@@ -75,7 +77,7 @@ export default function ExamResult({
                             )}
                         </tr>
                     </thead>
-                    <tbody className="tabular-nums">
+                    <tbody className="font-mono tabular-nums">
                         {sections.map((section) => {
                             const score = scores[section] ?? 0;
                             const min = passingGrade[section] ?? 0;
@@ -121,11 +123,20 @@ export default function ExamResult({
                             , setelah semua peserta selesai.
                         </p>
                     ) : (
-                        <Button asChild>
-                            <Link href={review(sessionId)}>
-                                Lihat pembahasan
-                            </Link>
-                        </Button>
+                        <>
+                            <Button asChild>
+                                <Link href={review(sessionId)}>
+                                    Lihat pembahasan
+                                </Link>
+                            </Button>
+                            {wrongCount ? (
+                                <Button asChild variant="outline">
+                                    <Link href={retry(sessionId)}>
+                                        Ulang {wrongCount} soal belum poin penuh
+                                    </Link>
+                                </Button>
+                            ) : null}
+                        </>
                     )}
                     <Button asChild variant="outline">
                         <Link href={dashboard()}>

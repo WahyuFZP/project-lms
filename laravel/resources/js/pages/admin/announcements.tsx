@@ -21,7 +21,7 @@ export default function AdminAnnouncements({
     return (
         <>
             <Head title="Pengumuman" />
-            <div className="flex max-w-3xl flex-col gap-8 p-4 sm:p-6">
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4 sm:p-6">
                 <div>
                     <h1 className="text-2xl font-semibold">Pengumuman</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -56,7 +56,7 @@ export default function AdminAnnouncements({
                                     required
                                     maxLength={2000}
                                     rows={4}
-                                    className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                    className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                                 />
                                 <InputError message={errors.body} />
                             </div>

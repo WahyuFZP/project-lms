@@ -30,7 +30,7 @@ export default function AdminEvents({
     return (
         <>
             <Head title="Jadwal try-out akbar" />
-            <div className="flex max-w-4xl flex-col gap-8 p-4 sm:p-6">
+            <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 p-4 sm:p-6">
                 <div>
                     <h1 className="text-2xl font-semibold">
                         Jadwal try-out akbar
@@ -76,7 +76,7 @@ export default function AdminEvents({
                                         name="package_id"
                                         required
                                         defaultValue=""
-                                        className="mt-1.5 h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                        className="mt-1.5 h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                                     >
                                         <option value="" disabled>
                                             Pilih paket

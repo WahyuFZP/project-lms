@@ -38,7 +38,7 @@ export default function RankingShow({
     return (
         <>
             <Head title={`Ranking ${event.name}`} />
-            <div className="flex max-w-3xl flex-col gap-6 p-4">
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
                 <div>
                     <h1 className="text-xl font-semibold">{event.name}</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -62,7 +62,9 @@ export default function RankingShow({
                             <Link
                                 key={t.key}
                                 href={show(event.id, { query: t.query })}
-                                aria-current={scope === t.key ? 'page' : undefined}
+                                aria-current={
+                                    scope === t.key ? 'page' : undefined
+                                }
                                 className={cn(
                                     'rounded-md border px-3 py-1.5 text-sm',
                                     scope === t.key
@@ -80,11 +82,11 @@ export default function RankingShow({
                     {me ? (
                         <>
                             Posisimu{' '}
-                            <span className="font-semibold tabular-nums">
+                            <span className="font-semibold font-mono tabular-nums">
                                 #{me.rank}
                             </span>{' '}
                             dari {participants} peserta, skor{' '}
-                            <span className="tabular-nums">{me.total}</span>.
+                            <span className="font-mono tabular-nums">{me.total}</span>.
                         </>
                     ) : (
                         'Kamu belum masuk ranking ini. Yang dihitung hanya percobaan pertamamu yang sudah selesai dalam jadwal event.'
@@ -105,7 +107,7 @@ export default function RankingShow({
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="tabular-nums">
+                        <tbody className="font-mono tabular-nums">
                             {top.map((r, i) => (
                                 <tr
                                     key={i}

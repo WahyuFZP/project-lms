@@ -15,7 +15,7 @@ export default function AdminModules({ modules }: { modules: Row[] }) {
     return (
         <>
             <Head title="Materi" />
-            <div className="flex max-w-4xl flex-col gap-6 p-4 sm:p-6">
+            <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 sm:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <h1 className="text-2xl font-semibold">Materi</h1>

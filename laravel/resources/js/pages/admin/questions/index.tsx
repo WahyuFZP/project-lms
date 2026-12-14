@@ -2,6 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import QuestionController from '@/actions/App/Http/Controllers/Admin/QuestionController';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Pager, pageUrl } from '@/components/pager';
 import { cn } from '@/lib/utils';
 
 type Row = {
@@ -20,8 +21,7 @@ type Props = {
         total: number;
         current_page: number;
         last_page: number;
-        prev_page_url: string | null;
-        next_page_url: string | null;
+        first_page_url: string;
     };
     filters: { status?: Status; type?: string; q?: string };
     counts: Partial<Record<Status, number>>;
@@ -34,7 +34,7 @@ export const statusLabel: Record<Status, string> = {
 };
 
 const selectClass =
-    'h-9 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
+    'h-9 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
 export default function QuestionIndex({ questions, filters, counts }: Props) {
     const tabs: { key?: Status; label: string; n?: number }[] = [
@@ -49,9 +49,9 @@ export default function QuestionIndex({ questions, filters, counts }: Props) {
     return (
         <>
             <Head title="Bank soal" />
-            <div className="flex max-w-5xl flex-col gap-5 p-4">
+            <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-xl font-semibold">Bank soal</h1>
+                    <h1 className="text-2xl font-semibold">Bank soal</h1>
                     <div className="flex gap-2">
                         <Button variant="outline" asChild>
                             <Link href={QuestionController.importForm()}>
@@ -84,7 +84,7 @@ export default function QuestionIndex({ questions, filters, counts }: Props) {
                                 filters.status === t.key ? 'page' : undefined
                             }
                             className={cn(
-                                'shrink-0 rounded-md border px-3 py-1.5 text-sm',
+                                'flex h-10 shrink-0 items-center rounded-md border px-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:h-8',
                                 filters.status === t.key
                                     ? 'border-primary bg-primary text-primary-foreground'
                                     : 'hover:bg-muted',
@@ -92,7 +92,7 @@ export default function QuestionIndex({ questions, filters, counts }: Props) {
                         >
                             {t.label}
                             {t.n !== undefined && (
-                                <span className="ml-1.5 tabular-nums opacity-70">
+                                <span className="ml-1.5 font-mono tabular-nums opacity-70">
                                     {t.n}
                                 </span>
                             )}
@@ -149,7 +149,7 @@ export default function QuestionIndex({ questions, filters, counts }: Props) {
                             <li key={q.id}>
                                 <Link
                                     href={QuestionController.edit(q.id)}
-                                    className="flex flex-col gap-1 py-3 hover:bg-muted/50 sm:px-2"
+                                    className="flex flex-col gap-1 py-3 outline-none hover:bg-muted/50 focus-visible:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset sm:px-2"
                                 >
                                     <span className="text-sm text-muted-foreground">
                                         #{q.id} · {q.type} · {q.topic} ·{' '}
@@ -173,31 +173,13 @@ export default function QuestionIndex({ questions, filters, counts }: Props) {
                     </ul>
                 )}
 
-                {questions.last_page > 1 && (
-                    <nav
-                        aria-label="Halaman"
-                        className="flex items-center justify-between text-sm"
-                    >
-                        {questions.prev_page_url ? (
-                            <Link href={questions.prev_page_url}>
-                                ← Sebelumnya
-                            </Link>
-                        ) : (
-                            <span />
-                        )}
-                        <span className="text-muted-foreground tabular-nums">
-                            {questions.current_page} / {questions.last_page} ·{' '}
-                            {questions.total} soal
-                        </span>
-                        {questions.next_page_url ? (
-                            <Link href={questions.next_page_url}>
-                                Berikutnya →
-                            </Link>
-                        ) : (
-                            <span />
-                        )}
-                    </nav>
-                )}
+                <Pager
+                    label="Halaman soal"
+                    page={questions.current_page}
+                    last={questions.last_page}
+                    href={(n) => pageUrl(questions.first_page_url, n)}
+                    summary={`${questions.total} soal`}
+                />
             </div>
         </>
     );

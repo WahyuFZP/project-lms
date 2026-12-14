@@ -58,6 +58,7 @@ export default function Exam({
     const [deadline, setDeadline] = useState<number | null>(null); // local clock, corrected by server_now
     const [now, setNow] = useState(() => Date.now());
     const [unsent, setUnsent] = useState(0);
+    const [online, setOnline] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const [confirming, setConfirming] = useState(false);
@@ -255,12 +256,15 @@ export default function Exam({
 
     useEffect(() => {
         // Same toast id, so "back online" replaces the offline warning instead of stacking.
-        const offline = () =>
+        const offline = () => {
+            setOnline(false);
             toast.warning(
                 'Koneksi terputus. Jawabanmu disimpan di perangkat ini dan dikirim otomatis nanti.',
                 { id: 'network', duration: Infinity },
             );
+        };
         const online = () => {
+            setOnline(true);
             toast.success(
                 'Koneksi kembali. Jawaban yang tertunda sedang dikirim.',
                 {
@@ -271,6 +275,7 @@ export default function Exam({
             void flush().then(afterFlush);
         };
 
+        setOnline(navigator.onLine);
         window.addEventListener('offline', offline);
         window.addEventListener('online', online);
 
@@ -321,6 +326,39 @@ export default function Exam({
     const unanswered = questions.length - answered;
     const flaggedCount = Object.values(answers).filter((a) => a.flagged).length;
 
+    // A to E or 1 to 5 picks an option, like the keyboard on a CAT terminal.
+    useEffect(() => {
+        if (!q || submitting || confirming) {
+            return;
+        }
+
+        const pick = (e: KeyboardEvent) => {
+            if (
+                e.ctrlKey ||
+                e.metaKey ||
+                e.altKey ||
+                e.key.length !== 1 ||
+                e.target instanceof HTMLInputElement ||
+                e.target instanceof HTMLTextAreaElement
+            ) {
+                return;
+            }
+
+            const key = e.key.toLowerCase();
+            const i = Math.max('abcde'.indexOf(key), '12345'.indexOf(key));
+            const option = q.options[i];
+
+            if (option) {
+                e.preventDefault();
+                update(q.id, { option_id: option.id });
+            }
+        };
+
+        window.addEventListener('keydown', pick);
+
+        return () => window.removeEventListener('keydown', pick);
+    });
+
     return (
         <>
             <Head title={packageName} />
@@ -329,17 +367,31 @@ export default function Exam({
                     <h1 className="min-w-0 flex-1 truncate font-medium">
                         {packageName}
                     </h1>
-                    <span className="text-sm text-muted-foreground">
-                        {unsent > 0
-                            ? `${unsent} jawaban menunggu terkirim`
-                            : 'Semua jawaban tersimpan'}
+                    <span
+                        role="status"
+                        className={cn(
+                            'text-sm',
+                            online
+                                ? 'text-muted-foreground'
+                                : 'font-medium text-destructive',
+                        )}
+                    >
+                        {!online
+                            ? unsent > 0
+                                ? `Offline, ${unsent} jawaban menunggu`
+                                : 'Offline'
+                            : unsent > 0
+                              ? `Menyimpan… (${unsent})`
+                              : 'Tersimpan'}
                     </span>
                     <span
                         className={cn(
-                            'rounded-md px-2.5 py-1 font-medium tabular-nums',
-                            remaining !== null && remaining < 5 * 60_000
-                                ? 'bg-destructive text-white dark:text-[#1a1f1c]'
-                                : 'bg-primary text-primary-foreground',
+                            'rounded-md px-2.5 py-1 font-medium font-mono tabular-nums',
+                            remaining !== null && remaining < 60_000
+                                ? 'bg-destructive text-primary-foreground'
+                                : remaining !== null && remaining < 5 * 60_000
+                                  ? 'bg-warning text-warning-foreground'
+                                  : 'bg-primary text-primary-foreground',
                         )}
                         aria-label="Sisa waktu"
                     >
@@ -365,14 +417,14 @@ export default function Exam({
                             <ul className="text-sm">
                                 <li>
                                     Terjawab:{' '}
-                                    <span className="font-medium tabular-nums">
+                                    <span className="font-medium font-mono tabular-nums">
                                         {answered} dari {questions.length}
                                     </span>
                                 </li>
                                 {unanswered > 0 && (
                                     <li className="text-destructive">
                                         Masih kosong:{' '}
-                                        <span className="font-medium tabular-nums">
+                                        <span className="font-medium font-mono tabular-nums">
                                             {unanswered}
                                         </span>
                                     </li>
@@ -380,7 +432,7 @@ export default function Exam({
                                 {flaggedCount > 0 && (
                                     <li>
                                         Ditandai ragu-ragu:{' '}
-                                        <span className="font-medium tabular-nums">
+                                        <span className="font-medium font-mono tabular-nums">
                                             {flaggedCount}
                                         </span>
                                     </li>
@@ -437,6 +489,10 @@ export default function Exam({
                             <p className="text-sm text-muted-foreground">
                                 {q.section} · Soal {current + 1} dari{' '}
                                 {questions.length}
+                                <span className="hidden sm:inline">
+                                    {' '}
+                                    · Pilih jawaban dengan tombol A sampai E
+                                </span>
                             </p>
                             <p className="mt-3 text-lg leading-relaxed whitespace-pre-line">
                                 {q.body.text}
@@ -462,7 +518,7 @@ export default function Exam({
                                                 })
                                             }
                                             className={cn(
-                                                'flex min-h-12 items-start gap-3 rounded-md border px-4 py-3 text-left transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                                                'flex min-h-12 items-start gap-3 rounded-md border font-sans px-4 py-3 text-left transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                                                 checked
                                                     ? 'border-primary bg-primary text-primary-foreground'
                                                     : 'hover:bg-muted',
@@ -497,7 +553,7 @@ export default function Exam({
                                     }
                                     className={cn(
                                         answer?.flagged &&
-                                            'border-highlight bg-highlight text-highlight-foreground hover:bg-highlight/85',
+                                            'border-warning bg-warning text-warning-foreground hover:bg-warning/85',
                                     )}
                                 >
                                     Ragu-ragu
@@ -539,9 +595,9 @@ export default function Exam({
                                                         : undefined
                                                 }
                                                 className={cn(
-                                                    'flex h-9 w-full items-center justify-center rounded border text-sm tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                                                    'flex h-9 w-full items-center justify-center rounded border text-sm font-mono tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                                                     a?.flagged
-                                                        ? 'border-highlight bg-highlight text-highlight-foreground'
+                                                        ? 'rounded-full border-warning bg-warning text-warning-foreground'
                                                         : isAnswered
                                                           ? 'border-primary bg-primary text-primary-foreground'
                                                           : 'hover:bg-muted',
@@ -556,8 +612,8 @@ export default function Exam({
                                 })}
                             </ol>
                             <p className="mt-3 text-xs text-muted-foreground">
-                                Terisi: terjawab · Kuning: ragu-ragu · Bergaris
-                                tepi: kosong
+                                Kotak terisi: terjawab · Bulat kuning: ragu-ragu
+                                · Kotak bergaris tepi: kosong
                             </p>
                         </nav>
                     </div>
