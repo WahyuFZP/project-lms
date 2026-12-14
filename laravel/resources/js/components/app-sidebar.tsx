@@ -3,6 +3,8 @@ import {
     Bookmark,
     BookOpenCheck,
     FileQuestion,
+    Receipt,
+    ShoppingBag,
     LayoutGrid,
     ListOrdered,
 } from 'lucide-react';
@@ -19,7 +21,8 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { dashboard, packages } from '@/routes';
+import { index as adminOrders } from '@/routes/admin/orders';
 import { index as practice } from '@/routes/practice';
 import { index as rankings } from '@/routes/rankings';
 import { index as saved } from '@/routes/saved';
@@ -42,6 +45,11 @@ const mainNavItems: NavItem[] = [
         icon: Bookmark,
     },
     {
+        title: 'Beli paket',
+        href: packages(),
+        icon: ShoppingBag,
+    },
+    {
         title: 'Ranking',
         href: rankings(),
         icon: ListOrdered,
@@ -58,6 +66,11 @@ export function AppSidebar() {
                       title: 'Bank soal',
                       href: QuestionController.index(),
                       icon: FileQuestion,
+                  },
+                  {
+                      title: 'Pesanan',
+                      href: adminOrders(),
+                      icon: Receipt,
                   },
               ]
             : mainNavItems;

@@ -23,7 +23,7 @@ services:
       db: { condition: service_healthy }
 
   ssr: # renders the first page load to HTML; run `npm run build:ssr` after frontend changes, then restart this
-    image: node:22-alpine
+    image: node:26-alpine
     working_dir: /app
     command: node bootstrap/ssr/app.js
     # Dates are formatted in the user's timezone; render them as WIB so hydration matches most users.

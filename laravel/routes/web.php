@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\QuestionController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\RankingController;
 use App\Http\Controllers\SavedQuestionController;
@@ -35,10 +37,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('topics/{topic}', 'store')->whereNumber('topic')->name('store');
         Route::get('{batch}', 'result')->whereUlid('batch')->name('result');
     });
+    Route::controller(OrderController::class)->group(function () {
+        Route::get('packages', 'packages')->name('packages');
+        Route::post('orders', 'store')->middleware('throttle:10,1')->name('orders.store');
+        Route::get('orders/{order}', 'show')->whereUlid('order')->name('orders.show');
+        Route::post('orders/{order}/cancel', 'cancel')->whereUlid('order')->name('orders.cancel');
+    });
     Route::controller(SavedQuestionController::class)->prefix('saved')->name('saved.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('{question}', 'store')->whereNumber('question')->name('store');
         Route::delete('{question}', 'destroy')->whereNumber('question')->name('destroy');
+    });
+
+    Route::middleware('can:admin')->prefix('admin')->name('admin.')->controller(AdminOrderController::class)->group(function () {
+        Route::get('orders', 'index')->name('orders.index');
+        Route::post('orders/{order}/confirm', 'confirm')->whereUlid('order')->name('orders.confirm');
+        Route::post('orders/{order}/cancel', 'cancel')->whereUlid('order')->name('orders.cancel');
+        Route::post('vouchers', 'storeVoucher')->name('vouchers.store');
+        Route::post('vouchers/{voucher}/toggle', 'toggleVoucher')->whereNumber('voucher')->name('vouchers.toggle');
     });
 
     Route::middleware('can:admin')->prefix('admin')->name('admin.')->controller(QuestionController::class)->group(function () {

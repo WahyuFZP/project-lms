@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/sheet';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
-import { dashboard, login, register } from '@/routes';
+import { dashboard, login, packages, register } from '@/routes';
 import { request } from '@/routes/password';
 import type { Auth } from '@/types';
 
@@ -1314,7 +1314,7 @@ function MobileMenu({ signedIn }: { signedIn: boolean }) {
     );
 }
 
-// TODO: example prices, agreed with the owner as placeholders. Replace before launch; payment is not built yet.
+// TODO: example prices, agreed with the owner as placeholders; keep in step with ProductSeeder. Replace before launch.
 const PLANS = [
     {
         name: 'Gratis',
@@ -1332,7 +1332,7 @@ const PLANS = [
         name: 'Bulanan',
         price: 'Rp29.000',
         period: 'per bulan',
-        note: 'Bisa berhenti kapan saja',
+        note: 'Berlaku 30 hari, tanpa perpanjangan otomatis',
         features: [
             '10 try-out SKD per bulan',
             'Ikut try-out akbar dan ranking nasional',
@@ -1356,7 +1356,7 @@ const PLANS = [
 ];
 
 function Pricing({ signedIn }: { signedIn: boolean }) {
-    const href = signedIn ? dashboard() : register();
+    const href = signedIn ? packages() : register();
 
     return (
         <section id="harga" className="scroll-mt-20">
@@ -1424,14 +1424,16 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                             >
                                 {plan.price === 'Rp0'
                                     ? 'Coba gratis'
-                                    : 'Daftar, bayar saat tersedia'}
+                                    : signedIn
+                                      ? 'Pilih paket'
+                                      : 'Daftar dan pilih paket'}
                             </Link>
                         </li>
                     ))}
                 </ul>
                 <p className="mt-5 text-sm text-muted-foreground">
-                    Harga belum final. Pembayaran sedang disiapkan, jadi untuk
-                    sekarang kamu bisa mulai dari paket gratis.
+                    Harga belum final. Untuk sementara pembayaran dikonfirmasi
+                    manual oleh admin, lalu kuota langsung masuk ke akunmu.
                 </p>
             </div>
         </section>

@@ -28,7 +28,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { useNow } from '@/hooks/use-now';
 import { cn } from '@/lib/utils';
-import { dashboard } from '@/routes';
+import { dashboard, packages as buyPackages } from '@/routes';
 import { result, show } from '@/routes/exam';
 import { start } from '@/routes/tryouts';
 import type { Auth } from '@/types';
@@ -223,8 +223,14 @@ export default function Dashboard({
                     )}
                     {attemptsLeft === 0 && (
                         <p className="mt-3 text-sm text-muted-foreground">
-                            Kuota habis. Pembelian paket belum tersedia di versi
-                            ini.
+                            Kuota habis.{' '}
+                            <Link
+                                href={buyPackages()}
+                                className="font-medium text-primary underline-offset-4 hover:underline"
+                            >
+                                Beli paket
+                            </Link>{' '}
+                            untuk lanjut try-out.
                         </p>
                     )}
                 </section>
