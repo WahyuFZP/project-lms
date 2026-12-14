@@ -31,7 +31,7 @@ class AnnouncementController extends Controller
         DB::table('announcements')->insert([
             ...$data,
             // The admin types the time in WIB; empty means now.
-            'published_at' => isset($data['published_at']) ? Carbon::parse($data['published_at'], 'Asia/Jakarta') : now(),
+            'published_at' => isset($data['published_at']) ? Carbon::parse($data['published_at'], 'Asia/Jakarta')->utc() : now(),
             'created_by' => $request->user()->id,
             'created_at' => now(),
             'updated_at' => now(),

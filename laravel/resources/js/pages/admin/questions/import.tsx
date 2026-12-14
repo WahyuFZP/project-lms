@@ -10,7 +10,9 @@ export default function QuestionImport({ headers }: { headers: string[] }) {
             <Head title="Impor soal" />
             <div className="flex max-w-3xl flex-col gap-6 p-4">
                 <div>
-                    <h1 className="text-xl font-semibold">Impor soal dari Excel</h1>
+                    <h1 className="text-xl font-semibold">
+                        Impor soal dari Excel
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Semua soal masuk sebagai draf. Kalau ada satu baris
                         salah, tidak ada yang diimpor; perbaiki lalu unggah
@@ -28,9 +30,18 @@ export default function QuestionImport({ headers }: { headers: string[] }) {
                         {headers.join(', ')}
                     </p>
                     <ul className="mt-2 list-disc space-y-1 pl-5">
-                        <li>tipe: TWK, TIU, TKP, atau SKB; topik harus sudah ada.</li>
-                        <li>TWK/TIU/SKB: isi kunci (A–E), kolom bobot dikosongkan.</li>
-                        <li>TKP: isi bobot_a sampai bobot_e (1–5, masing-masing sekali), kunci dikosongkan.</li>
+                        <li>
+                            tipe: TWK, TIU, TKP, atau SKB; topik harus sudah
+                            ada.
+                        </li>
+                        <li>
+                            TWK/TIU/SKB: isi kunci (A–E), kolom bobot
+                            dikosongkan.
+                        </li>
+                        <li>
+                            TKP: isi bobot_a sampai bobot_e (1–5, masing-masing
+                            sekali), kunci dikosongkan.
+                        </li>
                         <li>Maksimal 2.000 soal per file.</li>
                     </ul>
                 </section>
@@ -59,8 +70,8 @@ export default function QuestionImport({ headers }: { headers: string[] }) {
                                 {rows.length > 0 && (
                                     <div role="alert" className="text-sm">
                                         <p className="font-medium text-destructive">
-                                            Tidak ada soal yang diimpor. Perbaiki
-                                            baris berikut:
+                                            Tidak ada soal yang diimpor.
+                                            Perbaiki baris berikut:
                                         </p>
                                         <ul className="mt-1 list-disc space-y-1 pl-5">
                                             {rows.map((r) => (

@@ -23,6 +23,7 @@ class TryoutController extends Controller
         return Inertia::render('dashboard', [
             'packages' => DB::select('
                 SELECT p.id, p.name, b.duration_sec, p.formation_id IS NOT NULL AS skb,
+                       (SELECT code FROM formations f WHERE f.id = p.formation_id) AS formation_code,
                        (SELECT COUNT(*) FROM package_questions pq WHERE pq.package_id = p.id) AS question_count,
                        e.id AS event_id, e.opens_at, e.closes_at,
                        e.id IS NULL OR (now() >= e.opens_at AND now() < e.closes_at) AS startable,
@@ -130,7 +131,9 @@ class TryoutController extends Controller
             FROM rankings r JOIN events e ON e.id = r.event_id
             WHERE r.user_id = ? AND r.formation_id = ? ORDER BY e.closes_at DESC LIMIT 1', [$userId, $formationId]);
 
-        return ['name' => DB::table('formations')->where('id', $formationId)->value('name'), 'rank' => $rank];
+        $f = DB::table('formations')->where('id', $formationId)->first(['code', 'name']);
+
+        return ['code' => $f->code, 'name' => $f->name, 'rank' => $rank];
     }
 
     public function start(Request $request, int $package): RedirectResponse

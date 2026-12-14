@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { CheckCircle2, PlayCircle } from 'lucide-react';
-import { GovBuilding } from '@/components/dashboard-insights';
+import { SubtestArt } from '@/components/card-art';
 import { index, show } from '@/routes/modules';
 
 type Module = {
@@ -70,8 +70,12 @@ export default function ModuleIndex({
                 {pick && (
                     <Link
                         href={show(pick.id)}
-                        className="group flex flex-col gap-1 rounded-xl border border-highlight/40 bg-highlight/10 p-4 outline-none hover:bg-highlight/15 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-5"
+                        className="group relative flex flex-col gap-1 overflow-hidden rounded-xl border border-highlight/40 bg-highlight/10 p-4 outline-none hover:bg-highlight/15 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-5 sm:pr-32"
                     >
+                        <SubtestArt
+                            type={pick.type}
+                            className="absolute -right-3 -bottom-4 hidden h-28 text-highlight opacity-30 sm:block"
+                        />
                         <span className="text-sm font-medium text-[#b8441c] dark:text-highlight">
                             {recommended.reason === 'weak'
                                 ? `Disarankan: skor ${pick.topic} kamu baru ${recommended.pct}%`
@@ -126,7 +130,10 @@ function ModuleCard({ module: m }: { module: Module }) {
             className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-xs outline-none hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
             <div className="relative h-24 overflow-hidden bg-secondary text-primary">
-                <GovBuilding className="absolute -right-4 -bottom-3 h-28 opacity-30" />
+                <SubtestArt
+                    type={m.type}
+                    className="absolute -right-2 -bottom-3 h-28 opacity-30"
+                />
                 <span className="absolute top-3 left-3 rounded bg-foreground/80 px-2 py-0.5 text-xs font-medium text-background">
                     {m.topic}
                 </span>

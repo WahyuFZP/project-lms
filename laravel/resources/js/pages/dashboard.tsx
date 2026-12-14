@@ -28,6 +28,7 @@ import type {
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { useNow } from '@/hooks/use-now';
+import { AkbarArt, FormationArt } from '@/components/card-art';
 import { cn } from '@/lib/utils';
 import { dashboard, packages as buyPackages } from '@/routes';
 import { result, show } from '@/routes/exam';
@@ -39,6 +40,7 @@ type Package = {
     name: string;
     duration_sec: number;
     skb: boolean;
+    formation_code: string | null;
     question_count: number;
     event_id: number | null;
     opens_at: string | null;
@@ -470,7 +472,16 @@ function PackageCard({
                         : 'bg-secondary text-primary',
                 )}
             >
-                <GovBuilding className="absolute -right-4 -bottom-3 h-36 opacity-30" />
+                {event ? (
+                    <AkbarArt className="absolute -right-4 -bottom-2 h-32" />
+                ) : p.skb ? (
+                    <FormationArt
+                        code={p.formation_code}
+                        className="absolute -right-2 -bottom-3 h-32 opacity-30"
+                    />
+                ) : (
+                    <GovBuilding className="absolute -right-4 -bottom-3 h-36 opacity-30" />
+                )}
                 <span className="absolute top-3 left-3 rounded bg-foreground/80 px-2 py-0.5 text-xs font-medium text-background">
                     {p.question_count} soal
                 </span>

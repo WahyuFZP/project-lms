@@ -179,7 +179,9 @@ function Editor({ question, topics }: Props) {
                                             className={field}
                                         />
                                         <InputError
-                                            message={errors[`options.${i}.body`]}
+                                            message={
+                                                errors[`options.${i}.body`]
+                                            }
                                         />
                                     </div>
                                     {tkp ? (
@@ -253,8 +255,8 @@ function Editor({ question, topics }: Props) {
                                 </Button>
                                 {question?.status === 'published' && (
                                     <p className="text-sm text-muted-foreground">
-                                        Soal terbit tidak diubah. Perubahan
-                                        jadi draf versi {question.version + 1}.
+                                        Soal terbit tidak diubah. Perubahan jadi
+                                        draf versi {question.version + 1}.
                                     </p>
                                 )}
                             </div>

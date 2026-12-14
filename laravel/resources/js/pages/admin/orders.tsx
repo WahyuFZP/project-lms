@@ -31,11 +31,18 @@ type Voucher = {
 
 export default function AdminOrders({
     status,
+    summary,
     counts,
     orders,
     vouchers,
 }: {
     status: Status;
+    summary: {
+        month_revenue: number;
+        month_paid: number;
+        all_revenue: number;
+        pending_total: number;
+    };
     counts: Partial<Record<Status, number>>;
     orders: Order[];
     vouchers: Voucher[];
@@ -58,6 +65,41 @@ export default function AdminOrders({
                             mengirim invoice lunas ke emailnya.
                         </p>
                     </div>
+
+                    <dl className="grid gap-3 sm:grid-cols-3">
+                        {[
+                            [
+                                'Pendapatan bulan ini',
+                                rupiah(summary.month_revenue),
+                                `${summary.month_paid} pesanan lunas`,
+                            ],
+                            [
+                                'Menunggu konfirmasi',
+                                rupiah(summary.pending_total),
+                                `${counts.pending ?? 0} pesanan`,
+                            ],
+                            [
+                                'Total pendapatan',
+                                rupiah(summary.all_revenue),
+                                `${counts.paid ?? 0} pesanan lunas`,
+                            ],
+                        ].map(([label, value, note]) => (
+                            <div
+                                key={label}
+                                className="rounded-lg border bg-card p-4"
+                            >
+                                <dt className="text-sm text-muted-foreground">
+                                    {label}
+                                </dt>
+                                <dd className="mt-1 text-xl font-semibold tabular-nums">
+                                    {value}
+                                </dd>
+                                <dd className="text-xs text-muted-foreground">
+                                    {note}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
 
                     <nav
                         aria-label="Status pesanan"

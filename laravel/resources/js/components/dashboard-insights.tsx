@@ -1,3 +1,4 @@
+import { FormationArt } from '@/components/card-art';
 import { Link } from '@inertiajs/react';
 import {
     Award,
@@ -178,6 +179,7 @@ export function StudyCard({ study }: { study: Study }) {
 }
 
 export type Formation = {
+    code: string;
     name: string;
     rank: {
         rank: number;
@@ -194,8 +196,14 @@ export function FormationCard({ formation }: { formation: Formation }) {
     return (
         <section
             aria-labelledby="formation"
-            className="rounded-xl border bg-card p-4 sm:p-5"
+            className="overflow-hidden rounded-xl border bg-card p-4 sm:p-5"
         >
+            <div className="relative -mx-4 -mt-4 mb-4 h-20 overflow-hidden bg-secondary text-primary sm:-mx-5 sm:-mt-5">
+                <FormationArt
+                    code={formation?.code}
+                    className="absolute -right-2 -bottom-3 h-28 opacity-30"
+                />
+            </div>
             <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                 <Users aria-hidden className="size-3.5" />
                 Posisi di formasi

@@ -61,8 +61,8 @@ Daftar ini adalah lingkup yang dikunci saat sign-off fase 1. Kolom **Status** me
 | M8 | Progres belajar | Statistik, grafik skor per subtes, topik terlemah, target harian 20 soal, streak harian (WIB), posisi di formasi | Selesai |
 | M9 | Materi (LMS) | Modul teks + video embed per topik, tandai selesai, progres per modul, rekomendasi dari topik terlemah, kuis akhir bab | Belum |
 | M10 | SKB | Blueprint SKB per formasi, bank soal 5–10 formasi teratas | Belum (engine siap) |
-| M11 | Pengumuman dan notifikasi | Pengumuman admin di dasbor; email: verifikasi, invoice, pengingat try-out akbar H-1 | Sebagian (email verifikasi) |
-| M12 | Admin | CRUD soal, impor Excel, review 2 tahap, blueprint paket, jadwal event, dasbor transaksi, kelola materi, kelola pengguna | Sebagian (bank soal) |
+| M11 | Pengumuman dan notifikasi | Pengumuman admin di dasbor; email: verifikasi, invoice, pengingat try-out akbar H-1 | Selesai |
+| M12 | Admin | CRUD soal, impor Excel, review 2 tahap, blueprint paket, jadwal event, dasbor transaksi, kelola materi, kelola pengguna | Selesai kecuali editor blueprint (paket dibuat lewat seeder atau `skb:package`) |
 
 ### 1.4 User stories dan kriteria selesai
 
@@ -245,9 +245,9 @@ Modul dikerjakan **satu per satu dalam urutan di bawah**. Modul berikutnya baru 
 | 3.2 | M2 Pembayaran: produk, checkout, webhook, invoice, voucher | Tes webhook valid, palsu, dan dobel lulus di sandbox gateway. **Sebagian, 14 Des 2026:** produk (kuota + masa aktif), checkout, invoice, voucher, dan konfirmasi manual admin sudah jalan; gateway dan webhook ditunda atas keputusan pemilik. Gateway nanti cukup memanggil `Orders::markPaid()` |
 | 3.3 | M9 Materi: modul per topik, progres, rekomendasi dari topik terlemah, kuis akhir bab | Setiap topik SKD punya ≥ 1 modul; progres tersimpan. **Selesai 14 Des 2026:** 14 modul untuk 14 topik (isi perlu review tim konten), progres per pengguna, rekomendasi dari topik terlemah, kuis lewat latihan topik. Video belum ada; kelola materi oleh admin di 3.6 |
 | 3.4 | M10 SKB: blueprint dan bank soal 5–10 formasi | ≥ 300 soal terbit per formasi. **Mekanisme selesai 14 Des 2026:** topik dan paket SKB per formasi, `php artisan skb:package`, kartu hanya untuk formasi target, hasil tanpa ambang batas. Kriteria belum terpenuhi: bank soal asli ≥ 300 per formasi dan daftar formasi final (lihat bagian 9) |
-| 3.5 | M11 Pengumuman dan email pengingat try-out akbar H-1 | Email terkirim lewat queue, tercatat di log |
-| 3.6 | M12 Admin: dasbor transaksi, kelola materi, kelola pengguna, jadwal event | Semua aksi admin dibatasi peran `admin` dan punya tes |
-| 3.7 | Set ilustrasi kartu lengkap (2.6) untuk semua jenis kartu | Semua kartu punya ilustrasi; kontras lolos di kedua tema |
+| 3.5 | M11 Pengumuman dan email pengingat try-out akbar H-1 | Email terkirim lewat queue, tercatat di log. **Selesai 14 Des 2026:** pengumuman admin (bisa dijadwalkan) di dasbor, `events:remind` tiap jam lewat service `queue`, tidak terkirim dua kali |
+| 3.6 | M12 Admin: dasbor transaksi, kelola materi, kelola pengguna, jadwal event | Semua aksi admin dibatasi peran `admin` dan punya tes. **Selesai 14 Des 2026:** ringkasan pendapatan di Pesanan, CRUD modul materi, daftar pengguna (cari, kuota bonus, ubah peran), jadwal try-out akbar; `AdminTest` memeriksa penolakan peserta di semua route admin |
+| 3.7 | Set ilustrasi kartu lengkap (2.6) untuk semua jenis kartu | Semua kartu punya ilustrasi; kontras lolos di kedua tema. **Selesai 14 Des 2026:** `components/card-art.tsx` (TWK, TIU, TKP, SKB, 5 kelompok formasi, gedung + bendera merah-putih untuk try-out akbar), dipasang di kartu paket, modul, topik latihan, dan formasi; kontras teks di atas latar kartu min. 4,62:1 (terang) dan 5,31:1 (gelap). Perlu sign-off pemilik produk |
 
 Konvensi kode: setiap logika baru (aturan bisnis, query keamanan, pembayaran) disertai tes fitur PHPUnit atau tes Go. Migration hanya ditulis di Laravel.
 

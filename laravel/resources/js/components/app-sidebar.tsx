@@ -3,7 +3,10 @@ import {
     Bookmark,
     BookOpenCheck,
     FileQuestion,
+    CalendarClock,
     Library,
+    NotebookPen,
+    Users,
     Megaphone,
     Receipt,
     ShoppingBag,
@@ -26,6 +29,9 @@ import {
 import { dashboard, packages } from '@/routes';
 import { index as modules } from '@/routes/modules';
 import { index as adminAnnouncements } from '@/routes/admin/announcements';
+import { index as adminEvents } from '@/routes/admin/events';
+import { index as adminModules } from '@/routes/admin/modules';
+import { index as adminUsers } from '@/routes/admin/users';
 import { index as adminOrders } from '@/routes/admin/orders';
 import { index as practice } from '@/routes/practice';
 import { index as rankings } from '@/routes/rankings';
@@ -80,6 +86,21 @@ export function AppSidebar() {
                       title: 'Pesanan',
                       href: adminOrders(),
                       icon: Receipt,
+                  },
+                  {
+                      title: 'Kelola materi',
+                      href: adminModules(),
+                      icon: NotebookPen,
+                  },
+                  {
+                      title: 'Jadwal akbar',
+                      href: adminEvents(),
+                      icon: CalendarClock,
+                  },
+                  {
+                      title: 'Pengguna',
+                      href: adminUsers(),
+                      icon: Users,
                   },
                   {
                       title: 'Pengumuman',

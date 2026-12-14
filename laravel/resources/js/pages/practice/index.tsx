@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
+import { SubtestArt } from '@/components/card-art';
 import { index, show } from '@/routes/practice';
 
 type Topic = { id: number; type: string; name: string; questions: number };
@@ -29,14 +30,21 @@ export default function PracticeIndex({ topics }: { topics: Topic[] }) {
                         <section
                             key={section}
                             aria-labelledby={`sec-${section}`}
+                            className="overflow-hidden rounded-xl border bg-card"
                         >
-                            <h2
-                                id={`sec-${section}`}
-                                className="text-sm font-semibold text-muted-foreground"
-                            >
-                                {section}
-                            </h2>
-                            <ul className="mt-2 divide-y rounded-lg border bg-card">
+                            <div className="relative flex h-20 items-end overflow-hidden bg-secondary px-4 pb-3 text-primary">
+                                <SubtestArt
+                                    type={section}
+                                    className="absolute -right-2 -bottom-3 h-28 opacity-30"
+                                />
+                                <h2
+                                    id={`sec-${section}`}
+                                    className="relative text-lg font-semibold text-foreground"
+                                >
+                                    {section}
+                                </h2>
+                            </div>
+                            <ul className="divide-y border-t">
                                 {topics
                                     .filter((t) => t.type === section)
                                     .map((t) => (

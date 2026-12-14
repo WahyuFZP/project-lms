@@ -74,7 +74,11 @@ export default function QuestionIndex({ questions, filters, counts }: Props) {
                         <Link
                             key={t.label}
                             href={QuestionController.index({
-                                query: { ...filters, status: t.key, page: undefined },
+                                query: {
+                                    ...filters,
+                                    status: t.key,
+                                    page: undefined,
+                                },
                             })}
                             aria-current={
                                 filters.status === t.key ? 'page' : undefined
@@ -101,7 +105,11 @@ export default function QuestionIndex({ questions, filters, counts }: Props) {
                     className="flex flex-wrap gap-2"
                 >
                     {filters.status && (
-                        <input type="hidden" name="status" value={filters.status} />
+                        <input
+                            type="hidden"
+                            name="status"
+                            value={filters.status}
+                        />
                     )}
                     <label className="sr-only" htmlFor="type">
                         Tipe

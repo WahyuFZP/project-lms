@@ -22,6 +22,13 @@ class OrderController extends Controller
 
         return Inertia::render('admin/orders', [
             'status' => $status,
+            // Month boundaries in WIB, since that is the month the business reports in.
+            'summary' => DB::selectOne("
+                SELECT COALESCE(SUM(total) FILTER (WHERE paid_at >= date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta') AT TIME ZONE 'Asia/Jakarta'), 0)::int AS month_revenue,
+                       COUNT(*) FILTER (WHERE paid_at >= date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta') AT TIME ZONE 'Asia/Jakarta') AS month_paid,
+                       COALESCE(SUM(total), 0)::int AS all_revenue,
+                       (SELECT COALESCE(SUM(total), 0)::int FROM orders WHERE status = 'pending') AS pending_total
+                FROM orders WHERE status = 'paid'"),
             'counts' => DB::table('orders')->selectRaw('status, COUNT(*) AS n')->groupBy('status')->pluck('n', 'status'),
             // shortcut: newest 100 only, no paging; add paging once there are more orders than that per status.
             'orders' => DB::table('orders as o')->join('users as u', 'u.id', '=', 'o.user_id')
@@ -56,7 +63,7 @@ class OrderController extends Controller
             'expires_at' => ['nullable', 'date', 'after:now'],
         ]);
         // The admin types the date in WIB.
-        $data['expires_at'] = isset($data['expires_at']) ? Carbon::parse($data['expires_at'], 'Asia/Jakarta') : null;
+        $data['expires_at'] = isset($data['expires_at']) ? Carbon::parse($data['expires_at'], 'Asia/Jakarta')->utc() : null;
         DB::table('vouchers')->insert([...$data, 'created_at' => now(), 'updated_at' => now()]);
 
         return back();

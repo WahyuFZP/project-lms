@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Admin\ModuleController as AdminModuleController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\ModuleController;
@@ -55,6 +58,27 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('{question}', 'store')->whereNumber('question')->name('store');
         Route::delete('{question}', 'destroy')->whereNumber('question')->name('destroy');
+    });
+
+    Route::middleware('can:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::controller(AdminModuleController::class)->prefix('modules')->name('modules.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('{module}/edit', 'edit')->whereNumber('module')->name('edit');
+            Route::put('{module}', 'update')->whereNumber('module')->name('update');
+            Route::delete('{module}', 'destroy')->whereNumber('module')->name('destroy');
+        });
+        Route::controller(AdminUserController::class)->prefix('users')->name('users.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::put('{user}/role', 'role')->whereNumber('user')->name('role');
+            Route::post('{user}/grant', 'grant')->whereNumber('user')->name('grant');
+        });
+        Route::controller(AdminEventController::class)->prefix('events')->name('events.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::delete('{event}', 'destroy')->whereNumber('event')->name('destroy');
+        });
     });
 
     Route::middleware('can:admin')->prefix('admin')->name('admin.announcements.')->controller(AnnouncementController::class)->group(function () {
