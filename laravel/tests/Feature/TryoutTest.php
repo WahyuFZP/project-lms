@@ -164,4 +164,45 @@ class TryoutTest extends TestCase
             ->where('activeSessionId', null)
             ->has('history', 1));
     }
+
+    public function test_dashboard_summarises_attempts_weak_topics_and_the_next_event(): void
+    {
+        $user = User::factory()->create();
+        [$twk, $tiu] = [
+            DB::table('topics')->where('type', 'TWK')->value('id'),
+            DB::table('topics')->where('type', 'TIU')->value('id'),
+        ];
+        foreach ([[300, false, 20, 50], [320, true, 40, 30]] as $i => [$total, $passed, $twkScore, $tiuScore]) {
+            $sid = "01SESSION$i";
+            DB::table('exam_sessions')->insert([
+                'id' => $sid, 'user_id' => $user->id, 'package_id' => $this->package, 'status' => 'submitted',
+                'deadline_at' => now(), 'submitted_at' => now()->addMinutes($i), 'option_seed' => 1,
+            ]);
+            DB::table('exam_results')->insert([
+                'session_id' => $sid, 'scores' => json_encode(['TWK' => $twkScore, 'TIU' => $tiuScore, 'TKP' => 0]),
+                'total' => $total, 'passed' => $passed, 'per_topic' => json_encode([
+                    $twk => ['score' => $twkScore, 'max' => 100, 'answered' => 20],
+                    $tiu => ['score' => $tiuScore, 'max' => 100, 'answered' => 20],
+                ]),
+            ]);
+        }
+        DB::table('events')->insert([
+            'package_id' => $this->package, 'name' => 'Akbar', 'opens_at' => now()->addDay(),
+            'closes_at' => now()->addDays(2), 'review_opens_at' => now()->addDays(3),
+        ]);
+
+        $this->actingAs($user)->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+            ->where('stats.taken', 2)
+            ->where('stats.best', 320)
+            ->where('stats.average', 310)
+            ->where('stats.passed', 1)
+            // TWK scored 60/200, TIU 80/200: TWK is the weakest.
+            ->has('weakTopics', 2)
+            ->where('weakTopics.0.id', $twk)
+            ->where('weakTopics.0.score', 60)
+            ->where('weakTopics.0.session_id', '01SESSION1')
+            ->where('history.0.scores.TWK', 40)
+            ->where('history.0.passing_grade.TKP', 166)
+            ->where('nextEvent.name', 'Akbar'));
+    }
 }

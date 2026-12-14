@@ -41,12 +41,39 @@ class TryoutController extends Controller
                        (SELECT COUNT(*) FROM exam_answers a WHERE a.session_id = s.id AND a.option_id IS NOT NULL) AS answered,
                        (SELECT COUNT(*) FROM package_questions pq WHERE pq.package_id = p.id) AS total
                 FROM exam_sessions s JOIN exam_packages p ON p.id = s.package_id WHERE s.id = ?', [$activeId]) : null,
-            'history' => DB::select('
-                SELECT s.id, p.name, s.submitted_at, r.total, r.passed
+            'history' => array_map(fn ($h) => [
+                ...(array) $h,
+                'scores' => json_decode($h->scores, true),
+                'passing_grade' => json_decode($h->passing_grade, true),
+            ], DB::select('
+                SELECT s.id, p.name, s.submitted_at, r.total, r.passed, r.scores, b.passing_grade
                 FROM exam_sessions s
                 JOIN exam_packages p ON p.id = s.package_id
+                JOIN blueprints b ON b.id = p.blueprint_id
                 JOIN exam_results r ON r.session_id = s.id
-                WHERE s.user_id = ? ORDER BY s.submitted_at DESC LIMIT 10', [$userId]),
+                WHERE s.user_id = ? ORDER BY s.submitted_at DESC LIMIT 10', [$userId])),
+            'stats' => DB::selectOne('
+                SELECT COUNT(*) AS taken, MAX(r.total) AS best, ROUND(AVG(r.total))::int AS average,
+                       COUNT(*) FILTER (WHERE r.passed) AS passed
+                FROM exam_results r JOIN exam_sessions s ON s.id = r.session_id
+                WHERE s.user_id = ?', [$userId]),
+            // Lowest share of points over all finished attempts; links to the newest attempt with that topic.
+            'weakTopics' => DB::select("
+                SELECT t.id, t.type, t.name,
+                       SUM((j.v->>'score')::int) AS score, SUM((j.v->>'max')::int) AS max,
+                       (ARRAY_AGG(s.id ORDER BY s.submitted_at DESC))[1] AS session_id
+                FROM exam_results r
+                JOIN exam_sessions s ON s.id = r.session_id
+                CROSS JOIN LATERAL jsonb_each(r.per_topic) AS j(topic_id, v)
+                JOIN topics t ON t.id = j.topic_id::bigint
+                WHERE s.user_id = ?
+                GROUP BY t.id
+                HAVING SUM((j.v->>'max')::int) > 0
+                ORDER BY SUM((j.v->>'score')::int)::float / SUM((j.v->>'max')::int), t.id
+                LIMIT 3", [$userId]),
+            'nextEvent' => DB::selectOne('
+                SELECT package_id, name, opens_at, closes_at FROM events
+                WHERE closes_at > now() ORDER BY opens_at LIMIT 1'),
         ]);
     }
 

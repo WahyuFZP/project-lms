@@ -18,6 +18,8 @@ return [
     'ssr' => [
         'enabled' => (bool) env('INERTIA_SSR_ENABLED', true),
         'url' => env('INERTIA_SSR_URL', 'http://127.0.0.1:13714'),
+        // During `npm run dev`: Vite's SSR endpoint as seen from inside Docker.
+        'hot_url' => env('INERTIA_SSR_HOT_URL'),
         // 'bundle' => base_path('bootstrap/ssr/ssr.mjs'),
 
     ],

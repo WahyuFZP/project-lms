@@ -41,8 +41,13 @@ export default defineConfig({
         }),
     ]),
     // One self-contained SSR bundle: the server starts without reading node_modules (slow over the Windows bind mount).
-    ssr: { noExternal: true },
+    // Build only: Vite's dev SSR runner cannot inline CommonJS packages such as react.
+    ssr: { noExternal: process.argv.includes('build') ? true : [] },
     server: {
+        // Listen beyond localhost so Laravel in Docker can reach Vite's dev SSR (INERTIA_SSR_HOT_URL); the browser still uses localhost.
+        host: true,
+        hmr: { host: 'localhost' },
+        allowedHosts: ['host.docker.internal'],
         watch: {
             ignored: [
                 '**/.agents/**',

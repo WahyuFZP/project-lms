@@ -1,8 +1,21 @@
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { CalendarDays, ChevronRight, Clock, FileText } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import {
+    NextEventCard,
+    ScoreProgress,
+    StatStrip,
+    WeakTopics,
+} from '@/components/dashboard-insights';
+import type {
+    Attempt,
+    NextEvent,
+    Stats,
+    WeakTopic,
+} from '@/components/dashboard-insights';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { useNow } from '@/hooks/use-now';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { result, show } from '@/routes/exam';
@@ -22,13 +35,6 @@ type Package = {
     best: number | null;
     ever_passed: boolean;
 };
-type Attempt = {
-    id: string;
-    name: string;
-    submitted_at: string;
-    total: number;
-    passed: boolean;
-};
 type Active = {
     name: string;
     deadline_at: string;
@@ -41,6 +47,9 @@ type Props = {
     activeSessionId: string | null;
     active: Active | null;
     history: Attempt[];
+    stats: Stats;
+    weakTopics: WeakTopic[];
+    nextEvent: NextEvent | null;
 };
 
 const FILTERS = [
@@ -62,6 +71,9 @@ export default function Dashboard({
     activeSessionId,
     active,
     history,
+    stats,
+    weakTopics,
+    nextEvent,
 }: Props) {
     const { auth } = usePage<{ auth: Auth }>().props;
     const [filter, setFilter] = useState<Filter>('all');
@@ -109,6 +121,34 @@ export default function Dashboard({
                     </section>
                 )}
 
+                <section
+                    aria-labelledby="progress"
+                    className="grid gap-4 lg:grid-cols-3"
+                >
+                    <div className="flex flex-col gap-4 lg:col-span-2">
+                        <h2 id="progress" className="text-lg font-semibold">
+                            Perkembangan
+                        </h2>
+                        <StatStrip stats={stats} />
+                        {history.length > 0 ? (
+                            <ScoreProgress history={history} />
+                        ) : (
+                            <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
+                                Selesaikan satu try-out untuk melihat progres
+                                skor TWK, TIU, dan TKP terhadap ambang batasnya.
+                            </p>
+                        )}
+                    </div>
+                    {(nextEvent || weakTopics.length > 0) && (
+                        <div className="flex flex-col gap-4 lg:pt-11">
+                            {nextEvent && <NextEventCard event={nextEvent} />}
+                            {weakTopics.length > 0 && (
+                                <WeakTopics topics={weakTopics} />
+                            )}
+                        </div>
+                    )}
+                </section>
+
                 <section aria-labelledby="packages">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <h2
@@ -153,7 +193,8 @@ export default function Dashboard({
                             {shown.map((p, i) => (
                                 <li
                                     key={p.id}
-                                    className="animate-rise"
+                                    id={`paket-${p.id}`}
+                                    className="animate-rise scroll-mt-20"
                                     style={{ animationDelay: `${i * 60}ms` }}
                                 >
                                     <PackageCard
@@ -321,13 +362,11 @@ function ResumeCard({ id, active }: { id: string; active: Active }) {
 }
 
 function useCountdown(deadline: string): string {
-    const [now, setNow] = useState(() => Date.now());
+    const now = useNow();
 
-    useEffect(() => {
-        const t = setInterval(() => setNow(Date.now()), 1000);
-
-        return () => clearInterval(t);
-    }, []);
+    if (now === null) {
+        return '--:--';
+    }
 
     const s = Math.max(0, Math.floor((Date.parse(deadline) - now) / 1000));
     const pad = (n: number) => String(n).padStart(2, '0');
