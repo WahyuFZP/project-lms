@@ -34,9 +34,16 @@ services:
     image: axllent/mailpit
     ports: ["8025:8025"]
 
-  scheduler: # runs rankings:compute every 5 minutes
+  scheduler: # runs rankings:compute every 5 minutes and events:remind hourly
     build: ./laravel
     command: php artisan schedule:work
+    volumes: ["./laravel:/app", "vendor:/app/vendor"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  queue: # sends queued mail (try-out akbar reminders)
+    build: ./laravel
+    command: php artisan queue:work --tries=3 --backoff=60
     volumes: ["./laravel:/app", "vendor:/app/vendor"]
     depends_on:
       db: { condition: service_healthy }

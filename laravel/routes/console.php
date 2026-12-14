@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\EventReminders;
 use App\Support\Rankings;
 use App\Support\SkbPackages;
 use Illuminate\Foundation\Inspiring;
@@ -30,3 +31,10 @@ Artisan::command('skb:package {formation : Formation code, e.g. PK} {--count=100
 
 // PRD: rankings refresh every 5 minutes during an event; pages poll instead of using websockets.
 Schedule::command('rankings:compute')->everyFiveMinutes()->withoutOverlapping();
+
+Artisan::command('events:remind', function () {
+    $this->info(EventReminders::send().' pengingat masuk antrean');
+})->purpose('Queue the H-1 email for try-out akbar opening within 24 hours');
+
+// PRD M11: H-1 reminder. Hourly, so mail goes out 23 to 24 hours before the event opens.
+Schedule::command('events:remind')->hourly()->withoutOverlapping();

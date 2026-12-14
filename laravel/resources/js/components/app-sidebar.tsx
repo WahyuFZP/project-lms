@@ -4,6 +4,7 @@ import {
     BookOpenCheck,
     FileQuestion,
     Library,
+    Megaphone,
     Receipt,
     ShoppingBag,
     LayoutGrid,
@@ -24,6 +25,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard, packages } from '@/routes';
 import { index as modules } from '@/routes/modules';
+import { index as adminAnnouncements } from '@/routes/admin/announcements';
 import { index as adminOrders } from '@/routes/admin/orders';
 import { index as practice } from '@/routes/practice';
 import { index as rankings } from '@/routes/rankings';
@@ -78,6 +80,11 @@ export function AppSidebar() {
                       title: 'Pesanan',
                       href: adminOrders(),
                       icon: Receipt,
+                  },
+                  {
+                      title: 'Pengumuman',
+                      href: adminAnnouncements(),
+                      icon: Megaphone,
                   },
               ]
             : mainNavItems;

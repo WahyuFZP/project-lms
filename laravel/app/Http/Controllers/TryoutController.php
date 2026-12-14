@@ -66,6 +66,8 @@ class TryoutController extends Controller
             'nextEvent' => DB::selectOne('
                 SELECT package_id, name, opens_at, closes_at FROM events
                 WHERE closes_at > now() ORDER BY opens_at LIMIT 1'),
+            'announcements' => DB::table('announcements')->where('published_at', '<=', now())
+                ->orderByDesc('published_at')->limit(3)->get(['id', 'title', 'body', 'published_at']),
             'study' => self::study($userId),
             'formation' => self::formation($request->user()->target_formation_id, $userId),
         ]);

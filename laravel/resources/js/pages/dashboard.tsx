@@ -5,6 +5,7 @@ import {
     ChevronRight,
     Clock,
     FileText,
+    Megaphone,
 } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -64,6 +65,13 @@ type Props = {
     nextEvent: NextEvent | null;
     study: Study;
     formation: Formation;
+    announcements: Announcement[];
+};
+type Announcement = {
+    id: number;
+    title: string;
+    body: string;
+    published_at: string;
 };
 
 const FILTERS = [
@@ -90,6 +98,7 @@ export default function Dashboard({
     nextEvent,
     study,
     formation,
+    announcements,
 }: Props) {
     // SKB scores use another scale and have no threshold, so the SKD chart leaves them out.
     const skdHistory = history.filter((h) => !h.skb);
@@ -129,6 +138,10 @@ export default function Dashboard({
                         kali
                     </p>
                 </header>
+
+                {announcements.length > 0 && (
+                    <Announcements items={announcements} />
+                )}
 
                 {activeSessionId && active && (
                     <section aria-labelledby="resume" className="animate-rise">
@@ -287,6 +300,36 @@ export default function Dashboard({
                 </section>
             </div>
         </>
+    );
+}
+
+function Announcements({ items }: { items: Announcement[] }) {
+    return (
+        <section
+            aria-labelledby="announcements"
+            className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-secondary/60 p-4 sm:p-5"
+        >
+            <h2
+                id="announcements"
+                className="flex items-center gap-2 font-semibold"
+            >
+                <Megaphone aria-hidden className="size-4 text-primary" />
+                Pengumuman
+            </h2>
+            <ul className="flex flex-col divide-y divide-primary/15">
+                {items.map((a) => (
+                    <li key={a.id} className="py-2 first:pt-0 last:pb-0">
+                        <p className="font-medium">{a.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                            {fmt(a.published_at)}
+                        </p>
+                        <p className="mt-1 text-sm whitespace-pre-line">
+                            {a.body}
+                        </p>
+                    </li>
+                ))}
+            </ul>
+        </section>
     );
 }
 

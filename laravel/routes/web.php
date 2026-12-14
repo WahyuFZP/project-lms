@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\ModuleController;
@@ -54,6 +55,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('{question}', 'store')->whereNumber('question')->name('store');
         Route::delete('{question}', 'destroy')->whereNumber('question')->name('destroy');
+    });
+
+    Route::middleware('can:admin')->prefix('admin')->name('admin.announcements.')->controller(AnnouncementController::class)->group(function () {
+        Route::get('announcements', 'index')->name('index');
+        Route::post('announcements', 'store')->name('store');
+        Route::delete('announcements/{announcement}', 'destroy')->whereNumber('announcement')->name('destroy');
     });
 
     Route::middleware('can:admin')->prefix('admin')->name('admin.')->controller(AdminOrderController::class)->group(function () {
