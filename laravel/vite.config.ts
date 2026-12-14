@@ -11,18 +11,23 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
+            // Preload only what the landing paints first; the app fonts load on demand.
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
+                    preload: false,
                 }),
                 bunny('Source Serif 4', {
                     weights: [600],
+                    preload: false,
                 }),
                 bunny('Montserrat', {
                     weights: [700, 800],
+                    preload: [{ weight: 800 }],
                 }),
                 bunny('Plus Jakarta Sans', {
-                    weights: [400, 500, 600, 700, 800],
+                    weights: [400, 600, 700, 800],
+                    preload: [{ weight: 400 }],
                 }),
             ],
         }),
@@ -35,6 +40,8 @@ export default defineConfig({
             command: process.env.WAYFINDER_COMMAND,
         }),
     ]),
+    // One self-contained SSR bundle: the server starts without reading node_modules (slow over the Windows bind mount).
+    ssr: { noExternal: true },
     server: {
         watch: {
             ignored: [

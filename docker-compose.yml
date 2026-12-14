@@ -13,13 +13,22 @@ services:
 
   web:
     build: ./laravel
-    command: php artisan serve --host 0.0.0.0 --port 8000
+    # FrankenPHP (Caddy) instead of `artisan serve`: it compresses responses (gzip/brotli/zstd) like a production server.
+    command: frankenphp php-server --root public --listen :8000
     # vendor/ lives in a volume: reading it through the Windows bind mount made every request take ~12 s.
     volumes: ["./laravel:/app", "vendor:/app/vendor"]
     # All config (DB, JWT_PRIVATE_KEY, EXAM_ENGINE_URL) is in laravel/.env: `artisan serve` drops other env vars.
     ports: ["8000:8000"]
     depends_on:
       db: { condition: service_healthy }
+
+  ssr: # renders the first page load to HTML; run `npm run build:ssr` after frontend changes, then restart this
+    image: node:22-alpine
+    working_dir: /app
+    command: node bootstrap/ssr/app.js
+    # Dates are formatted in the user's timezone; render them as WIB so hydration matches most users.
+    environment: { TZ: Asia/Jakarta }
+    volumes: ["./laravel:/app"]
 
   scheduler: # runs rankings:compute every 5 minutes
     build: ./laravel

@@ -209,10 +209,9 @@ export default function Welcome({
         mm.add('(prefers-reduced-motion: no-preference)', () => {
             gsap.timeline({ defaults: { ease: 'power3.out' } })
                 .from('[data-hero] > *', {
-                    y: 40,
-                    opacity: 0,
-                    duration: 0.9,
-                    stagger: 0.09,
+                    y: 24,
+                    duration: 0.8,
+                    stagger: 0.08,
                 })
                 .from(
                     '[data-hero-card]',
