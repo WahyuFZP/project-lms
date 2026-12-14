@@ -1,9 +1,20 @@
 import { Link } from '@inertiajs/react';
-import { CalendarDays, ChevronRight } from 'lucide-react';
+import {
+    Award,
+    CalendarDays,
+    ChevronRight,
+    ClipboardCheck,
+    Flame,
+    Gauge,
+    Target,
+    Users,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useNow } from '@/hooks/use-now';
 import { cn } from '@/lib/utils';
-import { result } from '@/routes/exam';
+import { index as practice, show as practiceTopic } from '@/routes/practice';
+import { edit as profile } from '@/routes/profile';
+import { show as ranking } from '@/routes/rankings';
 
 export type Attempt = {
     id: string;
@@ -43,35 +54,233 @@ const dayFmt = (iso: string) =>
     });
 
 export function StatStrip({ stats }: { stats: Stats }) {
+    // The best score is the number the user is chasing, so it alone gets the orange accent.
     const items = [
-        ['Try-out selesai', stats.taken],
-        ['Skor terbaik', stats.best ?? '—'],
-        ['Rata-rata skor', stats.average ?? '—'],
+        ['Try-out selesai', stats.taken, ClipboardCheck, false],
+        ['Skor terbaik', stats.best ?? '—', Award, true],
+        ['Rata-rata skor', stats.average ?? '—', Gauge, false],
         [
             'Lolos ambang',
             stats.taken ? `${stats.passed} dari ${stats.taken}` : '—',
+            Target,
+            false,
         ],
     ] as const;
 
     return (
-        <dl className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card xl:grid-cols-4">
-            {items.map(([label, value], i) => (
+        <dl className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card shadow-sm xl:grid-cols-4">
+            {items.map(([label, value, Icon, accent], i) => (
                 <div
                     key={label}
                     className={cn(
-                        'p-4',
+                        'flex flex-col gap-3 p-4 sm:flex-row sm:items-center',
                         i % 2 === 1 && 'border-l',
                         i >= 2 && 'border-t xl:border-t-0',
                         i === 2 && 'xl:border-l',
                     )}
                 >
-                    <dt className="text-sm text-muted-foreground">{label}</dt>
-                    <dd className="mt-1 text-2xl font-semibold tabular-nums">
-                        {value}
-                    </dd>
+                    <span
+                        aria-hidden
+                        className={cn(
+                            'grid size-10 shrink-0 place-items-center rounded-lg',
+                            accent
+                                ? 'bg-highlight/15 text-[#b8441c] dark:text-highlight'
+                                : 'bg-secondary text-secondary-foreground',
+                        )}
+                    >
+                        <Icon className="size-5" />
+                    </span>
+                    <div className="min-w-0">
+                        <dt className="text-sm text-muted-foreground">
+                            {label}
+                        </dt>
+                        <dd className="text-2xl font-semibold tabular-nums">
+                            {value}
+                        </dd>
+                    </div>
                 </div>
             ))}
         </dl>
+    );
+}
+
+export type Study = { today: number; target: number; streak: number };
+
+export function StudyCard({ study }: { study: Study }) {
+    const pct = Math.min(100, (study.today / study.target) * 100);
+    const met = study.today >= study.target;
+
+    return (
+        <section
+            aria-labelledby="study"
+            className="rounded-xl border bg-card p-4 shadow-sm sm:p-5"
+        >
+            <div className="flex items-start justify-between gap-3">
+                <div>
+                    <h2 id="study" className="font-semibold">
+                        Target harian
+                    </h2>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                        Soal dijawab hari ini, dari try-out dan latihan.
+                    </p>
+                </div>
+                <p
+                    className={cn(
+                        'flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-sm font-semibold tabular-nums',
+                        study.streak > 0
+                            ? 'bg-highlight/15 text-[#b8441c] dark:text-highlight'
+                            : 'bg-muted text-muted-foreground',
+                    )}
+                >
+                    <Flame aria-hidden className="size-4" />
+                    {study.streak} hari
+                    <span className="sr-only">berturut-turut</span>
+                </p>
+            </div>
+            <p className="mt-3 text-2xl font-semibold tabular-nums">
+                {study.today}
+                <span className="text-base font-normal text-muted-foreground">
+                    {' '}
+                    / {study.target} soal
+                </span>
+            </p>
+            <div
+                role="progressbar"
+                aria-label="Target harian"
+                aria-valuemin={0}
+                aria-valuemax={study.target}
+                aria-valuenow={Math.min(study.today, study.target)}
+                className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
+            >
+                <div
+                    className="h-full origin-left animate-grow rounded-full bg-primary"
+                    style={{ width: `${pct}%` }}
+                />
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">
+                {met
+                    ? 'Target hari ini tercapai. Lanjutkan besok agar streak tidak putus.'
+                    : study.streak > 0
+                      ? 'Jawab minimal satu soal hari ini agar streak tidak putus.'
+                      : 'Jawab satu soal hari ini untuk memulai streak.'}{' '}
+                {!met && (
+                    <Link
+                        href={practice()}
+                        className="font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                        Latihan topik
+                    </Link>
+                )}
+            </p>
+        </section>
+    );
+}
+
+export type Formation = {
+    name: string;
+    rank: {
+        rank: number;
+        total: number;
+        event_id: number;
+        event: string;
+        participants: number;
+    } | null;
+} | null;
+
+export function FormationCard({ formation }: { formation: Formation }) {
+    const r = formation?.rank;
+
+    return (
+        <section
+            aria-labelledby="formation"
+            className="rounded-xl border bg-card p-4 sm:p-5"
+        >
+            <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                <Users aria-hidden className="size-3.5" />
+                Posisi di formasi
+            </p>
+            {!formation ? (
+                <>
+                    <h2 id="formation" className="mt-1 font-semibold">
+                        Formasi target belum dipilih
+                    </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Pilih formasi di profil untuk membandingkan skormu
+                        dengan peserta lain yang mengincar formasi yang sama.
+                    </p>
+                    <Link
+                        href={profile()}
+                        className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                        Pilih formasi
+                    </Link>
+                </>
+            ) : !r ? (
+                <>
+                    <h2 id="formation" className="mt-1 font-semibold">
+                        {formation.name}
+                    </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Peringkatmu di formasi ini muncul setelah kamu ikut
+                        try-out akbar.
+                    </p>
+                </>
+            ) : (
+                <>
+                    <h2 id="formation" className="mt-1 font-semibold">
+                        {formation.name}
+                    </h2>
+                    <p className="mt-2 text-2xl font-semibold tabular-nums">
+                        #{r.rank}
+                        <span className="text-base font-normal text-muted-foreground">
+                            {' '}
+                            dari {r.participants} peserta
+                        </span>
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Skor {r.total} di {r.event}, masuk{' '}
+                        {Math.max(
+                            1,
+                            Math.ceil((r.rank / r.participants) * 100),
+                        )}
+                        % teratas.
+                    </p>
+                    <Link
+                        href={ranking(r.event_id, {
+                            query: { scope: 'formation' },
+                        })}
+                        className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                        Lihat ranking formasi
+                    </Link>
+                </>
+            )}
+        </section>
+    );
+}
+
+/** Original line drawing of a columned government building: decoration only, no institution's emblem. */
+export function GovBuilding({ className }: { className?: string }) {
+    return (
+        <svg
+            aria-hidden
+            viewBox="0 0 160 120"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinejoin="round"
+            className={className}
+        >
+            <path d="M12 42 80 8l68 34Z" />
+            <circle cx="80" cy="30" r="5" />
+            <path d="M16 42h128v10H16zM6 112h148M12 104h136v8H12zM18 96h124v8H18z" />
+            {[28, 54, 80, 106, 132].map((x) => (
+                <path
+                    key={x}
+                    d={`M${x - 6} 52h12M${x - 4} 52v44M${x + 4} 52v44M${x - 6} 96h12`}
+                />
+            ))}
+        </svg>
     );
 }
 
@@ -278,7 +487,7 @@ export function WeakTopics({ topics }: { topics: WeakTopic[] }) {
             </h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
                 Persentase poin dari semua try-out kamu. Pilih topik untuk
-                membuka try-out terakhirnya.
+                latihan 10 soal tanpa memakai kuota.
             </p>
             <ol className="-mx-2 mt-3">
                 {topics.map((t) => {
@@ -287,7 +496,7 @@ export function WeakTopics({ topics }: { topics: WeakTopic[] }) {
                     return (
                         <li key={t.id}>
                             <Link
-                                href={result(t.session_id)}
+                                href={practiceTopic(t.id)}
                                 className="group block rounded-md p-2 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted"
                             >
                                 <div className="flex items-baseline justify-between gap-3 text-sm">

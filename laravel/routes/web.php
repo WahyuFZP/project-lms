@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\QuestionController;
+use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\RankingController;
+use App\Http\Controllers\SavedQuestionController;
 use App\Http\Controllers\TryoutController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +28,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('exam/{session}/review', [TryoutController::class, 'review'])->name('exam.review');
     Route::get('rankings', [RankingController::class, 'index'])->name('rankings.index');
     Route::get('rankings/{event}', [RankingController::class, 'show'])->whereNumber('event')->name('rankings.show');
+
+    Route::controller(PracticeController::class)->prefix('practice')->name('practice.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('topics/{topic}', 'show')->whereNumber('topic')->name('show');
+        Route::post('topics/{topic}', 'store')->whereNumber('topic')->name('store');
+        Route::get('{batch}', 'result')->whereUlid('batch')->name('result');
+    });
+    Route::controller(SavedQuestionController::class)->prefix('saved')->name('saved.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('{question}', 'store')->whereNumber('question')->name('store');
+        Route::delete('{question}', 'destroy')->whereNumber('question')->name('destroy');
+    });
 
     Route::middleware('can:admin')->prefix('admin')->name('admin.')->controller(QuestionController::class)->group(function () {
         Route::get('questions', 'index')->name('questions.index');

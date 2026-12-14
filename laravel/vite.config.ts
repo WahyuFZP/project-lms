@@ -3,7 +3,6 @@ import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
@@ -11,33 +10,16 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
-            // Preload only what the landing paints first; the app fonts load on demand.
-            fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                    preload: false,
-                }),
-                bunny('Source Serif 4', {
-                    weights: [600],
-                    preload: false,
-                }),
-                bunny('Montserrat', {
-                    weights: [700, 800],
-                    preload: [{ weight: 800 }],
-                }),
-                bunny('Plus Jakarta Sans', {
-                    weights: [400, 600, 700, 800],
-                    preload: [{ weight: 400 }],
-                }),
-            ],
         }),
         inertia(),
         react({ compiler: true }),
         tailwindcss(),
         wayfinder({
             formVariants: true,
-            // No local PHP: set WAYFINDER_COMMAND="docker compose run --rm -T --no-deps web php artisan wayfinder:generate".
-            command: process.env.WAYFINDER_COMMAND,
+            // No local PHP: generate inside the running `web` container. Override with WAYFINDER_COMMAND.
+            command:
+                process.env.WAYFINDER_COMMAND ??
+                'docker compose -f ../docker-compose.yml exec -T web php artisan wayfinder:generate',
         }),
     ]),
     // One self-contained SSR bundle: the server starts without reading node_modules (slow over the Windows bind mount).

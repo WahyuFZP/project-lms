@@ -16,7 +16,7 @@ export default function AuthSimpleLayout({
                     <div className="flex flex-col items-center gap-6">
                         <Link
                             href={home()}
-                            className="rounded-md font-display text-lg font-semibold text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            className="rounded-md text-lg font-semibold text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                         >
                             {name}
                         </Link>

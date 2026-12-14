@@ -74,7 +74,51 @@ class TryoutController extends Controller
             'nextEvent' => DB::selectOne('
                 SELECT package_id, name, opens_at, closes_at FROM events
                 WHERE closes_at > now() ORDER BY opens_at LIMIT 1'),
+            'study' => self::study($userId),
+            'formation' => self::formation($request->user()->target_formation_id, $userId),
         ]);
+    }
+
+    /** Daily question target and the run of consecutive study days (WIB), from try-out and practice answers. */
+    public static function study(int $userId, ?Carbon $now = null): array
+    {
+        $today = ($now ?? now())->setTimezone('Asia/Jakarta')->startOfDay();
+        $days = collect(DB::select("
+            SELECT (answered_at AT TIME ZONE 'Asia/Jakarta')::date AS day, COUNT(*) AS answered FROM (
+                SELECT a.answered_at FROM exam_answers a JOIN exam_sessions s ON s.id = a.session_id
+                WHERE s.user_id = ? AND a.option_id IS NOT NULL
+                UNION ALL
+                SELECT answered_at FROM practice_answers WHERE user_id = ?
+            ) x WHERE answered_at >= ? GROUP BY 1", [$userId, $userId, $today->copy()->subDays(60)]))
+            ->pluck('answered', 'day');
+
+        // A streak survives until the end of today, so it counts back from yesterday when today is still empty.
+        $day = $days->has($today->toDateString()) ? $today->copy() : $today->copy()->subDay();
+        $streak = 0;
+        while ($days->has($day->toDateString())) {
+            $streak++;
+            $day->subDay();
+        }
+
+        return ['today' => (int) ($days[$today->toDateString()] ?? 0), 'target' => self::DAILY_TARGET, 'streak' => $streak];
+    }
+
+    // shortcut: one target for everyone; make it a profile setting if users ask to change it.
+    private const DAILY_TARGET = 20;
+
+    /** The user's place in their target formation at the latest try-out akbar they were ranked in. */
+    private static function formation(?int $formationId, int $userId): ?array
+    {
+        if (! $formationId) {
+            return null;
+        }
+        $rank = DB::selectOne('
+            SELECT r.rank, r.total, e.id AS event_id, e.name AS event,
+                   (SELECT COUNT(*) FROM rankings x WHERE x.event_id = r.event_id AND x.formation_id = r.formation_id) AS participants
+            FROM rankings r JOIN events e ON e.id = r.event_id
+            WHERE r.user_id = ? AND r.formation_id = ? ORDER BY e.closes_at DESC LIMIT 1', [$userId, $formationId]);
+
+        return ['name' => DB::table('formations')->where('id', $formationId)->value('name'), 'rank' => $rank];
     }
 
     public function start(Request $request, int $package): RedirectResponse
@@ -184,7 +228,9 @@ class TryoutController extends Controller
             ->map(fn ($o) => [...(array) $o, 'body' => json_decode($o->body, true)])
             ->groupBy('question_id');
 
+        $saved = DB::table('saved_questions')->where('user_id', $request->user()->id)->pluck('question_id')->flip();
         $questions = array_map(fn ($q) => [
+            'saved' => isset($saved[$q->id]),
             'id' => $q->id,
             'number' => $q->position,
             'section' => $q->section,

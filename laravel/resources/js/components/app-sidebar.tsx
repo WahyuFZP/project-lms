@@ -1,5 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import { FileQuestion, LayoutGrid, ListOrdered } from 'lucide-react';
+import {
+    Bookmark,
+    BookOpenCheck,
+    FileQuestion,
+    LayoutGrid,
+    ListOrdered,
+} from 'lucide-react';
 import QuestionController from '@/actions/App/Http/Controllers/Admin/QuestionController';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -14,7 +20,9 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as practice } from '@/routes/practice';
 import { index as rankings } from '@/routes/rankings';
+import { index as saved } from '@/routes/saved';
 import type { Auth, NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -22,6 +30,16 @@ const mainNavItems: NavItem[] = [
         title: 'Try-out',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Latihan topik',
+        href: practice(),
+        icon: BookOpenCheck,
+    },
+    {
+        title: 'Soal tersimpan',
+        href: saved(),
+        icon: Bookmark,
     },
     {
         title: 'Ranking',

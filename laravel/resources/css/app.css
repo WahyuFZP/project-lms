@@ -8,17 +8,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+    /* One neutral, installed typeface for every page (Arial stands in on Windows/Android): nothing to download. */
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
-
-    /* Serif headings read like a printed exam booklet; the sans stays for UI and answers. */
-    --font-display: 'Source Serif 4', ui-serif, Georgia, serif;
-
-    /* Landing: Montserrat for headlines, Plus Jakarta Sans (made for Jakarta's identity) for text. */
-    --font-heading: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
-    --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+        'Helvetica Neue', Helvetica, Arial, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
     --color-footer: var(--footer);
     --color-footer-foreground: var(--footer-foreground);
@@ -173,7 +166,6 @@
 
     h1,
     h2 {
-        font-family: var(--font-display);
         letter-spacing: -0.01em;
     }
 }

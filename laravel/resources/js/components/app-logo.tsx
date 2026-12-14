@@ -9,12 +9,12 @@ export default function AppLogo() {
         <>
             <div
                 aria-hidden
-                className="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary font-display text-lg text-sidebar-primary-foreground"
+                className="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-lg text-sidebar-primary-foreground"
             >
                 {initial}
             </div>
             <div className="ml-1 grid flex-1 text-left">
-                <span className="truncate font-display text-base leading-tight font-semibold">
+                <span className="truncate text-base leading-tight font-semibold">
                     {name}
                 </span>
             </div>

@@ -30,6 +30,10 @@ services:
     environment: { TZ: Asia/Jakarta }
     volumes: ["./laravel:/app"]
 
+  mailpit: # catches every email the app sends; read them at http://localhost:8025
+    image: axllent/mailpit
+    ports: ["8025:8025"]
+
   scheduler: # runs rankings:compute every 5 minutes
     build: ./laravel
     command: php artisan schedule:work

@@ -373,10 +373,7 @@ export default function Welcome({
     return (
         <>
             <Head title="Latihan SKD CPNS" />
-            <div
-                ref={root}
-                className="min-h-svh bg-background font-body text-foreground [&_h1]:font-heading [&_h2]:font-heading [&_h3]:font-heading"
-            >
+            <div ref={root} className="min-h-svh bg-background text-foreground">
                 <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md">
                     <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
                         <Wordmark name={name} />
@@ -467,7 +464,7 @@ export default function Welcome({
                                 <div>
                                     <Tag>Setelah ujian</Tag>
                                 </div>
-                                <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
+                                <h2 className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
                                     Tahu persis{' '}
                                     <span className="text-highlight">
                                         subtes mana
@@ -548,7 +545,7 @@ export default function Welcome({
                             <div className="grid gap-10 px-6 py-14 sm:px-12 md:grid-cols-[1.4fr_1fr] md:items-end md:py-20">
                                 <div data-cta-item>
                                     <Tag>Mulai sekarang</Tag>
-                                    <h2 className="mt-5 max-w-lg text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
+                                    <h2 className="mt-5 max-w-lg text-3xl font-bold tracking-tight text-balance sm:text-5xl">
                                         Siap mencoba{' '}
                                         <span className="whitespace-nowrap">
                                             try-out
@@ -611,7 +608,7 @@ function Wordmark({ name }: { name: string }) {
     return (
         <Link
             href="/"
-            className="flex items-center gap-2 rounded-md text-lg font-extrabold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="flex items-center gap-2 rounded-md text-lg font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
             <span
                 aria-hidden
@@ -642,7 +639,7 @@ function Hero({
                     <div>
                         <Tag>Simulasi CAT SKD</Tag>
                     </div>
-                    <h1 className="mt-5 text-4xl leading-[1.08] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]">
+                    <h1 className="mt-5 text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]">
                         Latihan SKD Lebih Terarah &amp;{' '}
                         <span className="relative text-highlight">
                             Sesuai Aturan
@@ -729,7 +726,7 @@ function Fact({ n, label, sub }: { n: number; label: string; sub: string }) {
 
     return (
         <div className="flex flex-col items-center gap-1 sm:flex-row sm:justify-center sm:gap-3">
-            <dd className="text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">
+            <dd className="text-4xl font-bold tracking-tight tabular-nums sm:text-5xl">
                 {shown}
             </dd>
             <dt className="text-sm leading-tight text-muted-foreground sm:text-left">
@@ -883,7 +880,7 @@ function Subtests({ blueprint }: { blueprint: Blueprint }) {
                     <div>
                         <Tag>Subtes SKD</Tag>
                     </div>
-                    <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+                    <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
                         Tiga subtes,{' '}
                         <span className="text-highlight">
                             tiga ambang batas
@@ -910,7 +907,7 @@ function Subtests({ blueprint }: { blueprint: Blueprint }) {
                                     onPointerMove={spotlight}
                                     className="spotlight group relative grid grid-cols-[auto_1fr_auto] items-center gap-x-5 overflow-hidden rounded-2xl border bg-card px-5 py-5 transition-colors duration-300 hover:border-primary/40"
                                 >
-                                    <span className="text-stroke text-5xl font-extrabold tracking-tight tabular-nums">
+                                    <span className="text-stroke text-5xl font-bold tracking-tight tabular-nums">
                                         {String(i + 1).padStart(2, '0')}
                                     </span>
                                     <span className="min-w-0">
@@ -934,7 +931,7 @@ function Subtests({ blueprint }: { blueprint: Blueprint }) {
                                         </span>
                                     </span>
                                     <span className="text-right">
-                                        <span className="block text-3xl font-extrabold text-highlight tabular-nums">
+                                        <span className="block text-3xl font-bold text-highlight tabular-nums">
                                             {pass}
                                         </span>
                                         <span className="text-xs text-muted-foreground tabular-nums">
@@ -1045,7 +1042,7 @@ function Faq() {
                     <div>
                         <Tag>FAQ</Tag>
                     </div>
-                    <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+                    <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
                         Pertanyaan yang{' '}
                         <span className="text-highlight">sering diajukan</span>
                     </h2>
@@ -1368,7 +1365,7 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                     <div>
                         <Tag>Harga</Tag>
                     </div>
-                    <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+                    <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
                         Pilih sesuai{' '}
                         <span className="text-highlight">masa belajarmu</span>
                     </h2>
@@ -1394,7 +1391,7 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                         >
                             <h3 className="text-lg font-bold">{plan.name}</h3>
                             <p className="mt-4 flex items-baseline gap-2">
-                                <span className="text-4xl font-extrabold tracking-tight tabular-nums">
+                                <span className="text-4xl font-bold tracking-tight tabular-nums">
                                     {plan.price}
                                 </span>
                                 <span className="text-sm text-muted-foreground">
@@ -1459,7 +1456,7 @@ function Tutors() {
                     <div>
                         <Tag>Tutor</Tag>
                     </div>
-                    <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+                    <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
                         Soal dan pembahasan dari{' '}
                         <span className="text-highlight">
                             tutor tiap subtes

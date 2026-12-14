@@ -1,16 +1,27 @@
 import { Form, Head, Link, usePage } from '@inertiajs/react';
-import { CalendarDays, ChevronRight, Clock, FileText } from 'lucide-react';
+import {
+    CalendarDays,
+    Check,
+    ChevronRight,
+    Clock,
+    FileText,
+} from 'lucide-react';
 import { useState } from 'react';
 import {
+    FormationCard,
+    GovBuilding,
     NextEventCard,
     ScoreProgress,
     StatStrip,
+    StudyCard,
     WeakTopics,
 } from '@/components/dashboard-insights';
 import type {
     Attempt,
+    Formation,
     NextEvent,
     Stats,
+    Study,
     WeakTopic,
 } from '@/components/dashboard-insights';
 import InputError from '@/components/input-error';
@@ -50,6 +61,8 @@ type Props = {
     stats: Stats;
     weakTopics: WeakTopic[];
     nextEvent: NextEvent | null;
+    study: Study;
+    formation: Formation;
 };
 
 const FILTERS = [
@@ -74,6 +87,8 @@ export default function Dashboard({
     stats,
     weakTopics,
     nextEvent,
+    study,
+    formation,
 }: Props) {
     const { auth } = usePage<{ auth: Auth }>().props;
     const [filter, setFilter] = useState<Filter>('all');
@@ -139,14 +154,14 @@ export default function Dashboard({
                             </p>
                         )}
                     </div>
-                    {(nextEvent || weakTopics.length > 0) && (
-                        <div className="flex flex-col gap-4 lg:pt-11">
-                            {nextEvent && <NextEventCard event={nextEvent} />}
-                            {weakTopics.length > 0 && (
-                                <WeakTopics topics={weakTopics} />
-                            )}
-                        </div>
-                    )}
+                    <div className="flex flex-col gap-4 lg:pt-11">
+                        <StudyCard study={study} />
+                        {nextEvent && <NextEventCard event={nextEvent} />}
+                        <FormationCard formation={formation} />
+                        {weakTopics.length > 0 && (
+                            <WeakTopics topics={weakTopics} />
+                        )}
+                    </div>
                 </section>
 
                 <section aria-labelledby="packages">
@@ -388,16 +403,25 @@ function PackageCard({
     const notYet = event && p.opens_at && Date.parse(p.opens_at) > Date.now();
 
     return (
-        <article className="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-md">
-            <div className="relative h-32">
-                <Navigator
-                    filled={done ? 30 : 0}
-                    tone={event ? 'highlight' : 'primary'}
-                    className="pt-11"
-                />
+        <article className="flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-xs transition-shadow hover:shadow-md">
+            <div
+                className={cn(
+                    'relative h-32 overflow-hidden',
+                    event
+                        ? 'bg-highlight/15 text-highlight'
+                        : 'bg-secondary text-primary',
+                )}
+            >
+                <GovBuilding className="absolute -right-4 -bottom-3 h-36 opacity-30" />
                 <span className="absolute top-3 left-3 rounded bg-foreground/80 px-2 py-0.5 text-xs font-medium text-background">
                     {p.question_count} soal
                 </span>
+                {done && (
+                    <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded bg-card px-2 py-0.5 text-xs font-medium text-foreground">
+                        <Check aria-hidden className="size-3.5 text-primary" />
+                        Sudah dikerjakan {p.attempts}×
+                    </span>
+                )}
             </div>
             <div className="flex flex-1 flex-col gap-3 p-4">
                 <div>
