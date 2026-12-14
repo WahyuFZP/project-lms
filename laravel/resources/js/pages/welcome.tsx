@@ -20,6 +20,7 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '@/components/ui/sheet';
+import AppLogoIcon from '@/components/app-logo-icon';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
 import { dashboard, login, packages, register } from '@/routes';
@@ -750,12 +751,7 @@ function Wordmark({ name }: { name: string }) {
             href="/"
             className="flex items-center gap-2 rounded-md text-lg font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-            <span
-                aria-hidden
-                className="flex size-8 -rotate-6 items-center justify-center rounded-lg bg-highlight text-base text-highlight-foreground"
-            >
-                {name.charAt(0)}
-            </span>
+            <AppLogoIcon aria-hidden className="size-8" />
             {name}
         </Link>
     );
