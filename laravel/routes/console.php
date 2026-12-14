@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\Rankings;
+use App\Support\SkbPackages;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -14,6 +15,18 @@ Artisan::command('rankings:compute {event? : Event id; default: every live event
         $this->info("event {$id}: ".Rankings::compute($id).' ranked');
     }
 })->purpose('Recompute try-out akbar rankings');
+
+// shortcut: the admin builds SKB packages from the CLI until the admin screens of PRD 3.6 exist.
+Artisan::command('skb:package {formation : Formation code, e.g. PK} {--count=100} {--minutes=90}', function (string $formation) {
+    try {
+        $id = SkbPackages::build($formation, (int) $this->option('count'), (int) $this->option('minutes'));
+    } catch (RuntimeException $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+    $this->info("Paket SKB {$id} dibuat.");
+})->purpose('Build an SKB try-out package from the published SKB questions of a formation');
 
 // PRD: rankings refresh every 5 minutes during an event; pages poll instead of using websockets.
 Schedule::command('rankings:compute')->everyFiveMinutes()->withoutOverlapping();

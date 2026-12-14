@@ -24,6 +24,9 @@ export default function ExamResult({
     passed,
     reviewOpensAt,
 }: Props) {
+    // SKB packages carry no passing grade: show the score only, no pass/fail verdict.
+    const graded = Object.keys(passingGrade).length > 0;
+
     return (
         <>
             <Head title={`Hasil ${packageName}`} />
@@ -33,13 +36,23 @@ export default function ExamResult({
                         {packageName}
                     </p>
                     <h1 className="mt-1 text-2xl font-semibold">
-                        {passed
-                            ? 'Lolos ambang batas'
-                            : 'Belum lolos ambang batas'}
+                        {!graded
+                            ? `Skor ${total}`
+                            : passed
+                              ? 'Lolos ambang batas'
+                              : 'Belum lolos ambang batas'}
                     </h1>
                     <p className="mt-1 text-muted-foreground">
-                        Total skor <span className="tabular-nums">{total}</span>
-                        . Peserta harus lolos ambang batas di setiap subtes.
+                        {graded ? (
+                            <>
+                                Total skor{' '}
+                                <span className="tabular-nums">{total}</span>.
+                                Peserta harus lolos ambang batas di setiap
+                                subtes.
+                            </>
+                        ) : (
+                            'Try-out ini tidak memakai ambang batas. Setiap jawaban benar bernilai 5.'
+                        )}
                     </p>
                 </div>
 
@@ -47,13 +60,19 @@ export default function ExamResult({
                     <thead className="text-sm text-muted-foreground">
                         <tr className="border-b">
                             <th className="py-2 font-normal">Subtes</th>
-                            <th className="py-2 text-right font-normal">Skor</th>
                             <th className="py-2 text-right font-normal">
-                                Ambang
+                                Skor
                             </th>
-                            <th className="py-2 text-right font-normal">
-                                Status
-                            </th>
+                            {graded && (
+                                <>
+                                    <th className="py-2 text-right font-normal">
+                                        Ambang
+                                    </th>
+                                    <th className="py-2 text-right font-normal">
+                                        Status
+                                    </th>
+                                </>
+                            )}
                         </tr>
                     </thead>
                     <tbody className="tabular-nums">
@@ -67,16 +86,24 @@ export default function ExamResult({
                                         {section}
                                     </td>
                                     <td className="py-3 text-right">{score}</td>
-                                    <td className="py-3 text-right">{min}</td>
-                                    <td
-                                        className={
-                                            score >= min
-                                                ? 'py-3 text-right'
-                                                : 'py-3 text-right text-destructive'
-                                        }
-                                    >
-                                        {score >= min ? 'Lolos' : 'Kurang'}
-                                    </td>
+                                    {graded && (
+                                        <>
+                                            <td className="py-3 text-right">
+                                                {min}
+                                            </td>
+                                            <td
+                                                className={
+                                                    score >= min
+                                                        ? 'py-3 text-right'
+                                                        : 'py-3 text-right text-destructive'
+                                                }
+                                            >
+                                                {score >= min
+                                                    ? 'Lolos'
+                                                    : 'Kurang'}
+                                            </td>
+                                        </>
+                                    )}
                                 </tr>
                             );
                         })}
@@ -95,11 +122,15 @@ export default function ExamResult({
                         </p>
                     ) : (
                         <Button asChild>
-                            <Link href={review(sessionId)}>Lihat pembahasan</Link>
+                            <Link href={review(sessionId)}>
+                                Lihat pembahasan
+                            </Link>
                         </Button>
                     )}
                     <Button asChild variant="outline">
-                        <Link href={dashboard()}>Kembali ke daftar try-out</Link>
+                        <Link href={dashboard()}>
+                            Kembali ke daftar try-out
+                        </Link>
                     </Button>
                 </div>
             </div>

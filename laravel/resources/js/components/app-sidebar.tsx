@@ -3,6 +3,7 @@ import {
     Bookmark,
     BookOpenCheck,
     FileQuestion,
+    Library,
     Receipt,
     ShoppingBag,
     LayoutGrid,
@@ -22,6 +23,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard, packages } from '@/routes';
+import { index as modules } from '@/routes/modules';
 import { index as adminOrders } from '@/routes/admin/orders';
 import { index as practice } from '@/routes/practice';
 import { index as rankings } from '@/routes/rankings';
@@ -33,6 +35,11 @@ const mainNavItems: NavItem[] = [
         title: 'Try-out',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Materi',
+        href: modules(),
+        icon: Library,
     },
     {
         title: 'Latihan topik',

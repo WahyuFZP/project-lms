@@ -37,6 +37,7 @@ type Package = {
     id: number;
     name: string;
     duration_sec: number;
+    skb: boolean;
     question_count: number;
     event_id: number | null;
     opens_at: string | null;
@@ -90,6 +91,8 @@ export default function Dashboard({
     study,
     formation,
 }: Props) {
+    // SKB scores use another scale and have no threshold, so the SKD chart leaves them out.
+    const skdHistory = history.filter((h) => !h.skb);
     const { auth } = usePage<{ auth: Auth }>().props;
     const [filter, setFilter] = useState<Filter>('all');
     const shown = packages.filter(
@@ -145,8 +148,8 @@ export default function Dashboard({
                             Perkembangan
                         </h2>
                         <StatStrip stats={stats} />
-                        {history.length > 0 ? (
-                            <ScoreProgress history={history} />
+                        {skdHistory.length > 0 ? (
+                            <ScoreProgress history={skdHistory} />
                         ) : (
                             <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
                                 Selesaikan satu try-out untuk melihat progres
@@ -264,7 +267,13 @@ export default function Dashboard({
                                             <span className="block font-semibold tabular-nums">
                                                 {h.total}
                                             </span>
-                                            <PassLabel passed={h.passed} />
+                                            {h.skb ? (
+                                                <span className="text-xs text-muted-foreground">
+                                                    SKB
+                                                </span>
+                                            ) : (
+                                                <PassLabel passed={h.passed} />
+                                            )}
                                         </span>
                                         <ChevronRight
                                             aria-hidden
@@ -437,7 +446,11 @@ function PackageCard({
                         ) : (
                             <FileText aria-hidden className="size-3.5" />
                         )}
-                        {event ? 'Try-out akbar' : 'Paket latihan'}
+                        {event
+                            ? 'Try-out akbar'
+                            : p.skb
+                              ? 'Try-out SKB'
+                              : 'Paket latihan'}
                     </p>
                     <h3 className="mt-1 font-semibold">{p.name}</h3>
                 </div>
@@ -461,9 +474,11 @@ function PackageCard({
                                 <span className="font-semibold tabular-nums">
                                     {p.best}
                                 </span>
-                                <span className="block">
-                                    <PassLabel passed={p.ever_passed} />
-                                </span>
+                                {!p.skb && (
+                                    <span className="block">
+                                        <PassLabel passed={p.ever_passed} />
+                                    </span>
+                                )}
                             </>
                         ) : (
                             <span className="text-muted-foreground">

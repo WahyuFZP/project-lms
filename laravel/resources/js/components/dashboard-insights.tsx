@@ -24,6 +24,7 @@ export type Attempt = {
     passed: boolean;
     scores: Record<string, number>;
     passing_grade: Record<string, number>;
+    skb: boolean;
 };
 export type Stats = {
     taken: number;

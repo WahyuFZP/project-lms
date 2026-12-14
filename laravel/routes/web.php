@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\QuestionController;
+use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\RankingController;
@@ -36,6 +37,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('topics/{topic}', 'show')->whereNumber('topic')->name('show');
         Route::post('topics/{topic}', 'store')->whereNumber('topic')->name('store');
         Route::get('{batch}', 'result')->whereUlid('batch')->name('result');
+    });
+    Route::controller(ModuleController::class)->prefix('materi')->name('modules.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('{module}', 'show')->whereNumber('module')->name('show');
+        Route::post('{module}/selesai', 'complete')->whereNumber('module')->name('complete');
+        Route::delete('{module}/selesai', 'undo')->whereNumber('module')->name('undo');
     });
     Route::controller(OrderController::class)->group(function () {
         Route::get('packages', 'packages')->name('packages');

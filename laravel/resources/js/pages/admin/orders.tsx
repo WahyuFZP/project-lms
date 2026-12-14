@@ -59,7 +59,10 @@ export default function AdminOrders({
                         </p>
                     </div>
 
-                    <nav aria-label="Status pesanan" className="flex gap-1">
+                    <nav
+                        aria-label="Status pesanan"
+                        className="flex flex-wrap gap-1"
+                    >
                         {(['pending', 'paid', 'cancelled'] as Status[]).map(
                             (s) => (
                                 <Link
@@ -68,7 +71,7 @@ export default function AdminOrders({
                                     aria-current={
                                         s === status ? 'page' : undefined
                                     }
-                                    className="h-9 rounded-md px-3 text-sm leading-9 text-muted-foreground outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:bg-secondary aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+                                    className="h-9 rounded-md px-3 text-sm leading-9 whitespace-nowrap text-muted-foreground outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:bg-secondary aria-[current=page]:font-medium aria-[current=page]:text-foreground"
                                 >
                                     {ORDER_STATUS[s]} ({counts[s] ?? 0})
                                 </Link>

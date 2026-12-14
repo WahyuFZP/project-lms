@@ -22,7 +22,7 @@ class TryoutController extends Controller
 
         return Inertia::render('dashboard', [
             'packages' => DB::select('
-                SELECT p.id, p.name, b.duration_sec,
+                SELECT p.id, p.name, b.duration_sec, p.formation_id IS NOT NULL AS skb,
                        (SELECT COUNT(*) FROM package_questions pq WHERE pq.package_id = p.id) AS question_count,
                        e.id AS event_id, e.opens_at, e.closes_at,
                        e.id IS NULL OR (now() >= e.opens_at AND now() < e.closes_at) AS startable,
@@ -33,7 +33,9 @@ class TryoutController extends Controller
                 LEFT JOIN events e ON e.package_id = p.id
                 LEFT JOIN exam_sessions s ON s.package_id = p.id AND s.user_id = ?
                 LEFT JOIN exam_results r ON r.session_id = s.id
-                GROUP BY p.id, b.duration_sec, e.id ORDER BY e.id IS NULL, p.id', [$userId]),
+                -- SKB packages only for the formation the participant targets.
+                WHERE p.formation_id IS NULL OR p.formation_id = ?
+                GROUP BY p.id, b.duration_sec, e.id ORDER BY e.id IS NULL, p.formation_id IS NOT NULL, p.id', [$userId, $request->user()->target_formation_id]),
             'attemptsLeft' => (int) DB::table('entitlements')
                 ->where('user_id', $userId)->where('expires_at', '>', now())->sum('attempts_left'),
             'activeSessionId' => $activeId,
@@ -47,7 +49,7 @@ class TryoutController extends Controller
                 'scores' => json_decode($h->scores, true),
                 'passing_grade' => json_decode($h->passing_grade, true),
             ], DB::select('
-                SELECT s.id, p.name, s.submitted_at, r.total, r.passed, r.scores, b.passing_grade
+                SELECT s.id, p.name, s.submitted_at, r.total, r.passed, r.scores, b.passing_grade, p.formation_id IS NOT NULL AS skb
                 FROM exam_sessions s
                 JOIN exam_packages p ON p.id = s.package_id
                 JOIN blueprints b ON b.id = p.blueprint_id
@@ -57,27 +59,34 @@ class TryoutController extends Controller
                 SELECT COUNT(*) AS taken, MAX(r.total) AS best, ROUND(AVG(r.total))::int AS average,
                        COUNT(*) FILTER (WHERE r.passed) AS passed
                 FROM exam_results r JOIN exam_sessions s ON s.id = r.session_id
-                WHERE s.user_id = ?', [$userId]),
+                JOIN exam_packages p ON p.id = s.package_id
+                WHERE s.user_id = ? AND p.formation_id IS NULL', [$userId]), // SKD only; SKB has another scale
             // Lowest share of points over all finished attempts; links to the newest attempt with that topic.
-            'weakTopics' => DB::select("
-                SELECT t.id, t.type, t.name,
-                       SUM((j.v->>'score')::int) AS score, SUM((j.v->>'max')::int) AS max,
-                       (ARRAY_AGG(s.id ORDER BY s.submitted_at DESC))[1] AS session_id
-                FROM exam_results r
-                JOIN exam_sessions s ON s.id = r.session_id
-                CROSS JOIN LATERAL jsonb_each(r.per_topic) AS j(topic_id, v)
-                JOIN topics t ON t.id = j.topic_id::bigint
-                WHERE s.user_id = ?
-                GROUP BY t.id
-                HAVING SUM((j.v->>'max')::int) > 0
-                ORDER BY SUM((j.v->>'score')::int)::float / SUM((j.v->>'max')::int), t.id
-                LIMIT 3", [$userId]),
+            'weakTopics' => self::weakTopics($userId),
             'nextEvent' => DB::selectOne('
                 SELECT package_id, name, opens_at, closes_at FROM events
                 WHERE closes_at > now() ORDER BY opens_at LIMIT 1'),
             'study' => self::study($userId),
             'formation' => self::formation($request->user()->target_formation_id, $userId),
         ]);
+    }
+
+    /** Topics by share of points earned across all submitted try-outs, weakest first. */
+    public static function weakTopics(int $userId, int $limit = 3): array
+    {
+        return DB::select("
+            SELECT t.id, t.type, t.name,
+                   SUM((j.v->>'score')::int) AS score, SUM((j.v->>'max')::int) AS max,
+                   (ARRAY_AGG(s.id ORDER BY s.submitted_at DESC))[1] AS session_id
+            FROM exam_results r
+            JOIN exam_sessions s ON s.id = r.session_id
+            CROSS JOIN LATERAL jsonb_each(r.per_topic) AS j(topic_id, v)
+            JOIN topics t ON t.id = j.topic_id::bigint
+            WHERE s.user_id = ?
+            GROUP BY t.id
+            HAVING SUM((j.v->>'max')::int) > 0
+            ORDER BY SUM((j.v->>'score')::int)::float / SUM((j.v->>'max')::int), t.id
+            LIMIT ?", [$userId, $limit]);
     }
 
     /** Daily question target and the run of consecutive study days (WIB), from try-out and practice answers. */

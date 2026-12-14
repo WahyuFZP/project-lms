@@ -242,8 +242,8 @@ Modul dikerjakan **satu per satu dalam urutan di bawah**. Modul berikutnya baru 
 | Urutan | Pekerjaan | Kriteria selesai |
 | --- | --- | --- |
 | 3.1 | Naikkan stack ke target 2.1 (Laravel 13.46, Go 1.27, Node 26; PHP 8.6 dan Postgres 19 sesuai catatan) | Semua tes lulus, build SSR jalan, Lighthouse tidak turun. **Selesai 14 Des 2026** kecuali Postgres 19 (menunggu 19.1), TypeScript 7 dan lucide-react 1.x (versi mayor, dijadwalkan terpisah) |
-| 3.2 | M2 Pembayaran: produk, checkout, webhook, invoice, voucher | Tes webhook valid, palsu, dan dobel lulus di sandbox gateway |
-| 3.3 | M9 Materi: modul per topik, progres, rekomendasi dari topik terlemah, kuis akhir bab | Setiap topik SKD punya ≥ 1 modul; progres tersimpan |
+| 3.2 | M2 Pembayaran: produk, checkout, webhook, invoice, voucher | Tes webhook valid, palsu, dan dobel lulus di sandbox gateway. **Sebagian, 14 Des 2026:** produk (kuota + masa aktif), checkout, invoice, voucher, dan konfirmasi manual admin sudah jalan; gateway dan webhook ditunda atas keputusan pemilik. Gateway nanti cukup memanggil `Orders::markPaid()` |
+| 3.3 | M9 Materi: modul per topik, progres, rekomendasi dari topik terlemah, kuis akhir bab | Setiap topik SKD punya ≥ 1 modul; progres tersimpan. **Selesai 14 Des 2026:** 14 modul untuk 14 topik (isi perlu review tim konten), progres per pengguna, rekomendasi dari topik terlemah, kuis lewat latihan topik. Video belum ada; kelola materi oleh admin di 3.6 |
 | 3.4 | M10 SKB: blueprint dan bank soal 5–10 formasi | ≥ 300 soal terbit per formasi |
 | 3.5 | M11 Pengumuman dan email pengingat try-out akbar H-1 | Email terkirim lewat queue, tercatat di log |
 | 3.6 | M12 Admin: dasbor transaksi, kelola materi, kelola pengguna, jadwal event | Semua aksi admin dibatasi peran `admin` dan punya tes |
