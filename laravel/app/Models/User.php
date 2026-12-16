@@ -38,6 +38,21 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /** @var list<string> */
     protected $appends = ['avatar'];
 
+    /** Default 3D character per gender the user picked. Keep in step with gender-field.tsx. */
+    public const DEFAULT_AVATARS = ['f' => 'f7', 'm' => 'm4'];
+
+    /** The avatar key carries the gender as its first letter; null until the user picks one. */
+    public function gender(): ?string
+    {
+        return $this->getRawOriginal('avatar')[0] ?? null;
+    }
+
+    /** Gives the default character, but keeps the current one when it already matches. */
+    public function setGender(string $gender): static
+    {
+        return $gender === $this->gender() ? $this : $this->forceFill(['avatar' => self::DEFAULT_AVATARS[$gender]]);
+    }
+
     /** Stock avatar key (f1..f8, m1..m8) to its public URL; anything else shows initials. */
     public static function avatarUrl(?string $key): ?string
     {

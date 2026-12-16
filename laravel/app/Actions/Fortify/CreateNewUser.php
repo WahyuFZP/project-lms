@@ -7,6 +7,7 @@ use App\Concerns\ProfileValidationRules;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
@@ -22,6 +23,7 @@ class CreateNewUser implements CreatesNewUsers
     {
         Validator::make($input, [
             ...$this->profileRules(),
+            'gender' => ['required', Rule::in(array_keys(User::DEFAULT_AVATARS))],
             'password' => $this->passwordRules(),
         ])->validate();
 
@@ -31,6 +33,7 @@ class CreateNewUser implements CreatesNewUsers
                 'email' => $input['email'],
                 'password' => $input['password'],
             ]);
+            $user->setGender($input['gender'])->save();
 
             // One free try-out so a new account can see the product before paying.
             DB::table('entitlements')->insert([

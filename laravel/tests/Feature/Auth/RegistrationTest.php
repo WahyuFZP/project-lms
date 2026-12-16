@@ -29,6 +29,7 @@ class RegistrationTest extends TestCase
         $response = $this->post(route('register.store'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'gender' => 'f',
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
@@ -36,5 +37,17 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
         $this->assertDatabaseHas('entitlements', ['user_id' => auth()->id(), 'attempts_left' => 1]);
+        $this->assertSame('/avatars/f7.png', auth()->user()->avatar);
+    }
+
+    public function test_gender_is_required_and_must_be_known()
+    {
+        foreach ([null, 'x'] as $gender) {
+            $this->post(route('register.store'), [
+                'name' => 'Test User', 'email' => 'test@example.com', 'gender' => $gender,
+                'password' => 'password', 'password_confirmation' => 'password',
+            ])->assertSessionHasErrors('gender');
+        }
+        $this->assertGuest();
     }
 }

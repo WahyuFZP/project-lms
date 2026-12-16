@@ -23,6 +23,7 @@ class ProfileController extends Controller
         return Inertia::render('settings/profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            'gender' => $request->user()->gender(),
             'formations' => DB::table('formations')->orderBy('name')->get(['id', 'name']),
         ]);
     }
@@ -32,7 +33,11 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $request->user()->fill($request->safe()->except('gender'));
+
+        if ($gender = $request->validated('gender')) {
+            $request->user()->setGender($gender);
+        }
 
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;

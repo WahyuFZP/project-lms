@@ -56,8 +56,8 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Two admins, so the two-stage review (author ≠ approver) can be tried locally. Password: "password".
-        User::factory()->admin()->create(['name' => 'Admin Penulis', 'email' => 'penulis@example.com']);
-        User::factory()->admin()->create(['name' => 'Admin Reviewer', 'email' => 'reviewer@example.com']);
+        User::factory()->admin()->create(['name' => 'Admin Penulis', 'email' => 'penulis@example.com', 'avatar' => 'm4']);
+        User::factory()->admin()->create(['name' => 'Admin Reviewer', 'email' => 'reviewer@example.com', 'avatar' => 'f7']);
         $this->call([ProductSeeder::class, ModuleSeeder::class, SkbSeeder::class, SkdPaketSeeder::class]);
     }
 }

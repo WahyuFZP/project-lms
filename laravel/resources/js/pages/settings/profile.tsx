@@ -2,6 +2,7 @@ import { Form, Head, usePage } from '@inertiajs/react';
 import { Link } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
+import GenderField from '@/components/gender-field';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -18,10 +19,12 @@ type PageProps = {
 export default function Profile({
     mustVerifyEmail,
     status,
+    gender,
     formations,
 }: {
     mustVerifyEmail: boolean;
     status?: string;
+    gender: string | null;
     formations: { id: number; name: string }[];
 }) {
     const { auth } = usePage<PageProps>().props;
@@ -36,7 +39,7 @@ export default function Profile({
                 <Heading
                     variant="small"
                     title="Profil"
-                    description="Nama dan email akunmu."
+                    description="Nama, email, dan avatar akunmu."
                 />
 
                 <Form
@@ -86,6 +89,11 @@ export default function Profile({
                                     message={errors.email}
                                 />
                             </div>
+
+                            <GenderField
+                                current={gender}
+                                error={errors.gender}
+                            />
 
                             <div className="grid gap-2">
                                 <Label htmlFor="target_formation_id">

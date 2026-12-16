@@ -13,9 +13,15 @@ export function UserInfo({
 
     return (
         <>
-            <Avatar className="h-8 w-8 overflow-hidden rounded-full">
-                <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="rounded-lg bg-muted text-foreground">
+            {/* A border, since the collapsed sidebar clips anything drawn outside the avatar. */}
+            <Avatar className="size-9 border-2 border-primary-soft group-data-[collapsible=icon]:size-8">
+                {/* Decorative: the name is printed next to it. */}
+                <AvatarImage
+                    src={user.avatar}
+                    alt=""
+                    className="bg-secondary"
+                />
+                <AvatarFallback className="bg-secondary text-xs font-semibold text-secondary-foreground">
                     {getInitials(user.name)}
                 </AvatarFallback>
             </Avatar>

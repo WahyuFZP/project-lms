@@ -3,9 +3,11 @@
 namespace App\Http\Requests\Settings;
 
 use App\Concerns\ProfileValidationRules;
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
@@ -30,6 +32,7 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             ...$this->profileRules($this->user()->id),
+            'gender' => ['nullable', Rule::in(array_keys(User::DEFAULT_AVATARS))],
             'target_formation_id' => ['nullable', 'integer', 'exists:formations,id'],
         ];
     }

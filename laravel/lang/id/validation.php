@@ -57,6 +57,7 @@ return [
         'email' => 'email',
         'password' => 'kata sandi',
         'current_password' => 'kata sandi saat ini',
+        'gender' => 'jenis kelamin',
         'target_formation_id' => 'formasi target',
         'code' => 'kode',
     ],

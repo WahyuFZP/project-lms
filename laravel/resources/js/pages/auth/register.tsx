@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import GenderField from '@/components/gender-field';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -57,6 +58,12 @@ export default function Register({ passwordRules }: Props) {
                                 />
                                 <InputError message={errors.email} />
                             </div>
+
+                            <GenderField
+                                required
+                                tabIndex={2}
+                                error={errors.gender}
+                            />
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password">Kata sandi</Label>

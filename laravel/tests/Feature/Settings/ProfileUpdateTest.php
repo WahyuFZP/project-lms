@@ -43,6 +43,27 @@ class ProfileUpdateTest extends TestCase
         $this->assertNull($user->email_verified_at);
     }
 
+    public function test_gender_sets_the_default_character_but_keeps_a_matching_one()
+    {
+        $user = User::factory()->create();
+        $save = fn (array $extra) => $this->actingAs($user)
+            ->patch(route('profile.update'), ['name' => $user->name, 'email' => $user->email, ...$extra])
+            ->assertSessionHasNoErrors();
+
+        $save([]);
+        $this->assertNull($user->refresh()->avatar);
+
+        $save(['gender' => 'm']);
+        $this->assertSame('/avatars/m4.png', $user->refresh()->avatar);
+
+        $user->forceFill(['avatar' => 'm1'])->save();
+        $save(['gender' => 'm']);
+        $this->assertSame('/avatars/m1.png', $user->refresh()->avatar);
+
+        $save(['gender' => 'f']);
+        $this->assertSame('/avatars/f7.png', $user->refresh()->avatar);
+    }
+
     public function test_email_is_stored_in_lowercase_so_the_user_can_still_log_in()
     {
         $user = User::factory()->create();
