@@ -51,7 +51,9 @@ export default function QuestionIndex({ questions, filters, counts }: Props) {
             <Head title="Bank soal" />
             <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-2xl font-semibold">Bank soal</h1>
+                    <h1 className="text-3xl leading-tight font-bold tracking-tight">
+                        Bank soal
+                    </h1>
                     <div className="flex gap-2">
                         <Button variant="outline" asChild>
                             <Link href={QuestionController.importForm()}>

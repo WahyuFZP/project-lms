@@ -21,7 +21,7 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 import AppLogoIcon from '@/components/app-logo-icon';
-import { SubtestArt } from '@/components/card-art';
+import { HeroPhone } from '@/components/hero-phone';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
 import { dashboard, login, packages, register } from '@/routes';
@@ -30,7 +30,6 @@ import type { Auth } from '@/types';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// three.js is large; only the landing page loads it, and only after first paint.
 const SECTIONS = [
     ['#subtes', 'Subtes'],
     ['#hasil', 'Hasil ujian'],
@@ -219,42 +218,7 @@ export default function Welcome({
                     '[data-hero-card]',
                     { y: 32, opacity: 0, duration: 0.9 },
                     0.2,
-                )
-                .from(
-                    '[data-hero-shape]',
-                    {
-                        scale: 0.85,
-                        opacity: 0,
-                        duration: 0.9,
-                        stagger: 0.12,
-                    },
-                    0.1,
-                )
-                // The three subtests lift off the phone screen one by one, each trailing its tether.
-                .from(
-                    '[data-tile]',
-                    {
-                        z: 0,
-                        opacity: 0,
-                        duration: 0.9,
-                        stagger: 0.18,
-                        ease: 'back.out(1.4)',
-                    },
-                    0.9,
-                )
-                .from(
-                    '[data-tether]',
-                    { scaleY: 0, duration: 0.9, stagger: 0.18 },
-                    0.9,
-                )
-                .to('[data-tile]', {
-                    z: '+=14',
-                    duration: 2.6,
-                    ease: 'sine.inOut',
-                    yoyo: true,
-                    repeat: -1,
-                    stagger: 0.6,
-                });
+                );
 
             // Cards unmask upward one after another instead of just fading in.
             gsap.utils
@@ -865,13 +829,9 @@ function Hero({
                     </div>
                 </div>
 
-                {blueprint && (
-                    <QuestionPreview
-                        total={total}
-                        minutes={blueprint.minutes}
-                        sections={blueprint.sections}
-                    />
-                )}
+                <div data-hero-card>
+                    <HeroPhone />
+                </div>
             </div>
         </section>
     );
@@ -908,301 +868,6 @@ function Fact({ n, label, sub }: { n: number; label: string; sub: string }) {
     );
 }
 
-/**
- * One exam question on a phone, tilted in 3D. Only the phone and two floating chips are 3D,
- * all CSS transforms (GPU-composited, no WebGL, no blur), so it stays light on low-end phones.
- */
-const SAMPLE = {
-    text: 'Lanjutkan deret berikut: 2, 6, 12, 20, 30, …',
-    options: ['40', '42', '44', '36', '48'],
-    answer: 1,
-};
-
-// Where each subtest tile floats over the phone, and how high (px in Z). The higher the tile, the later it lands.
-const TILES: Record<
-    string,
-    { className: string; z: number; tone: 'primary' | 'highlight' | 'navy' }
-> = {
-    TWK: { className: 'top-24 -left-2 sm:-left-28', z: 90, tone: 'primary' },
-    TIU: {
-        className: 'top-[46%] -right-6 sm:-right-28',
-        z: 130,
-        tone: 'highlight',
-    },
-    TKP: {
-        className: '-bottom-16 left-4 sm:left-auto sm:-bottom-14 sm:-right-14',
-        z: 70,
-        tone: 'navy',
-    },
-};
-const TILE_TONE = {
-    primary: { edge: 'bg-primary', icon: 'bg-secondary text-primary' },
-    highlight: { edge: 'bg-highlight', icon: 'bg-highlight/15 text-highlight' },
-    navy: { edge: 'bg-navy', icon: 'bg-muted text-foreground' },
-};
-
-function QuestionPreview({
-    total,
-    minutes,
-    sections,
-}: {
-    total: number;
-    minutes: number;
-    sections: Blueprint['sections'];
-}) {
-    const [left, setLeft] = useState(minutes * 60 - 1);
-    const [picked, setPicked] = useState<number | null>(null);
-    const number = 12;
-
-    useEffect(() => {
-        if (reducedMotion()) {
-            setPicked(SAMPLE.answer);
-
-            return;
-        }
-
-        // The answer gets picked a moment after the card lands, then the timer keeps running.
-        const pick = setTimeout(() => setPicked(SAMPLE.answer), 1800);
-        const tick = setInterval(
-            () => setLeft((t) => Math.max(0, t - 1)),
-            1000,
-        );
-
-        return () => {
-            clearTimeout(pick);
-            clearInterval(tick);
-        };
-    }, []);
-
-    const scene = useRef<HTMLDivElement>(null);
-
-    // Desktop only: the phone leans a few degrees toward the pointer. One rAF per move, CSS vars only.
-    useEffect(() => {
-        const el = scene.current;
-
-        if (
-            !el ||
-            reducedMotion() ||
-            !window.matchMedia('(pointer: fine)').matches
-        ) {
-            return;
-        }
-
-        let frame = 0;
-        const move = (e: globalThis.PointerEvent) => {
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => {
-                el.style.setProperty(
-                    '--tilt-x',
-                    `${(e.clientY / innerHeight - 0.5) * -8}deg`,
-                );
-                el.style.setProperty(
-                    '--tilt-z',
-                    `${(e.clientX / innerWidth - 0.5) * 8}deg`,
-                );
-            });
-        };
-        window.addEventListener('pointermove', move, { passive: true });
-
-        return () => {
-            cancelAnimationFrame(frame);
-            window.removeEventListener('pointermove', move);
-        };
-    }, []);
-
-    const clock = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
-
-    return (
-        <figure className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div aria-hidden className="pointer-events-none absolute inset-0">
-                <span
-                    data-hero-shape
-                    className="absolute top-0 right-2 h-[80%] w-[55%]"
-                >
-                    <span className="block size-full rounded-[2rem] bg-teal [transform:skewX(-12deg)]" />
-                </span>
-                <span
-                    data-hero-shape
-                    className="absolute bottom-0 left-4 h-[50%] w-[42%]"
-                >
-                    <span className="block size-full rounded-[2rem] bg-highlight [transform:skewX(-12deg)]" />
-                </span>
-            </div>
-
-            <div
-                data-hero-card
-                aria-hidden
-                className="relative mx-auto mt-6 -mb-16 w-60 [perspective:1600px] sm:my-16 sm:w-72"
-            >
-                <div
-                    ref={scene}
-                    className="relative [transform-style:preserve-3d] transition-transform duration-500 ease-out"
-                    style={{
-                        transform:
-                            'rotateX(calc(46deg + var(--tilt-x, 0deg))) rotateZ(calc(-32deg + var(--tilt-z, 0deg)))',
-                    }}
-                >
-                    {/* A wide two-step stage under everything, so the phone sits on a platform instead of floating in space. */}
-                    <span className="absolute -inset-x-12 -inset-y-10 rounded-[3rem] bg-teal/20 ring-1 ring-teal/30 [transform:translateZ(-76px)]" />
-                    <span className="absolute -inset-x-7 -inset-y-5 rounded-[2.75rem] bg-card/80 ring-1 ring-foreground/5 [transform:translateZ(-60px)]" />
-                    {/* Two slabs under the phone give it thickness, like a device lying on a desk. */}
-                    <span className="absolute inset-0 rounded-[2.5rem] bg-navy/25 [transform:translateZ(-44px)]" />
-                    <span className="absolute inset-0 rounded-[2.5rem] bg-navy ring-1 ring-paper/10 [transform:translateZ(-14px)]" />
-
-                    <div className="relative rounded-[2.5rem] bg-navy p-2.5 ring-1 ring-paper/10">
-                        <div className="overflow-hidden rounded-[2rem] bg-card">
-                            <div className="mx-auto mt-2 h-1.5 w-16 rounded-full bg-muted" />
-                            <div className="px-4 pt-3 pb-2 text-xs">
-                                <span className="font-semibold">TIU</span>
-                                <span className="text-muted-foreground">
-                                    {' '}
-                                    · Soal {number} dari {total}
-                                </span>
-                            </div>
-                            <div className="h-1 bg-muted">
-                                <div
-                                    className="h-full bg-primary"
-                                    style={{
-                                        width: `${(number / total) * 100}%`,
-                                    }}
-                                />
-                            </div>
-
-                            <div className="p-4">
-                                <p className="text-sm font-semibold">
-                                    {SAMPLE.text}
-                                </p>
-                                <ul className="mt-3 flex flex-col gap-1.5">
-                                    {SAMPLE.options.map((o, i) => (
-                                        <li
-                                            key={o}
-                                            className={cn(
-                                                'flex items-center gap-2.5 rounded-lg border px-2.5 py-2 text-xs transition-colors duration-300',
-                                                picked === i &&
-                                                    'border-primary bg-secondary font-semibold',
-                                            )}
-                                        >
-                                            <span
-                                                className={cn(
-                                                    'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors duration-300',
-                                                    picked === i &&
-                                                        'border-primary bg-primary text-primary-foreground',
-                                                )}
-                                            >
-                                                {'ABCDE'[i]}
-                                            </span>
-                                            {o}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-
-                            <div className="flex justify-end border-t px-4 py-3">
-                                <span className="rounded-full bg-foreground px-3.5 py-1.5 text-xs font-semibold text-background">
-                                    Berikutnya
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* The two floating chips are the exam's own UI: the server timer and the save receipt.
-                        Each is a raised tile: a solid copy 8px lower in Z gives it an edge. */}
-                    <span className="absolute -top-6 -right-8 [--z:70px] [transform-style:preserve-3d] [transform:translateZ(var(--z))] motion-safe:animate-float">
-                        <span className="absolute inset-0 rounded-lg bg-primary [transform:translateZ(-8px)]" />
-                        <span className="relative block rounded-lg border border-primary/30 bg-card px-3.5 py-2 text-base font-bold text-primary font-mono tabular-nums">
-                            {clock}
-                        </span>
-                    </span>
-                    <span className="absolute bottom-20 -left-12 [--z:50px] [transform-style:preserve-3d] [transform:translateZ(var(--z))] motion-safe:animate-float [animation-delay:-2s]">
-                        <span
-                            className={cn(
-                                'absolute inset-0 rounded-lg bg-highlight transition-opacity duration-500 [transform:translateZ(-8px)]',
-                                picked === null && 'opacity-0',
-                            )}
-                        />
-                        <span
-                            className={cn(
-                                'relative flex items-center gap-1.5 rounded-lg border border-highlight/40 bg-card px-3 py-2 text-xs font-semibold whitespace-nowrap transition-opacity duration-500',
-                                picked === null && 'opacity-0',
-                            )}
-                        >
-                            <Check className="size-4 text-primary" />
-                            Jawaban tersimpan
-                        </span>
-                    </span>
-
-                    {/* The blueprint's subtests as raised tiles above the screen, tethered to it: the paper this phone tests. */}
-                    {sections
-                        .filter((s) => TILES[s.section])
-                        .map((s) => {
-                            const t = TILES[s.section];
-                            const tone = TILE_TONE[t.tone];
-
-                            return (
-                                <span
-                                    key={s.section}
-                                    data-tile
-                                    className={cn(
-                                        'absolute [transform-style:preserve-3d]',
-                                        t.className,
-                                    )}
-                                    style={{
-                                        transform: `translateZ(${t.z}px)`,
-                                    }}
-                                >
-                                    {/* Stands upright (rotateX) and runs from the tile down to the screen. */}
-                                    <span
-                                        className="absolute top-1/2 left-1/2 w-0 origin-top [transform:rotateX(-90deg)]"
-                                        style={{ height: t.z }}
-                                    >
-                                        <span
-                                            data-tether
-                                            className="block h-full origin-top border-l-2 border-dashed border-primary/40"
-                                        />
-                                    </span>
-                                    <span
-                                        className={cn(
-                                            'absolute inset-0 rounded-lg [transform:translateZ(-8px)]',
-                                            tone.edge,
-                                        )}
-                                    />
-                                    <span className="relative flex items-center gap-2.5 rounded-lg border bg-card p-2 pr-3.5">
-                                        <span
-                                            className={cn(
-                                                'grid size-10 place-items-center rounded-lg',
-                                                tone.icon,
-                                            )}
-                                        >
-                                            <SubtestArt
-                                                type={s.section}
-                                                className="h-7"
-                                            />
-                                        </span>
-                                        <span className="whitespace-nowrap">
-                                            <span className="block text-sm font-bold">
-                                                {s.section}
-                                            </span>
-                                            <span className="text-xs text-muted-foreground font-mono tabular-nums">
-                                                {s.count} soal
-                                            </span>
-                                        </span>
-                                    </span>
-                                </span>
-                            );
-                        })}
-
-                    {/* A small accent disc hovering highest, echoing the orange of the brand. */}
-                    <span className="absolute -top-14 left-8 size-7 rounded-full bg-highlight [--z:110px] [transform:translateZ(var(--z))] motion-safe:animate-float [animation-delay:-1s]" />
-                </div>
-            </div>
-            <figcaption className="sr-only">
-                Contoh tampilan satu soal saat try-out: timer berjalan, dan
-                jawaban tersimpan begitu dipilih.
-            </figcaption>
-        </figure>
-    );
-}
-
 function Subtests({ blueprint }: { blueprint: Blueprint }) {
     return (
         <section id="subtes" className="scroll-mt-20 bg-muted/60">
@@ -1236,7 +901,7 @@ function Subtests({ blueprint }: { blueprint: Blueprint }) {
                                 <li
                                     key={s.section}
                                     onPointerMove={spotlight}
-                                    className="spotlight group relative grid grid-cols-[auto_1fr_auto] items-center gap-x-5 overflow-hidden rounded-lg border bg-card px-5 py-5 transition-colors duration-300 hover:border-primary/40"
+                                    className="spotlight group relative grid grid-cols-[auto_1fr_auto] items-center gap-x-5 overflow-hidden rounded-lg card-line bg-card px-5 py-5 transition-colors duration-300 hover:border-primary"
                                 >
                                     <span className="text-stroke text-5xl font-bold tracking-tight font-mono tabular-nums">
                                         {String(i + 1).padStart(2, '0')}
@@ -1298,9 +963,9 @@ function ResultStack({ blueprint }: { blueprint: Blueprint }) {
             <div
                 data-layer
                 aria-hidden
-                className="absolute inset-6 -translate-x-6 translate-y-3 -rotate-3 rounded-lg bg-teal/70"
+                className="absolute inset-6 -translate-x-6 translate-y-3 -rotate-3 rounded-lg bg-primary-soft/70"
             />
-            <div className="relative rounded-lg border bg-card p-6">
+            <div className="relative rounded-lg card-line bg-card p-6">
                 <div className="flex items-center justify-between">
                     <p className="font-bold">Hasil try-out</p>
                     <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
@@ -1336,7 +1001,7 @@ function ResultStack({ blueprint }: { blueprint: Blueprint }) {
                                         className={cn(
                                             'h-full origin-left rounded-full',
                                             ok
-                                                ? 'bg-primary'
+                                                ? 'bg-success'
                                                 : 'bg-destructive',
                                         )}
                                         style={{
@@ -1515,7 +1180,7 @@ function ThresholdChart({ blueprint }: { blueprint: Blueprint }) {
     return (
         <figure
             data-anim="rise"
-            className="rounded-lg border bg-card p-6 sm:p-8"
+            className="rounded-lg card-line bg-card p-6 sm:p-8"
         >
             <figcaption>
                 <p className="font-bold">Nilai minimal per subtes</p>
@@ -1565,8 +1230,8 @@ function ThresholdChart({ blueprint }: { blueprint: Blueprint }) {
                                     className={cn(
                                         'relative origin-bottom rounded-t-lg',
                                         r === strictest
-                                            ? 'bg-highlight'
-                                            : 'bg-primary',
+                                            ? 'bg-primary'
+                                            : 'bg-primary-soft',
                                     )}
                                     style={{ height: `${r.pct}%` }}
                                 >
@@ -1718,10 +1383,10 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                         <li
                             key={plan.name}
                             className={cn(
-                                'flex flex-col rounded-lg border p-7 transition-colors duration-300 sm:p-8',
+                                'flex flex-col rounded-lg card-line p-7 transition-colors duration-300 sm:p-8',
                                 plan.featured
-                                    ? 'border-primary/40 bg-secondary/70'
-                                    : 'bg-card hover:border-primary/40',
+                                    ? 'border-primary bg-secondary/70'
+                                    : 'bg-card hover:border-primary',
                             )}
                         >
                             <h3 className="text-lg font-bold">{plan.name}</h3>
@@ -1736,7 +1401,7 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                             <p className="mt-1 text-sm text-muted-foreground">
                                 {plan.note}
                             </p>
-                            <ul className="mt-6 flex flex-col gap-3 border-t pt-6 text-sm">
+                            <ul className="mt-6 mb-8 flex flex-col gap-3 border-t pt-6 text-sm">
                                 {plan.features.map((f) => (
                                     <li key={f} className="flex gap-3">
                                         <Check
@@ -1751,7 +1416,7 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                                 href={href}
                                 className={cn(
                                     pill,
-                                    'mt-8 h-11',
+                                    'mt-auto h-11',
                                     plan.featured
                                         ? 'bg-primary text-primary-foreground hover:bg-primary/90'
                                         : 'border bg-background hover:bg-muted',

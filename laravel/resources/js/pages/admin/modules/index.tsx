@@ -18,7 +18,9 @@ export default function AdminModules({ modules }: { modules: Row[] }) {
             <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 sm:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-semibold">Materi</h1>
+                        <h1 className="text-3xl leading-tight font-bold tracking-tight">
+                            Materi
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
                             Modul yang tampil di halaman Materi peserta.
                         </p>
@@ -33,7 +35,7 @@ export default function AdminModules({ modules }: { modules: Row[] }) {
                         Belum ada modul.
                     </p>
                 ) : (
-                    <ul className="divide-y rounded-lg border bg-card">
+                    <ul className="divide-y rounded-lg card-line bg-card">
                         {modules.map((m) => (
                             <li
                                 key={m.id}

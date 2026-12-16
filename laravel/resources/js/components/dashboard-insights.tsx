@@ -80,7 +80,7 @@ export function ProfileCard({
     return (
         <section
             aria-labelledby="profile"
-            className="vivid vivid-blue rounded-lg border p-4 shadow-sm sm:p-5"
+            className="vivid vivid-deep rounded-lg card-line p-4 sm:p-5"
         >
             <div className="flex items-center gap-3">
                 <Initials
@@ -123,7 +123,34 @@ export function ProfileCard({
 }
 
 // Maximum points per SKD subtest (TWK 30×5, TIU 35×5, TKP 45×5).
-const SKD_MAX: Record<string, number> = { TWK: 150, TIU: 175, TKP: 225 };
+export const SKD_MAX: Record<string, number> = { TWK: 150, TIU: 175, TKP: 225 };
+
+/** Score against the passing grade: the tick is the threshold. The numbers are always printed next to it. */
+export function ThresholdBar({
+    score,
+    pass,
+    max,
+}: {
+    score: number;
+    pass: number;
+    max: number;
+}) {
+    return (
+        <div aria-hidden className="relative mt-1.5 h-2 rounded-full bg-muted">
+            <div
+                className={cn(
+                    'h-full rounded-full',
+                    score >= pass ? 'bg-success' : 'bg-destructive',
+                )}
+                style={{ width: `${Math.min(100, (score / max) * 100)}%` }}
+            />
+            <span
+                className="absolute -top-1 h-4 w-0.5 rounded-full bg-foreground"
+                style={{ left: `${(pass / max) * 100}%` }}
+            />
+        </div>
+    );
+}
 
 export function SubtestAverages({ history }: { history: Attempt[] }) {
     const rows = SKD_ORDER.map((sec) => ({
@@ -139,7 +166,7 @@ export function SubtestAverages({ history }: { history: Attempt[] }) {
     return (
         <section
             aria-labelledby="subtests"
-            className="vivid vivid-purple h-full rounded-lg border p-4 shadow-sm sm:p-5"
+            className="vivid vivid-light h-full rounded-lg card-line p-4 sm:p-5"
         >
             <h2 id="subtests" className="font-semibold">
                 Rata-rata per subtes
@@ -166,26 +193,11 @@ export function SubtestAverages({ history }: { history: Attempt[] }) {
                                         </span>
                                     </span>
                                 </div>
-                                <div className="relative mt-1.5 h-2 rounded-full bg-muted">
-                                    <div
-                                        className={cn(
-                                            'h-full rounded-full',
-                                            ok
-                                                ? 'bg-primary'
-                                                : 'bg-destructive',
-                                        )}
-                                        style={{
-                                            width: `${Math.min(100, (r.avg / r.max) * 100)}%`,
-                                        }}
-                                    />
-                                    <span
-                                        aria-hidden
-                                        className="absolute -top-1 h-4 w-0.5 rounded-full bg-foreground"
-                                        style={{
-                                            left: `${(r.pass / r.max) * 100}%`,
-                                        }}
-                                    />
-                                </div>
+                                <ThresholdBar
+                                    score={r.avg}
+                                    pass={r.pass}
+                                    max={r.max}
+                                />
                                 <p
                                     className={cn(
                                         'mt-1 flex items-center gap-1 text-xs',
@@ -302,7 +314,7 @@ export function Leaderboard({ board }: { board: Board }) {
     return (
         <section
             aria-labelledby="leaderboard"
-            className="rounded-lg border bg-card shadow-sm p-4 sm:p-5"
+            className="rounded-lg card-line bg-card p-4 sm:p-5"
         >
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -476,7 +488,7 @@ export function DailyQuests({
     return (
         <section
             aria-labelledby="quests"
-            className="vivid vivid-orange h-full rounded-lg border p-4 shadow-sm sm:p-5"
+            className="vivid vivid-base h-full rounded-lg card-line p-4 sm:p-5"
         >
             <div className="flex items-start justify-between gap-3">
                 <h2 id="quests" className="font-semibold">
@@ -586,7 +598,7 @@ export function FormationCard({ formation }: { formation: Formation }) {
     return (
         <section
             aria-labelledby="formation"
-            className="overflow-hidden rounded-lg border bg-card shadow-sm"
+            className="overflow-hidden rounded-lg card-line bg-card"
         >
             <CardBanner art={<FormationArt code={formation?.code} />}>
                 <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -691,7 +703,7 @@ export function ScoreProgress({ history }: { history: Attempt[] }) {
     const shown = attempts[active ?? attempts.length - 1];
 
     return (
-        <figure className="rounded-lg border bg-card shadow-sm p-4 sm:p-5">
+        <figure className="rounded-lg card-line bg-card p-4 sm:p-5">
             <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-semibold">Progres skor per subtes</span>
                 <span className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -872,7 +884,7 @@ export function WeakTopics({ topics }: { topics: WeakTopic[] }) {
     return (
         <section
             aria-labelledby="weak-topics"
-            className="rounded-lg border bg-card shadow-sm p-4 sm:p-5"
+            className="rounded-lg card-line bg-card p-4 sm:p-5"
         >
             <h2 id="weak-topics" className="font-semibold">
                 Topik terlemah
@@ -945,7 +957,7 @@ export function NextEventCard({ event }: { event: NextEvent }) {
     return (
         <section
             aria-labelledby="next-event"
-            className="overflow-hidden rounded-lg border bg-card shadow-sm"
+            className="overflow-hidden rounded-lg card-line bg-card"
         >
             <div className="bg-highlight/15 p-4 sm:p-5">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">

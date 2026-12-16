@@ -37,7 +37,7 @@ export default function OrderShow({
         <>
             <Head title={`Invoice ${order.number}`} />
             <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4 sm:p-6">
-                <article className="rounded-lg border bg-card p-5 sm:p-6">
+                <article className="rounded-lg card-line bg-card p-5 sm:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <p className="text-sm text-muted-foreground">

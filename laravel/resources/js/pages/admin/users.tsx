@@ -33,7 +33,9 @@ export default function AdminUsers({ q, users }: { q: string; users: Page }) {
             <Head title="Pengguna" />
             <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6">
                 <div>
-                    <h1 className="text-2xl font-semibold">Pengguna</h1>
+                    <h1 className="text-3xl leading-tight font-bold tracking-tight">
+                        Pengguna
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         {users.total} akun. Kuota bonus berlaku seperti kuota
                         dari paket, tanpa pesanan.
@@ -59,7 +61,7 @@ export default function AdminUsers({ q, users }: { q: string; users: Page }) {
                         Tidak ada akun yang cocok.
                     </p>
                 ) : (
-                    <ul className="divide-y rounded-lg border bg-card">
+                    <ul className="divide-y rounded-lg card-line bg-card">
                         {users.data.map((u) => (
                             <li
                                 key={u.id}

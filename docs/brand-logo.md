@@ -11,7 +11,7 @@ membulatkannya sendiri).
 | Huruf **S** | *Sinau*, bahasa Jawa untuk "belajar". Nama produk sekaligus kegiatan utamanya. |
 | Arah goresan S | Dibaca dari kiri bawah, berkelok, lalu naik ke kanan atas. Belajar jarang lurus, tetapi arahnya terus naik menuju lulus ambang batas. |
 | Bulatan oranye di ujung S | Bulatan jawaban yang sudah diisi, seperti pada lembar jawaban dan tombol opsi CAT. Ujung perjalanan belajar adalah satu jawaban yang yakin. |
-| Cincin putih di sekeliling bulatan | Bingkai opsi jawaban; memisahkan oranye dari petrol agar tetap terbaca di ukuran 16 px. |
+| Cincin putih di sekeliling bulatan | Bingkai opsi jawaban; memisahkan oranye dari biru tua agar tetap terbaca di ukuran 16 px. |
 | Kotak bersudut membulat | Tombol opsi dan layar ujian CAT. Sudutnya lembut supaya terasa ramah, bukan kaku seperti formulir resmi. |
 
 Logo sengaja tidak memakai Garuda, KORPRI, atau simbol instansi resmi: Sinau CPNS adalah platform latihan
@@ -21,11 +21,11 @@ mandiri, bukan bagian dari BKN atau KemenPAN-RB.
 
 | Warna | Hex | Peran | Makna |
 |---|---|---|---|
-| Petrol Sinau | `#12606b` | Warna utama logo dan satu-satunya aksen UI | Teal gelap kebiruan yang tenang dan fokus saat mengerjakan 110 soal dalam 100 menit. |
+| Biru Tua Sinau | `#1e40af` | Warna utama logo dan satu-satunya aksen UI | Biru tua yang tenang dan fokus saat mengerjakan 110 soal dalam 100 menit. |
 | Oranye Semangat | `#f26b3d` | Hanya bulatan jawaban di logo | Satu jawaban yang yakin. Tidak dipakai sebagai warna UI, karena UI hanya punya satu aksen. |
 | Tinta Stone | `#1c1917` | Teks dan wordmark | Netral hangat dengan kontras tinggi untuk dibaca lama. |
 | Stone Kertas | `#fafaf9` | Latar terang | Netral hangat, tidak menyilaukan seperti putih murni dan tidak kekuningan. |
-| Putih | `#ffffff` | Huruf S di dalam logo | Kejelasan; kontrasnya terhadap petrol 7,2 : 1. |
+| Putih | `#ffffff` | Huruf S di dalam logo | Kejelasan; kontrasnya terhadap biru tua 8,7 : 1. |
 
 Semua warna UI didefinisikan sebagai token di `resources/css/app.css`, sesuai `CLAUDE.md`.
 

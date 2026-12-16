@@ -30,7 +30,7 @@ export default function ModuleForm({
         <>
             <Head title={m ? 'Ubah modul' : 'Tambah modul'} />
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:p-6">
-                <h1 className="text-2xl font-semibold">
+                <h1 className="text-3xl leading-tight font-bold tracking-tight">
                     {m ? 'Ubah modul' : 'Tambah modul'}
                 </h1>
                 <Form

@@ -169,7 +169,7 @@ export default function Dashboard({
                 <div className="flex min-w-0 flex-col gap-6 xl:col-start-1">
                     <section
                         aria-labelledby="greeting"
-                        className="relative overflow-hidden rounded-lg border bg-secondary shadow-sm p-5 sm:p-6"
+                        className="relative overflow-hidden rounded-lg card-line bg-secondary p-5 sm:p-6"
                     >
                         <GovBuilding className="pointer-events-none absolute -right-4 -bottom-6 hidden h-40 w-56 text-secondary-foreground/20 sm:block" />
                         <div className="relative sm:max-w-[calc(100%-13rem)]">
@@ -221,7 +221,7 @@ export default function Dashboard({
 
                     <section
                         aria-label="Ringkasan"
-                        className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+                        className="grid gap-4 md:grid-cols-2 md:max-[87.5rem]:*:first:col-span-2 min-[87.5rem]:grid-cols-3"
                     >
                         <ProfileCard
                             name={auth.user.name}
@@ -243,7 +243,7 @@ export default function Dashboard({
                                     : null
                             }
                         />
-                        <div className="md:col-span-2 lg:col-span-1">
+                        <div>
                             <SubtestAverages history={skdHistory} />
                         </div>
                     </section>
@@ -258,7 +258,7 @@ export default function Dashboard({
                     ) : (
                         <section
                             aria-labelledby="no-event"
-                            className="rounded-lg border bg-card shadow-sm p-4 sm:p-5"
+                            className="rounded-lg card-line bg-card p-4 sm:p-5"
                         >
                             <h2 id="no-event" className="font-semibold">
                                 Try-out akbar
@@ -384,7 +384,7 @@ export default function Dashboard({
                             </p>
                         ) : (
                             <>
-                                <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-sm">
+                                <ul className="divide-y overflow-hidden rounded-lg card-line bg-card">
                                     {attempts.data.map((h) => (
                                         <li key={h.id}>
                                             <Link
@@ -514,7 +514,7 @@ function Announcements({ items }: { items: Announcement[] }) {
     return (
         <section
             aria-labelledby="announcements"
-            className="flex flex-col gap-3 rounded-lg border border-primary/30 bg-secondary/60 p-4 sm:p-5"
+            className="flex flex-col gap-3 rounded-lg card-line bg-secondary/60 p-4 sm:p-5"
         >
             <h2
                 id="announcements"
@@ -545,7 +545,7 @@ function PassLabel({ passed }: { passed: boolean }) {
         <span
             className={cn(
                 'text-xs font-medium',
-                passed ? 'text-primary' : 'text-destructive',
+                passed ? 'text-success' : 'text-destructive',
             )}
         >
             {passed ? 'Lolos' : 'Belum lolos'}
@@ -594,7 +594,7 @@ function ResumeCard({ id, active }: { id: string; active: Active }) {
     const pct = active.total ? (active.answered / active.total) * 100 : 0;
 
     return (
-        <div className="mt-3 overflow-hidden rounded-lg border bg-card shadow-sm">
+        <div className="mt-3 overflow-hidden rounded-lg card-line bg-card">
             <div className="flex flex-col sm:flex-row">
                 <div className="h-24 sm:h-auto sm:w-52">
                     <Navigator
@@ -668,7 +668,7 @@ function PackageCard({
     const notYet = event && p.opens_at && Date.parse(p.opens_at) > Date.now();
 
     return (
-        <article className="flex h-full flex-col overflow-hidden rounded-lg border bg-card shadow-sm transition-colors hover:border-primary/40">
+        <article className="flex h-full flex-col overflow-hidden rounded-lg card-line bg-card transition-colors hover:border-primary">
             <CardBanner
                 tone={event ? 'highlight' : 'primary'}
                 // Colour follows the package id, so a card keeps its colour across filters and pages.

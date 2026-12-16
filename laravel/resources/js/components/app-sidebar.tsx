@@ -100,7 +100,7 @@ export function AppSidebar() {
             <SidebarFooter>
                 {auth.user.role !== 'admin' && (
                     // Hidden in icon mode: a card cannot shrink to an icon.
-                    <div className="rounded-lg border bg-card p-3 group-data-[collapsible=icon]:hidden">
+                    <div className="rounded-lg card-line bg-card p-3 group-data-[collapsible=icon]:hidden">
                         <p className="font-display text-sm font-bold">
                             Tambah kuota try-out
                         </p>

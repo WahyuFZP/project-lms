@@ -51,7 +51,7 @@ export function QuestionReview({
 }) {
     return (
         <article
-            className="rounded-lg border bg-card p-4"
+            className="rounded-lg card-line bg-card p-4"
             aria-labelledby={`q-${q.id}`}
         >
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">

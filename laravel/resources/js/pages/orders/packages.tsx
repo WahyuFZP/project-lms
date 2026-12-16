@@ -1,7 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import { CardBanner } from '@/components/card-art';
+import { CardBanner, VIVID } from '@/components/card-art';
 import { GovBuilding } from '@/components/dashboard-insights';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -43,7 +43,9 @@ export default function Packages({
             <Head title="Beli paket" />
             <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 p-4 sm:p-6">
                 <div>
-                    <h1 className="text-2xl font-semibold">Beli paket</h1>
+                    <h1 className="text-3xl leading-tight font-bold tracking-tight">
+                        Beli paket
+                    </h1>
                     <p className="mt-1 text-muted-foreground">
                         Setiap paket menambah kuota try-out SKD lengkap. Kuota
                         dari beberapa paket dijumlahkan.
@@ -69,8 +71,11 @@ export default function Packages({
                     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {products.map((p) => (
                             <li key={p.id}>
-                                <article className="flex h-full flex-col overflow-hidden rounded-lg border bg-card">
-                                    <CardBanner art={<GovBuilding />}>
+                                <article className="flex h-full flex-col overflow-hidden rounded-lg card-line bg-card">
+                                    <CardBanner
+                                        vivid={VIVID[p.id % VIVID.length]}
+                                        art={<GovBuilding />}
+                                    >
                                         <p className="text-xs font-medium text-muted-foreground font-mono tabular-nums">
                                             {p.attempts} kali try-out
                                         </p>
@@ -141,7 +146,7 @@ export default function Packages({
                             Invoice pesananmu muncul di sini.
                         </p>
                     ) : (
-                        <ul className="mt-3 divide-y overflow-hidden rounded-lg border bg-card">
+                        <ul className="mt-3 divide-y overflow-hidden rounded-lg card-line bg-card">
                             {orders.map((o) => (
                                 <li key={o.id}>
                                     <Link

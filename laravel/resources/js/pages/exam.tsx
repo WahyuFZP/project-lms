@@ -371,9 +371,11 @@ export default function Exam({
                         role="status"
                         className={cn(
                             'text-sm',
-                            online
-                                ? 'text-muted-foreground'
-                                : 'font-medium text-destructive',
+                            !online
+                                ? 'font-medium text-destructive'
+                                : unsent > 0
+                                  ? 'text-muted-foreground'
+                                  : 'text-success',
                         )}
                     >
                         {!online

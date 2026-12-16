@@ -32,7 +32,7 @@ export default function AdminEvents({
             <Head title="Jadwal try-out akbar" />
             <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 p-4 sm:p-6">
                 <div>
-                    <h1 className="text-2xl font-semibold">
+                    <h1 className="text-3xl leading-tight font-bold tracking-tight">
                         Jadwal try-out akbar
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -53,7 +53,7 @@ export default function AdminEvents({
                     <Form
                         {...store.form()}
                         resetOnSuccess
-                        className="grid gap-4 rounded-lg border bg-card p-4 sm:grid-cols-2"
+                        className="grid gap-4 rounded-lg card-line bg-card p-4 sm:grid-cols-2"
                     >
                         {({ processing, errors }) => (
                             <>
@@ -133,7 +133,7 @@ export default function AdminEvents({
                         Belum ada event.
                     </p>
                 ) : (
-                    <ul className="divide-y rounded-lg border bg-card">
+                    <ul className="divide-y rounded-lg card-line bg-card">
                         {events.map((e) => (
                             <li
                                 key={e.id}

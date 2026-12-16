@@ -34,7 +34,9 @@ export default function ModuleShow({
                     <p className="text-sm text-muted-foreground">
                         {m.type} · {m.topic}
                     </p>
-                    <h1 className="mt-1 text-2xl font-semibold">{m.title}</h1>
+                    <h1 className="mt-1 text-3xl leading-tight font-bold tracking-tight">
+                        {m.title}
+                    </h1>
                     <p className="mt-2 text-muted-foreground">{m.summary}</p>
                 </header>
 
@@ -65,7 +67,7 @@ export default function ModuleShow({
 
                 <section
                     aria-labelledby="finish"
-                    className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:p-5"
+                    className="flex flex-col gap-3 rounded-lg card-line bg-card p-4 sm:p-5"
                 >
                     <h2 id="finish" className="font-semibold">
                         Selesai membaca?

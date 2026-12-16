@@ -56,7 +56,10 @@ export default function AdminOrders({
                     className="flex flex-col gap-4"
                 >
                     <div>
-                        <h1 id="orders" className="text-2xl font-semibold">
+                        <h1
+                            id="orders"
+                            className="text-3xl leading-tight font-bold tracking-tight"
+                        >
                             Pesanan
                         </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
@@ -86,7 +89,7 @@ export default function AdminOrders({
                         ].map(([label, value, note]) => (
                             <div
                                 key={label}
-                                className="rounded-lg border bg-card p-4"
+                                className="rounded-lg card-line bg-card p-4"
                             >
                                 <dt className="text-sm text-muted-foreground">
                                     {label}
@@ -126,7 +129,7 @@ export default function AdminOrders({
                             Tidak ada pesanan dengan status ini.
                         </p>
                     ) : (
-                        <div className="overflow-x-auto rounded-lg border bg-card">
+                        <div className="overflow-x-auto rounded-lg card-line bg-card">
                             <table className="w-full min-w-[640px] text-sm">
                                 <thead className="border-b text-left text-muted-foreground">
                                     <tr>
@@ -252,7 +255,7 @@ export default function AdminOrders({
                     <Form
                         {...storeVoucher.form()}
                         resetOnSuccess
-                        className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-[1fr_8rem_8rem_12rem_auto] sm:items-end"
+                        className="grid gap-3 rounded-lg card-line bg-card p-4 sm:grid-cols-[1fr_8rem_8rem_12rem_auto] sm:items-end"
                     >
                         {({ processing, errors }) => (
                             <>
@@ -319,7 +322,7 @@ export default function AdminOrders({
                             Belum ada voucher.
                         </p>
                     ) : (
-                        <ul className="divide-y rounded-lg border bg-card">
+                        <ul className="divide-y rounded-lg card-line bg-card">
                             {vouchers.map((v) => (
                                 <li
                                     key={v.id}

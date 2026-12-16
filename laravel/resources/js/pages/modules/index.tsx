@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { CheckCircle2, PlayCircle } from 'lucide-react';
-import { CardBanner, SubtestArt } from '@/components/card-art';
+import { CardBanner, SUBTEST_VIVID, SubtestArt } from '@/components/card-art';
 import { index, show } from '@/routes/modules';
 
 type Module = {
@@ -46,7 +46,9 @@ export default function ModuleIndex({
             <div className="mx-auto grid w-full max-w-7xl gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:p-8">
                 <div className="flex min-w-0 flex-col gap-6">
                     <div>
-                        <h1 className="text-2xl font-semibold">Materi</h1>
+                        <h1 className="text-3xl leading-tight font-bold tracking-tight">
+                            Materi
+                        </h1>
                         <p className="mt-1 text-muted-foreground">
                             Baca materi per topik, tandai selesai, lalu uji
                             pemahamanmu dengan kuis di akhir bab.
@@ -64,13 +66,13 @@ export default function ModuleIndex({
                     {pick && (
                         <Link
                             href={show(pick.id)}
-                            className="group relative flex flex-col gap-1 overflow-hidden rounded-lg border border-highlight/40 bg-highlight/10 p-4 outline-none hover:bg-highlight/15 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-5 sm:pr-40"
+                            className="vivid vivid-deep group relative flex flex-col gap-1 overflow-hidden rounded-lg card-line p-4 transition-colors outline-none hover:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-5 sm:pr-40"
                         >
                             <SubtestArt
                                 type={pick.type}
                                 className="absolute -right-3 -bottom-4 hidden h-32 text-highlight opacity-60 sm:block"
                             />
-                            <span className="relative text-sm font-medium text-highlight-ink dark:text-highlight">
+                            <span className="relative text-sm font-medium">
                                 {recommended.reason === 'weak'
                                     ? `Disarankan: skor ${pick.topic} kamu baru ${recommended.pct}%`
                                     : 'Lanjutkan belajar'}
@@ -124,7 +126,7 @@ export default function ModuleIndex({
                         aria-label="Daftar isi materi"
                         className="hidden lg:block"
                     >
-                        <div className="sticky top-4 flex flex-col gap-4 rounded-lg border bg-card p-5">
+                        <div className="sticky top-4 flex flex-col gap-4 rounded-lg card-line bg-card p-5">
                             <Progress
                                 done={done}
                                 total={modules.length}
@@ -207,9 +209,12 @@ function ModuleCard({ module: m }: { module: Module }) {
     return (
         <Link
             href={show(m.id)}
-            className="group flex h-full flex-col overflow-hidden rounded-lg border bg-card outline-none hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="group flex h-full flex-col overflow-hidden rounded-lg card-line bg-card transition outline-none hover:border-primary motion-safe:hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-            <CardBanner art={<SubtestArt type={m.type} />}>
+            <CardBanner
+                vivid={SUBTEST_VIVID[m.type]}
+                art={<SubtestArt type={m.type} />}
+            >
                 <p className="text-xs font-medium text-muted-foreground">
                     {m.topic}
                 </p>

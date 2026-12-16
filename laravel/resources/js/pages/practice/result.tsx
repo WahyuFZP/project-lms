@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { QuestionReview } from '@/components/question-review';
 import type { ReviewQuestion } from '@/components/question-review';
+import { ScoreHero } from '@/components/score-hero';
 import { Button } from '@/components/ui/button';
 import { index, show } from '@/routes/practice';
 
@@ -26,16 +27,14 @@ export default function PracticeResult({
                 }
             />
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
+                <ScoreHero
+                    label={topic ? `Latihan ${topic.type}` : 'Latihan ulang'}
+                    title={topic ? topic.name : 'Ulang soal belum poin penuh'}
+                    score={score}
+                    max={max}
+                />
                 <div>
-                    <p className="text-sm text-muted-foreground">
-                        {topic
-                            ? `Latihan ${topic.type} · ${topic.name}`
-                            : 'Ulang soal belum poin penuh'}
-                    </p>
-                    <h1 className="mt-1 text-2xl font-semibold">
-                        {score} dari {max} poin
-                    </h1>
-                    <div className="mt-3 flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2">
                         {topic && (
                             <Button asChild>
                                 <Link href={show(topic.id)}>

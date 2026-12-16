@@ -198,8 +198,15 @@ export function AkbarArt({ className }: { className?: string }) {
  * Card header that carries the card's label and title over its line art, so the
  * art reads as a backdrop for content rather than an empty placeholder band.
  */
-export type Vivid = 'pink' | 'orange' | 'blue' | 'purple';
-export const VIVID: Vivid[] = ['pink', 'orange', 'blue', 'purple'];
+export type Vivid = 'deep' | 'base' | 'light';
+export const VIVID: Vivid[] = ['deep', 'base', 'light'];
+/** Each subtest keeps one depth of blue on every page, next to its own line art. */
+export const SUBTEST_VIVID: Record<string, Vivid> = {
+    TWK: 'deep',
+    TIU: 'base',
+    TKP: 'light',
+    SKB: 'deep',
+};
 
 export function CardBanner({
     art,

@@ -23,7 +23,9 @@ export default function AdminAnnouncements({
             <Head title="Pengumuman" />
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4 sm:p-6">
                 <div>
-                    <h1 className="text-2xl font-semibold">Pengumuman</h1>
+                    <h1 className="text-3xl leading-tight font-bold tracking-tight">
+                        Pengumuman
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Tiga pengumuman terbaru tampil di dashboard semua
                         peserta. Isi waktu tayang untuk menjadwalkannya.
@@ -33,7 +35,7 @@ export default function AdminAnnouncements({
                 <Form
                     {...store.form()}
                     resetOnSuccess
-                    className="flex flex-col gap-4 rounded-lg border bg-card p-4"
+                    className="flex flex-col gap-4 rounded-lg card-line bg-card p-4"
                 >
                     {({ processing, errors }) => (
                         <>
@@ -84,7 +86,7 @@ export default function AdminAnnouncements({
                         Belum ada pengumuman.
                     </p>
                 ) : (
-                    <ul className="divide-y rounded-lg border bg-card">
+                    <ul className="divide-y rounded-lg card-line bg-card">
                         {announcements.map((a) => {
                             const scheduled =
                                 Date.parse(a.published_at) > Date.now();

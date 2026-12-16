@@ -41,7 +41,9 @@ export default function ExamReview({
                     <p className="text-sm text-muted-foreground">
                         {packageName}
                     </p>
-                    <h1 className="mt-1 text-2xl font-semibold">Pembahasan</h1>
+                    <h1 className="mt-1 text-3xl leading-tight font-bold tracking-tight">
+                        Pembahasan
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Opsi ditampilkan dengan urutan A–E dari bank soal. Saat
                         ujian, urutannya diacak, jadi hurufnya bisa berbeda dari

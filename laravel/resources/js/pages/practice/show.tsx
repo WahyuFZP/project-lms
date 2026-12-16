@@ -48,7 +48,9 @@ export default function PracticeShow({ topic, retry, questions }: Props) {
             >
                 <div>
                     <p className="text-sm text-muted-foreground">{eyebrow}</p>
-                    <h1 className="mt-1 text-2xl font-semibold">{title}</h1>
+                    <h1 className="mt-1 text-3xl leading-tight font-bold tracking-tight">
+                        {title}
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Tanpa batas waktu. Soal yang tidak dijawab dihitung 0
                         poin.
@@ -72,7 +74,7 @@ export default function PracticeShow({ topic, retry, questions }: Props) {
                         <ol className="flex flex-col gap-4">
                             {questions.map((q, i) => (
                                 <li key={q.id}>
-                                    <fieldset className="rounded-lg border bg-card p-4">
+                                    <fieldset className="rounded-lg card-line bg-card p-4">
                                         <legend className="sr-only">
                                             Soal {i + 1}
                                         </legend>
