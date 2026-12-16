@@ -215,8 +215,13 @@ class TryoutTest extends TestCase
             ->where('sections', ['TWK', 'TIU', 'TKP']));
         $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
             ->where('activeSessionId', null)
-            ->has('history', 1)
-            ->where('attempts.total', 1)->has('attempts.data', 1));
+            ->has('history', 1));
+        $this->get(route('history.index'))->assertInertia(fn (Assert $page) => $page
+            ->component('history/index')
+            ->has('attempts.data', 1)->where('attempts.data.0.scores.TKP', 160)
+            ->where('stats.taken', 1)->where('stats.passed', 0));
+        $this->actingAs(User::factory()->create())->get(route('history.index'))
+            ->assertInertia(fn (Assert $page) => $page->where('attempts.total', 0)->where('stats.taken', 0));
     }
 
     public function test_dashboard_summarises_attempts_weak_topics_and_the_next_event(): void

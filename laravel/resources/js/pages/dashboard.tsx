@@ -1,12 +1,5 @@
 import { Form, Head, Link, usePage } from '@inertiajs/react';
-import {
-    CalendarDays,
-    Check,
-    ChevronRight,
-    Clock,
-    FileText,
-    Megaphone,
-} from 'lucide-react';
+import { CalendarDays, Check, Clock, FileText, Megaphone } from 'lucide-react';
 import { useState } from 'react';
 import {
     DailyQuests,
@@ -14,9 +7,7 @@ import {
     GovBuilding,
     Leaderboard,
     NextEventCard,
-    ProfileCard,
     ScoreProgress,
-    SubtestAverages,
     WeakTopics,
 } from '@/components/dashboard-insights';
 import type {
@@ -28,8 +19,15 @@ import type {
     Study,
     WeakTopic,
 } from '@/components/dashboard-insights';
+import {
+    ProfilePanel,
+    ScoreGauge,
+    StudyWeek,
+    SubtestCards,
+} from '@/components/dashboard-panels';
+import { Skyline } from '@/components/scenery';
 import InputError from '@/components/input-error';
-import { Pager, pageUrl } from '@/components/pager';
+import { Pager } from '@/components/pager';
 import { Button } from '@/components/ui/button';
 import { useNow } from '@/hooks/use-now';
 import {
@@ -40,7 +38,8 @@ import {
 } from '@/components/card-art';
 import { cn } from '@/lib/utils';
 import { dashboard, packages as buyPackages } from '@/routes';
-import { result, show } from '@/routes/exam';
+import { show } from '@/routes/exam';
+import { index as historyIndex } from '@/routes/history';
 import { index as practice } from '@/routes/practice';
 import { start } from '@/routes/tryouts';
 import type { Auth } from '@/types';
@@ -66,22 +65,8 @@ type Active = {
     answered: number;
     total: number;
 };
-type HistoryRow = Pick<
-    Attempt,
-    'id' | 'name' | 'submitted_at' | 'total' | 'passed' | 'skb'
->;
-type Paginated<T> = {
-    data: T[];
-    current_page: number;
-    last_page: number;
-    total: number;
-    from: number | null;
-    to: number | null;
-    first_page_url: string;
-};
 type Props = {
     packages: Package[];
-    attempts: Paginated<HistoryRow>;
     attemptsLeft: number;
     activeSessionId: string | null;
     active: Active | null;
@@ -139,7 +124,6 @@ const fmt = (iso: string) =>
 
 export default function Dashboard({
     packages,
-    attempts,
     attemptsLeft,
     activeSessionId,
     active,
@@ -169,10 +153,11 @@ export default function Dashboard({
                 <div className="flex min-w-0 flex-col gap-6 xl:col-start-1">
                     <section
                         aria-labelledby="greeting"
-                        className="relative overflow-hidden rounded-lg card-line bg-secondary p-5 sm:p-6"
+                        className="vivid vivid-deep relative isolate overflow-hidden rounded-lg card-line p-5 sm:p-6"
                     >
-                        <GovBuilding className="pointer-events-none absolute -right-4 -bottom-6 hidden h-40 w-56 text-secondary-foreground/20 sm:block" />
-                        <div className="relative sm:max-w-[calc(100%-13rem)]">
+                        <div aria-hidden className="batik opacity-15" />
+                        <Skyline className="absolute inset-x-0 bottom-0 -z-10 h-20 w-full opacity-30 lg:left-auto lg:h-full lg:w-1/2 lg:mask-l-from-70%" />
+                        <div className="relative sm:max-w-md lg:max-w-1/2">
                             <h1
                                 id="greeting"
                                 className="text-2xl font-extrabold tracking-tight sm:text-3xl"
@@ -219,57 +204,61 @@ export default function Dashboard({
                         </section>
                     )}
 
-                    <section
-                        aria-label="Ringkasan"
-                        className="grid gap-4 md:grid-cols-2 md:max-[87.5rem]:*:first:col-span-2 min-[87.5rem]:grid-cols-3"
-                    >
-                        <ProfileCard
-                            name={auth.user.name}
-                            avatar={auth.user.avatar}
-                            formation={formation}
+                    <SubtestCards history={skdHistory} />
+                    <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+                        <StudyWeek study={study} />
+                        <ScoreGauge
                             stats={stats}
-                            attemptsLeft={attemptsLeft}
+                            latest={skdHistory[0]?.total}
+                            board={leaderboard}
                         />
-                        <DailyQuests
-                            study={study}
-                            weak={weakTopics[0]}
-                            active={
-                                activeSessionId && active
-                                    ? {
-                                          id: activeSessionId,
-                                          answered: active.answered,
-                                          total: active.total,
-                                      }
-                                    : null
-                            }
-                        />
-                        <div>
-                            <SubtestAverages history={skdHistory} />
-                        </div>
-                    </section>
+                    </div>
+                    <Leaderboard board={leaderboard} />
                 </div>
 
                 <aside
-                    aria-label="Jadwal, peringkat, dan formasi"
+                    aria-label="Profil, misi, dan jadwal"
                     className="flex flex-col gap-4 xl:col-start-2 xl:row-span-2 xl:row-start-1"
                 >
+                    <ProfilePanel
+                        name={auth.user.name}
+                        avatar={auth.user.avatar}
+                        formation={formation}
+                        stats={stats}
+                        attemptsLeft={attemptsLeft}
+                        study={study}
+                    />
+                    <DailyQuests
+                        study={study}
+                        weak={weakTopics[0]}
+                        active={
+                            activeSessionId && active
+                                ? {
+                                      id: activeSessionId,
+                                      answered: active.answered,
+                                      total: active.total,
+                                  }
+                                : null
+                        }
+                    />
                     {nextEvent ? (
                         <NextEventCard event={nextEvent} />
                     ) : (
                         <section
                             aria-labelledby="no-event"
-                            className="rounded-lg card-line bg-card p-4 sm:p-5"
+                            className="overflow-hidden rounded-lg card-line bg-card"
                         >
-                            <h2 id="no-event" className="font-semibold">
-                                Try-out akbar
-                            </h2>
-                            <p className="mt-1 text-sm text-muted-foreground">
+                            <CardBanner vivid="light" art={<AkbarArt />}>
+                                <h2 id="no-event" className="font-semibold">
+                                    Try-out akbar
+                                </h2>
+                            </CardBanner>
+                            <p className="p-4 text-sm text-muted-foreground sm:p-5">
                                 Belum ada jadwal baru. Jadwal berikutnya muncul
                                 di sini begitu diumumkan.
                             </p>
                         </section>
                     )}
-                    <Leaderboard board={leaderboard} />
                     {weakTopics.length > 0 && (
                         <WeakTopics topics={weakTopics} />
                     )}
@@ -278,17 +267,29 @@ export default function Dashboard({
 
                 <div className="flex min-w-0 flex-col gap-6 xl:col-start-1">
                     {skdHistory.length > 0 ? (
-                        <ScoreProgress history={skdHistory} />
+                        <div className="flex flex-col items-start gap-2">
+                            <div className="w-full">
+                                <ScoreProgress history={skdHistory} />
+                            </div>
+                            <Link
+                                href={historyIndex()}
+                                className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+                            >
+                                Lihat semua riwayat
+                            </Link>
+                        </div>
                     ) : (
                         <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
                             Selesaikan satu try-out untuk melihat progres skor
                             TWK, TIU, dan TKP terhadap ambang batasnya.
                         </p>
                     )}
+                </div>
 
+                <div className="min-w-0 xl:col-span-2">
                     <section
                         aria-labelledby="packages"
-                        className="rounded-lg border bg-muted/40 p-4 sm:p-5"
+                        className="rounded-lg border bg-background p-4 sm:p-5"
                     >
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <h2
@@ -361,83 +362,6 @@ export default function Dashboard({
                             </p>
                         )}
                     </section>
-
-                    <section
-                        aria-labelledby="history"
-                        className="flex flex-col gap-3 rounded-lg border bg-muted/40 p-4 sm:p-5"
-                    >
-                        <h2
-                            id="history"
-                            className="flex items-center gap-2 text-lg font-semibold"
-                        >
-                            Riwayat
-                            {attempts.total > 0 && (
-                                <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground font-mono tabular-nums">
-                                    {attempts.total}
-                                </span>
-                            )}
-                        </h2>
-                        {attempts.total === 0 ? (
-                            <p className="text-sm text-muted-foreground">
-                                Skor try-out yang sudah kamu selesaikan muncul
-                                di sini.
-                            </p>
-                        ) : (
-                            <>
-                                <ul className="divide-y overflow-hidden rounded-lg card-line bg-card">
-                                    {attempts.data.map((h) => (
-                                        <li key={h.id}>
-                                            <Link
-                                                href={result(h.id)}
-                                                className="group flex items-center gap-4 px-4 py-3 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
-                                            >
-                                                <span className="min-w-0 flex-1">
-                                                    <span className="block truncate font-medium">
-                                                        {h.name}
-                                                    </span>
-                                                    <span className="block text-sm text-muted-foreground">
-                                                        {fmt(h.submitted_at)}
-                                                    </span>
-                                                </span>
-                                                <span className="text-right">
-                                                    <span className="block font-semibold font-mono tabular-nums">
-                                                        {h.total}
-                                                    </span>
-                                                    {h.skb ? (
-                                                        <span className="text-xs text-muted-foreground">
-                                                            SKB
-                                                        </span>
-                                                    ) : (
-                                                        <PassLabel
-                                                            passed={h.passed}
-                                                        />
-                                                    )}
-                                                </span>
-                                                <ChevronRight
-                                                    aria-hidden
-                                                    className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                                                />
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                                <Pager
-                                    label="Halaman riwayat"
-                                    page={attempts.current_page}
-                                    last={attempts.last_page}
-                                    href={(n) =>
-                                        pageUrl(
-                                            attempts.first_page_url,
-                                            n,
-                                            'riwayat',
-                                        )
-                                    }
-                                    only={['attempts']}
-                                    summary={`${attempts.from}–${attempts.to} dari ${attempts.total} percobaan`}
-                                />
-                            </>
-                        )}
-                    </section>
                 </div>
             </div>
         </>
@@ -483,10 +407,15 @@ function PackageGroup({
                     <li
                         key={p.id}
                         id={`paket-${p.id}`}
-                        className="animate-rise scroll-mt-20"
+                        className="animate-rise scroll-mt-20 only:col-span-full"
                         style={{ animationDelay: `${i * 60}ms` }}
                     >
-                        <PackageCard p={p} locked={locked} noQuota={noQuota} />
+                        <PackageCard
+                            p={p}
+                            locked={locked}
+                            noQuota={noQuota}
+                            wide={items.length === 1}
+                        />
                     </li>
                 ))}
             </ul>
@@ -596,7 +525,7 @@ function ResumeCard({ id, active }: { id: string; active: Active }) {
     return (
         <div className="mt-3 overflow-hidden rounded-lg card-line bg-card">
             <div className="flex flex-col sm:flex-row">
-                <div className="h-24 sm:h-auto sm:w-52">
+                <div className="h-24 sm:h-auto sm:w-52 md:max-lg:hidden">
                     <Navigator
                         filled={Math.round(pct * 0.3)}
                         tone="highlight"
@@ -658,17 +587,25 @@ function PackageCard({
     p,
     locked,
     noQuota,
+    wide,
 }: {
     p: Package;
     locked: boolean;
     noQuota: boolean;
+    /** The only card in its group lies down to fill the row. */
+    wide: boolean;
 }) {
     const event = Boolean(p.event_id);
     const done = p.attempts > 0;
     const notYet = event && p.opens_at && Date.parse(p.opens_at) > Date.now();
 
     return (
-        <article className="flex h-full flex-col overflow-hidden rounded-lg card-line bg-card transition-colors hover:border-primary">
+        <article
+            className={cn(
+                'flex h-full flex-col overflow-hidden rounded-lg card-line bg-card transition-colors hover:border-primary',
+                wide && 'lg:grid lg:grid-cols-[2fr_3fr]',
+            )}
+        >
             <CardBanner
                 tone={event ? 'highlight' : 'primary'}
                 // Colour follows the package id, so a card keeps its colour across filters and pages.

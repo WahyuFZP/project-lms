@@ -29,7 +29,10 @@ class OrderController extends Controller
             'voucher' => ['nullable', 'string', 'max:40'],
         ]);
 
-        return to_route('orders.show', Orders::create($request->user()->id, $data['product_id'], $data['voucher'] ?? null));
+        $order = Orders::create($request->user()->id, $data['product_id'], $data['voucher'] ?? null);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Pesanan dibuat. Lanjutkan dengan pembayaran.']);
+
+        return to_route('orders.show', $order);
     }
 
     public function show(Request $request, string $order): Response
@@ -50,6 +53,7 @@ class OrderController extends Controller
     {
         abort_unless(DB::table('orders')->where('id', $order)->where('user_id', $request->user()->id)->exists(), 404);
         Orders::cancel($order);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Pesanan dibatalkan.']);
 
         return back();
     }

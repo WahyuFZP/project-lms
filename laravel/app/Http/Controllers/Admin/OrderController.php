@@ -42,6 +42,7 @@ class OrderController extends Controller
     public function confirm(Request $request, string $order): RedirectResponse
     {
         Orders::markPaid($order, $request->user()->id);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Pembayaran dikonfirmasi. Kuota peserta sudah ditambahkan.']);
 
         return back();
     }
@@ -49,6 +50,7 @@ class OrderController extends Controller
     public function cancel(string $order): RedirectResponse
     {
         Orders::cancel($order);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Pesanan dibatalkan.']);
 
         return back();
     }
@@ -65,6 +67,7 @@ class OrderController extends Controller
         // The admin types the date in WIB.
         $data['expires_at'] = isset($data['expires_at']) ? Carbon::parse($data['expires_at'], 'Asia/Jakarta')->utc() : null;
         DB::table('vouchers')->insert([...$data, 'created_at' => now(), 'updated_at' => now()]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Voucher dibuat.']);
 
         return back();
     }
@@ -72,6 +75,7 @@ class OrderController extends Controller
     public function toggleVoucher(int $voucher): RedirectResponse
     {
         DB::table('vouchers')->where('id', $voucher)->update(['active' => DB::raw('NOT active'), 'updated_at' => now()]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Status voucher diubah.']);
 
         return back();
     }

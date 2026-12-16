@@ -121,7 +121,11 @@ class PracticeTest extends TestCase
             ]);
         }
 
-        $this->assertSame(['today' => 0, 'target' => 20, 'streak' => 3], TryoutController::study($user->id, $now));
+        $study = TryoutController::study($user->id, $now);
+        $this->assertSame([0, 20, 3], [$study['today'], $study['target'], $study['streak']]);
+        // 14 Dec 2026 is a Monday: a new week starts empty, and the day before closes the week with all three days.
+        $this->assertSame(['2026-12-14', '2026-12-14'], [$study['date'], $study['week'][0]['date']]);
+        $this->assertSame([0, 0, 0, 0, 1, 1, 1], array_column(TryoutController::study($user->id, $now->copy()->subDay())['week'], 'practice'));
         $this->assertSame(0, TryoutController::study($user->id, $now->copy()->addDays(2))['streak']);
     }
 }

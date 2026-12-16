@@ -45,6 +45,7 @@ class ModuleController extends Controller
     {
         abort_unless(DB::table('modules')->where('id', $module)->exists(), 404);
         DB::table('module_progress')->insertOrIgnore(['user_id' => $request->user()->id, 'module_id' => $module, 'completed_at' => now()]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Modul ditandai selesai.']);
 
         return back();
     }
@@ -52,6 +53,7 @@ class ModuleController extends Controller
     public function undo(Request $request, int $module): RedirectResponse
     {
         DB::table('module_progress')->where(['user_id' => $request->user()->id, 'module_id' => $module])->delete();
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Tanda selesai dibatalkan.']);
 
         return back();
     }

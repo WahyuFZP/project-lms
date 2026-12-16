@@ -4,6 +4,7 @@ import {
     BookOpenCheck,
     FileQuestion,
     CalendarClock,
+    History,
     Library,
     NotebookPen,
     Users,
@@ -28,6 +29,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard, packages } from '@/routes';
+import { index as history } from '@/routes/history';
 import { index as modules } from '@/routes/modules';
 import { index as adminAnnouncements } from '@/routes/admin/announcements';
 import { index as adminEvents } from '@/routes/admin/events';
@@ -45,6 +47,7 @@ const learn: NavItem[] = [
     { title: 'Materi', href: modules(), icon: Library },
     { title: 'Latihan topik', href: practice(), icon: BookOpenCheck },
     { title: 'Soal tersimpan', href: saved(), icon: Bookmark },
+    { title: 'Riwayat', href: history(), icon: History },
     { title: 'Ranking', href: rankings(), icon: ListOrdered },
 ];
 const account: NavItem[] = [
@@ -100,16 +103,16 @@ export function AppSidebar() {
             <SidebarFooter>
                 {auth.user.role !== 'admin' && (
                     // Hidden in icon mode: a card cannot shrink to an icon.
-                    <div className="rounded-lg card-line bg-card p-3 group-data-[collapsible=icon]:hidden">
+                    <div className="rounded-lg card-line bg-sidebar-accent p-3 text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden">
                         <p className="font-display text-sm font-bold">
                             Tambah kuota try-out
                         </p>
-                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        <p className="mt-1 text-xs leading-relaxed">
                             Satu kuota terpakai setiap kali try-out dimulai.
                         </p>
                         <Link
                             href={packages()}
-                            className="mt-3 inline-flex h-9 w-full items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                            className="mt-3 inline-flex h-9 w-full items-center justify-center rounded-md bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary/90 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar-accent focus-visible:outline-none"
                         >
                             Lihat Paket
                         </Link>

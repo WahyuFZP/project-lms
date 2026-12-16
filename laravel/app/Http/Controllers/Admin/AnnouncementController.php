@@ -36,6 +36,7 @@ class AnnouncementController extends Controller
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Pengumuman disimpan.']);
 
         return back();
     }
@@ -43,6 +44,7 @@ class AnnouncementController extends Controller
     public function destroy(int $announcement): RedirectResponse
     {
         DB::table('announcements')->where('id', $announcement)->delete();
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Pengumuman dihapus.']);
 
         return back();
     }

@@ -81,7 +81,9 @@ class AnnouncementTest extends TestCase
         ]);
 
         $this->actingAs($user)->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
-            ->has('announcements', 1)->where('announcements.0.title', 'Jadwal baru'));
+            ->has('announcements', 1)->where('announcements.0.title', 'Jadwal baru')
+            ->where('notifications', fn ($n) => collect($n)->pluck('title')->contains('Jadwal baru')
+                && ! collect($n)->pluck('title')->contains('Nanti')));
 
         $id = DB::table('announcements')->where('title', 'Jadwal baru')->value('id');
         $this->actingAs($admin)->delete(route('admin.announcements.destroy', $id))->assertRedirect();

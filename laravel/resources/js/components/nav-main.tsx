@@ -28,6 +28,7 @@ function Group({ label, items }: NavGroup) {
                             asChild
                             isActive={isCurrentUrl(item.href)}
                             tooltip={{ children: item.title }}
+                            className="data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground data-[active=true]:hover:bg-sidebar-primary"
                         >
                             <Link href={item.href} prefetch>
                                 {item.icon && <item.icon />}

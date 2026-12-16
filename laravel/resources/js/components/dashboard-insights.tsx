@@ -7,7 +7,6 @@ import {
     Flame,
     Trophy,
     Users,
-    X,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useInitials } from '@/hooks/use-initials';
@@ -57,71 +56,6 @@ const dayFmt = (iso: string) =>
         month: 'short',
     });
 
-export function ProfileCard({
-    name,
-    avatar,
-    formation,
-    stats,
-    attemptsLeft,
-}: {
-    name: string;
-    avatar?: string;
-    formation: Formation;
-    stats: Stats;
-    attemptsLeft: number;
-}) {
-    const items: [string, string | number][] = [
-        ['Skor terbaik', stats.best ?? '-'],
-        ['Rata-rata', stats.average ?? '-'],
-        ['Lolos ambang', stats.taken ? `${stats.passed}/${stats.taken}` : '-'],
-        ['Sisa kuota', attemptsLeft],
-    ];
-
-    return (
-        <section
-            aria-labelledby="profile"
-            className="vivid vivid-deep rounded-lg card-line p-4 sm:p-5"
-        >
-            <div className="flex items-center gap-3">
-                <Initials
-                    name={name}
-                    src={avatar}
-                    className="size-14 text-lg ring-2 ring-primary ring-offset-2 ring-offset-card"
-                />
-                <div className="min-w-0">
-                    <h2 id="profile" className="truncate font-semibold">
-                        {name}
-                    </h2>
-                    <p className="truncate text-sm text-muted-foreground">
-                        {formation
-                            ? `Target formasi ${formation.code}`
-                            : 'Formasi target belum dipilih'}
-                    </p>
-                </div>
-            </div>
-            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-4">
-                {items.map(([label, value]) => (
-                    <div key={label}>
-                        <dt className="text-xs text-muted-foreground">
-                            {label}
-                        </dt>
-                        <dd
-                            className={cn(
-                                'font-mono text-xl font-medium tabular-nums',
-                                label === 'Sisa kuota' &&
-                                    attemptsLeft === 0 &&
-                                    'text-destructive',
-                            )}
-                        >
-                            {value}
-                        </dd>
-                    </div>
-                ))}
-            </dl>
-        </section>
-    );
-}
-
 // Maximum points per SKD subtest (TWK 30×5, TIU 35×5, TKP 45×5).
 export const SKD_MAX: Record<string, number> = { TWK: 150, TIU: 175, TKP: 225 };
 
@@ -149,78 +83,6 @@ export function ThresholdBar({
                 style={{ left: `${(pass / max) * 100}%` }}
             />
         </div>
-    );
-}
-
-export function SubtestAverages({ history }: { history: Attempt[] }) {
-    const rows = SKD_ORDER.map((sec) => ({
-        sec,
-        avg: Math.round(
-            history.reduce((t, h) => t + (h.scores[sec] ?? 0), 0) /
-                Math.max(1, history.length),
-        ),
-        pass: history[0]?.passing_grade[sec] ?? 0,
-        max: SKD_MAX[sec],
-    }));
-
-    return (
-        <section
-            aria-labelledby="subtests"
-            className="vivid vivid-light h-full rounded-lg card-line p-4 sm:p-5"
-        >
-            <h2 id="subtests" className="font-semibold">
-                Rata-rata per subtes
-            </h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-                {history.length
-                    ? `Dari ${history.length} try-out SKD terakhir, dibanding ambang batas.`
-                    : 'Muncul setelah kamu menyelesaikan try-out SKD pertama.'}
-            </p>
-            {history.length > 0 && (
-                <ul className="mt-4 flex flex-col gap-3">
-                    {rows.map((r) => {
-                        const ok = r.avg >= r.pass;
-
-                        return (
-                            <li key={r.sec}>
-                                <div className="flex items-baseline justify-between gap-2 text-sm">
-                                    <span className="font-medium">{r.sec}</span>
-                                    <span className="font-mono tabular-nums">
-                                        {r.avg}
-                                        <span className="text-muted-foreground">
-                                            {' '}
-                                            / ambang {r.pass}
-                                        </span>
-                                    </span>
-                                </div>
-                                <ThresholdBar
-                                    score={r.avg}
-                                    pass={r.pass}
-                                    max={r.max}
-                                />
-                                <p
-                                    className={cn(
-                                        'mt-1 flex items-center gap-1 text-xs',
-                                        ok
-                                            ? 'text-primary'
-                                            : 'text-destructive',
-                                    )}
-                                >
-                                    {ok ? (
-                                        <Check aria-hidden className="size-4" />
-                                    ) : (
-                                        <X aria-hidden className="size-4" />
-                                    )}
-                                    {ok
-                                        ? 'Di atas ambang'
-                                        : `Kurang ${r.pass - r.avg} poin`}
-                                </p>
-                            </li>
-                        );
-                    })}
-                </ul>
-            )}
-        </section>
     );
 }
 
@@ -290,7 +152,7 @@ function Podium({ row, first }: { row: Row; first: boolean }) {
                         'absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-md px-1.5 font-mono text-xs font-medium tabular-nums',
                         first
                             ? 'bg-primary text-primary-foreground'
-                            : 'bg-muted text-foreground',
+                            : 'bg-card text-foreground',
                     )}
                 >
                     #{row.rank}
@@ -345,53 +207,59 @@ export function Leaderboard({ board }: { board: Board }) {
                 </p>
             ) : (
                 <>
-                    <ol
-                        aria-label="Tiga teratas"
-                        className="mt-5 grid grid-cols-3 items-start gap-2"
-                    >
-                        {podium.map((r) => (
-                            <Podium
-                                key={r.rank + r.name}
-                                row={r}
-                                first={r.rank === 1}
-                            />
-                        ))}
-                    </ol>
-                    {rest.length > 0 && (
-                        <ol start={4} className="mt-4 divide-y border-t">
-                            {rest.map((r) => (
-                                <li
+                    <div className="mt-5 grid gap-4 lg:grid-cols-2 lg:gap-6">
+                        <ol
+                            aria-label="Tiga teratas"
+                            className="vivid vivid-base relative isolate grid grid-cols-3 items-start gap-2 overflow-hidden rounded-lg p-4 lg:h-full lg:content-center"
+                        >
+                            <li aria-hidden className="batik opacity-15" />
+                            {podium.map((r) => (
+                                <Podium
                                     key={r.rank + r.name}
-                                    className={cn(
-                                        'flex items-center gap-3 py-2.5',
-                                        r.isMe &&
-                                            '-mx-2 rounded-md bg-secondary px-2',
-                                    )}
-                                >
-                                    <span className="w-6 shrink-0 font-mono text-sm text-muted-foreground tabular-nums">
-                                        {r.rank}
-                                    </span>
-                                    <Initials
-                                        name={r.name}
-                                        src={r.avatar}
-                                        className="size-8 text-xs"
-                                    />
-                                    <span className="min-w-0 flex-1 truncate text-sm">
-                                        {r.name}
-                                        {r.isMe && (
-                                            <span className="text-muted-foreground">
-                                                {' '}
-                                                (kamu)
-                                            </span>
-                                        )}
-                                    </span>
-                                    <span className="font-mono text-sm tabular-nums">
-                                        {r.total}
-                                    </span>
-                                </li>
+                                    row={r}
+                                    first={r.rank === 1}
+                                />
                             ))}
                         </ol>
-                    )}
+                        {rest.length > 0 && (
+                            <ol
+                                start={4}
+                                className="divide-y border-t lg:border-t-0"
+                            >
+                                {rest.map((r) => (
+                                    <li
+                                        key={r.rank + r.name}
+                                        className={cn(
+                                            'flex items-center gap-3 py-2.5',
+                                            r.isMe &&
+                                                '-mx-2 rounded-md bg-secondary px-2',
+                                        )}
+                                    >
+                                        <span className="w-6 shrink-0 font-mono text-sm text-muted-foreground tabular-nums">
+                                            {r.rank}
+                                        </span>
+                                        <Initials
+                                            name={r.name}
+                                            src={r.avatar}
+                                            className="size-8 text-xs"
+                                        />
+                                        <span className="min-w-0 flex-1 truncate text-sm">
+                                            {r.name}
+                                            {r.isMe && (
+                                                <span className="text-muted-foreground">
+                                                    {' '}
+                                                    (kamu)
+                                                </span>
+                                            )}
+                                        </span>
+                                        <span className="font-mono text-sm tabular-nums">
+                                            {r.total}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ol>
+                        )}
+                    </div>
                     {board.me && !board.top.some((r) => r.isMe) && (
                         <p className="mt-3 rounded-md bg-secondary px-3 py-2 text-sm text-secondary-foreground">
                             Posisimu{' '}
@@ -428,7 +296,15 @@ export function Leaderboard({ board }: { board: Board }) {
     );
 }
 
-export type Study = { today: number; target: number; streak: number };
+export type Study = {
+    /** Today in WIB. */
+    date: string;
+    today: number;
+    target: number;
+    streak: number;
+    /** Monday to Sunday of the current WIB week. */
+    week: { date: string; tryout: number; practice: number }[];
+};
 
 type Quest = {
     title: string;
@@ -488,7 +364,7 @@ export function DailyQuests({
     return (
         <section
             aria-labelledby="quests"
-            className="vivid vivid-base h-full rounded-lg card-line p-4 sm:p-5"
+            className="rounded-lg card-line bg-card p-4 sm:p-5"
         >
             <div className="flex items-start justify-between gap-3">
                 <h2 id="quests" className="font-semibold">
@@ -517,7 +393,7 @@ export function DailyQuests({
                                 <span
                                     aria-hidden
                                     className={cn(
-                                        'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2',
+                                        'mt-0.5 grid size-5 shrink-0 place-items-center rounded border-2',
                                         done
                                             ? 'border-primary bg-primary text-primary-foreground'
                                             : 'border-input',
@@ -600,7 +476,10 @@ export function FormationCard({ formation }: { formation: Formation }) {
             aria-labelledby="formation"
             className="overflow-hidden rounded-lg card-line bg-card"
         >
-            <CardBanner art={<FormationArt code={formation?.code} />}>
+            <CardBanner
+                vivid="deep"
+                art={<FormationArt code={formation?.code} />}
+            >
                 <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                     <Users aria-hidden className="size-3.5" />
                     Posisi di formasi
@@ -959,7 +838,8 @@ export function NextEventCard({ event }: { event: NextEvent }) {
             aria-labelledby="next-event"
             className="overflow-hidden rounded-lg card-line bg-card"
         >
-            <div className="bg-highlight/15 p-4 sm:p-5">
+            <div className="vivid vivid-light relative isolate p-4 sm:p-5">
+                <div aria-hidden className="batik opacity-15" />
                 <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                     <CalendarDays aria-hidden className="size-3.5" />
                     {open

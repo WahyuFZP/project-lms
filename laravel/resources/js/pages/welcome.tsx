@@ -21,7 +21,9 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { SUBTEST_VIVID, SubtestArt } from '@/components/card-art';
 import { HeroPhone } from '@/components/hero-phone';
+import { QuestionGrid, Skyline } from '@/components/scenery';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
 import { dashboard, login, packages, register } from '@/routes';
@@ -365,7 +367,7 @@ export default function Welcome({
         <>
             <Head title="Latihan SKD CPNS" />
             <div ref={root} className="min-h-svh bg-background text-foreground">
-                <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md">
+                <header className="sticky top-0 z-40 border-b-2 border-card-line bg-background shadow-md">
                     <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
                         <Wordmark name={name} />
                         <nav
@@ -415,31 +417,37 @@ export default function Welcome({
                     />
 
                     {blueprint && (
-                        <section className="relative mx-auto max-w-4xl px-5 py-24 text-center sm:px-8">
-                            <Tag tone="primary">Tentang</Tag>
-                            <p
-                                data-words
-                                className="mt-6 text-2xl leading-snug font-semibold text-balance sm:text-4xl"
-                            >
-                                {ABOUT.split(' ').map((w, i) => (
-                                    <span key={i}>{w} </span>
-                                ))}
-                            </p>
-                            <Facts
-                                items={[
-                                    [total, 'Soal', 'dalam satu try-out'],
-                                    [
-                                        blueprint.minutes,
-                                        'Menit',
-                                        'dihitung dari server',
-                                    ],
-                                    [
-                                        blueprint.sections.length,
-                                        'Subtes',
-                                        'TWK, TIU, dan TKP',
-                                    ],
-                                ]}
+                        <section className="vivid vivid-deep relative isolate overflow-hidden">
+                            <div
+                                aria-hidden
+                                className="batik opacity-15 [--batik-fade:to_top]"
                             />
+                            <div className="mx-auto max-w-4xl px-5 py-20 text-center sm:px-8 sm:py-24">
+                                <Tag tone="primary">Tentang</Tag>
+                                <p
+                                    data-words
+                                    className="mt-6 text-2xl leading-snug font-semibold text-balance sm:text-4xl"
+                                >
+                                    {ABOUT.split(' ').map((w, i) => (
+                                        <span key={i}>{w} </span>
+                                    ))}
+                                </p>
+                                <Facts
+                                    items={[
+                                        [total, 'Soal', 'dalam satu try-out'],
+                                        [
+                                            blueprint.minutes,
+                                            'Menit',
+                                            'dihitung dari server',
+                                        ],
+                                        [
+                                            blueprint.sections.length,
+                                            'Subtes',
+                                            'TWK, TIU, dan TKP',
+                                        ],
+                                    ]}
+                                />
+                            </div>
                         </section>
                     )}
 
@@ -448,71 +456,80 @@ export default function Welcome({
                     {blueprint && (
                         <section
                             id="hasil"
-                            className="mx-auto grid max-w-6xl scroll-mt-20 items-center gap-16 px-5 py-24 sm:px-8 lg:grid-cols-2 lg:py-32"
+                            className="relative isolate scroll-mt-20 overflow-hidden"
                         >
-                            <ResultStack blueprint={blueprint} />
-                            <div data-anim="stagger">
-                                <div>
-                                    <Tag>Setelah ujian</Tag>
+                            <div
+                                aria-hidden
+                                className="batik text-primary opacity-8 lg:opacity-20 [--batik-fade:to_right]"
+                            />
+                            <div className="mx-auto grid max-w-6xl items-center gap-16 px-5 py-24 sm:px-8 lg:grid-cols-2 lg:py-28">
+                                <ResultStack blueprint={blueprint} />
+                                <div data-anim="stagger">
+                                    <div>
+                                        <Tag>Setelah ujian</Tag>
+                                    </div>
+                                    <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
+                                        Tahu persis{' '}
+                                        <span className="text-highlight-ink">
+                                            subtes mana
+                                        </span>{' '}
+                                        yang perlu dikejar
+                                    </h2>
+                                    <p className="mt-4 leading-relaxed text-muted-foreground">
+                                        Begitu kamu menekan Selesai, skor keluar
+                                        per subtes lengkap dengan selisihnya
+                                        dari ambang batas.
+                                    </p>
+                                    <ol className="mt-8 flex flex-col">
+                                        {[
+                                            [
+                                                'Pembahasan setiap soal',
+                                                'Jawabanmu, kunci, dan bobot tiap pilihan TKP.',
+                                            ],
+                                            [
+                                                'Ranking try-out akbar',
+                                                'Nasional dan per formasi, nama peserta lain disamarkan.',
+                                            ],
+                                            [
+                                                'Riwayat skor',
+                                                'Kemajuanmu terlihat dari try-out ke try-out.',
+                                            ],
+                                        ].map(([title, body], i) => (
+                                            <li
+                                                key={title}
+                                                className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-t py-4 last:border-b"
+                                            >
+                                                <span className="text-sm font-bold text-highlight-ink font-mono tabular-nums">
+                                                    {String(i + 1).padStart(
+                                                        2,
+                                                        '0',
+                                                    )}
+                                                </span>
+                                                <span>
+                                                    <span className="font-semibold">
+                                                        {title}
+                                                    </span>
+                                                    <span className="mt-0.5 block text-sm text-muted-foreground">
+                                                        {body}
+                                                    </span>
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ol>
+                                    <Link
+                                        href={startHref}
+                                        className={cn(
+                                            pill,
+                                            'group mt-9 h-11 bg-primary text-primary-foreground hover:bg-primary/90',
+                                        )}
+                                    >
+                                        {startLabel}
+                                        <ArrowRight
+                                            aria-hidden
+                                            className="size-4 transition-transform group-hover:translate-x-0.5"
+                                        />
+                                    </Link>
                                 </div>
-                                <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
-                                    Tahu persis{' '}
-                                    <span className="text-highlight-ink">
-                                        subtes mana
-                                    </span>{' '}
-                                    yang perlu dikejar
-                                </h2>
-                                <p className="mt-4 leading-relaxed text-muted-foreground">
-                                    Begitu kamu menekan Selesai, skor keluar per
-                                    subtes lengkap dengan selisihnya dari ambang
-                                    batas.
-                                </p>
-                                <ol className="mt-8 flex flex-col">
-                                    {[
-                                        [
-                                            'Pembahasan setiap soal',
-                                            'Jawabanmu, kunci, dan bobot tiap pilihan TKP.',
-                                        ],
-                                        [
-                                            'Ranking try-out akbar',
-                                            'Nasional dan per formasi, nama peserta lain disamarkan.',
-                                        ],
-                                        [
-                                            'Riwayat skor',
-                                            'Kemajuanmu terlihat dari try-out ke try-out.',
-                                        ],
-                                    ].map(([title, body], i) => (
-                                        <li
-                                            key={title}
-                                            className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-t py-4 last:border-b"
-                                        >
-                                            <span className="text-sm font-bold text-highlight-ink font-mono tabular-nums">
-                                                {String(i + 1).padStart(2, '0')}
-                                            </span>
-                                            <span>
-                                                <span className="font-semibold">
-                                                    {title}
-                                                </span>
-                                                <span className="mt-0.5 block text-sm text-muted-foreground">
-                                                    {body}
-                                                </span>
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ol>
-                                <Link
-                                    href={startHref}
-                                    className={cn(
-                                        pill,
-                                        'group mt-9 h-11 bg-primary text-primary-foreground hover:bg-primary/90',
-                                    )}
-                                >
-                                    {startLabel}
-                                    <ArrowRight
-                                        aria-hidden
-                                        className="size-4 transition-transform group-hover:translate-x-0.5"
-                                    />
-                                </Link>
                             </div>
                         </section>
                     )}
@@ -527,12 +544,13 @@ export default function Welcome({
                         <div
                             data-cta
                             onPointerMove={spotlight}
-                            className="spotlight relative isolate overflow-hidden rounded-lg bg-primary text-primary-foreground"
+                            className="vivid vivid-base spotlight relative isolate overflow-hidden rounded-lg"
                         >
                             <div
                                 aria-hidden
-                                className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-[radial-gradient(currentColor_1px,transparent_1.5px)] [mask-image:linear-gradient(to_top,black,transparent)] bg-[length:18px_18px] opacity-25"
+                                className="batik opacity-15 [--batik-fade:to_bottom]"
                             />
+                            <Skyline className="absolute inset-x-0 bottom-0 -z-10 h-40 w-full opacity-25" />
                             <div className="grid gap-10 px-6 py-14 sm:px-12 md:grid-cols-[1.4fr_1fr] md:items-end md:py-20">
                                 <div data-cta-item>
                                     <Tag>Mulai sekarang</Tag>
@@ -543,7 +561,7 @@ export default function Welcome({
                                         </span>{' '}
                                         pertamamu?
                                     </h2>
-                                    <p className="mt-4 max-w-md opacity-75">
+                                    <p className="mt-4 max-w-md">
                                         Buat akun, kerjakan satu try-out, lalu
                                         pelajari pembahasannya sebelum mencoba
                                         lagi.
@@ -568,13 +586,13 @@ export default function Welcome({
                                         <Link
                                             data-cta-item
                                             href={login()}
-                                            className="group flex items-center justify-between gap-4 rounded-lg border border-current/15 p-5 backdrop-blur-sm transition-colors hover:bg-current/5"
+                                            className="group flex items-center justify-between gap-4 rounded-lg border bg-secondary p-5 transition-colors hover:bg-muted"
                                         >
                                             <span>
                                                 <span className="block font-semibold">
                                                     Sudah punya akun?
                                                 </span>
-                                                <span className="text-sm opacity-70">
+                                                <span className="text-sm">
                                                     Lanjutkan try-out dan lihat
                                                     riwayat skormu.
                                                 </span>
@@ -750,8 +768,11 @@ function Wordmark({ name }: { name: string }) {
             href="/"
             className="flex items-center gap-2 rounded-md text-lg font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-            <AppLogoIcon aria-hidden animate className="size-8" />
-            {name}
+            <AppLogoIcon aria-hidden animate className="size-8 shrink-0" />
+            {/* Narrow phones have no room for the name beside the menu; screen readers still get it. */}
+            <span className="whitespace-nowrap max-[26rem]:[header_&]:sr-only">
+                {name}
+            </span>
         </Link>
     );
 }
@@ -768,8 +789,9 @@ function Hero({
     startLabel: string;
 }) {
     return (
-        <section className="relative isolate overflow-hidden">
-            <div className="mx-auto grid max-w-6xl items-center gap-16 px-5 pt-12 pb-24 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:pt-16 lg:pb-32">
+        <section className="relative isolate overflow-hidden bg-linear-to-b from-secondary to-background">
+            <Skyline className="absolute inset-x-0 bottom-0 -z-10 h-44 w-full text-primary opacity-30 lg:h-72" />
+            <div className="mx-auto grid max-w-6xl items-center gap-16 px-5 pt-12 pb-16 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:pt-16 lg:pb-24">
                 <div data-hero>
                     <h1 className="text-4xl leading-tight font-extrabold tracking-tight text-balance sm:text-5xl">
                         Latihan SKD Lebih Terarah &amp;{' '}
@@ -870,8 +892,12 @@ function Fact({ n, label, sub }: { n: number; label: string; sub: string }) {
 
 function Subtests({ blueprint }: { blueprint: Blueprint }) {
     return (
-        <section id="subtes" className="scroll-mt-20 bg-muted/60">
+        <section
+            id="subtes"
+            className="relative isolate scroll-mt-20 overflow-hidden bg-muted/60"
+        >
             <div className="mx-auto max-w-6xl px-5 py-24 sm:px-8 lg:py-28">
+                <QuestionGrid className="absolute top-12 right-[max(1.25rem,calc(50%-36rem))] -z-10 hidden w-[30rem] text-primary opacity-30 lg:block" />
                 <div data-anim="stagger" className="max-w-xl">
                     <div>
                         <Tag>Subtes SKD</Tag>
@@ -892,7 +918,7 @@ function Subtests({ blueprint }: { blueprint: Blueprint }) {
                     <ThresholdChart blueprint={blueprint} />
 
                     <ul data-anim="cards" className="flex flex-col gap-3">
-                        {blueprint.sections.map((s, i) => {
+                        {blueprint.sections.map((s) => {
                             const info = SECTION_INFO[s.section];
                             const max = s.count * MAX_PER_QUESTION;
                             const pass = blueprint.passingGrade[s.section];
@@ -901,11 +927,12 @@ function Subtests({ blueprint }: { blueprint: Blueprint }) {
                                 <li
                                     key={s.section}
                                     onPointerMove={spotlight}
-                                    className="spotlight group relative grid grid-cols-[auto_1fr_auto] items-center gap-x-5 overflow-hidden rounded-lg card-line bg-card px-5 py-5 transition-colors duration-300 hover:border-primary"
+                                    className={`vivid vivid-${SUBTEST_VIVID[s.section]} spotlight group relative grid grid-cols-[auto_1fr_auto] items-center gap-x-4 overflow-hidden rounded-lg card-line px-5 py-6 sm:gap-x-5`}
                                 >
-                                    <span className="text-stroke text-5xl font-bold tracking-tight font-mono tabular-nums">
-                                        {String(i + 1).padStart(2, '0')}
-                                    </span>
+                                    <SubtestArt
+                                        type={s.section}
+                                        className="w-14 sm:w-20"
+                                    />
                                     <span className="min-w-0">
                                         <span className="block text-lg font-bold">
                                             {s.section}{' '}
@@ -1029,7 +1056,10 @@ function ResultStack({ blueprint }: { blueprint: Blueprint }) {
 
 function Faq() {
     return (
-        <section id="faq" className="scroll-mt-20 bg-muted/60">
+        <section
+            id="faq"
+            className="relative isolate scroll-mt-20 overflow-hidden bg-muted/60"
+        >
             <div className="mx-auto grid max-w-6xl gap-10 px-5 py-24 sm:px-8 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
                 <div
                     data-anim="stagger"
@@ -1048,6 +1078,10 @@ function Faq() {
                         Hal yang paling sering ditanyakan sebelum try-out
                         pertama.
                     </p>
+                    <SubtestArt
+                        type="TKP"
+                        className="mt-10 hidden w-64 text-primary opacity-50 lg:block"
+                    />
                 </div>
                 <div data-anim="stagger" className="flex flex-col">
                     {FAQ.map(([q, a], i) => (
@@ -1357,8 +1391,15 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
     const href = signedIn ? packages() : register();
 
     return (
-        <section id="harga" className="scroll-mt-20">
+        <section
+            id="harga"
+            className="relative isolate scroll-mt-20 overflow-hidden"
+        >
             <div className="mx-auto max-w-6xl px-5 py-24 sm:px-8">
+                <div
+                    aria-hidden
+                    className="batik text-primary opacity-8 lg:opacity-20"
+                />
                 <div data-anim="stagger" className="max-w-xl">
                     <div>
                         <Tag>Harga</Tag>
@@ -1385,7 +1426,7 @@ function Pricing({ signedIn }: { signedIn: boolean }) {
                             className={cn(
                                 'flex flex-col rounded-lg card-line p-7 transition-colors duration-300 sm:p-8',
                                 plan.featured
-                                    ? 'border-primary bg-secondary/70'
+                                    ? 'vivid vivid-deep'
                                     : 'bg-card hover:border-primary',
                             )}
                         >
@@ -1471,8 +1512,15 @@ const TUTORS = [
 
 function Tutors() {
     return (
-        <section id="tutor" className="scroll-mt-20 bg-muted/60">
+        <section
+            id="tutor"
+            className="relative isolate scroll-mt-20 overflow-hidden bg-linear-to-b from-secondary to-background"
+        >
             <div className="mx-auto max-w-6xl px-5 py-24 sm:px-8">
+                <SubtestArt
+                    type="TWK"
+                    className="absolute top-14 right-[max(1.25rem,calc(50%-34rem))] -z-10 hidden w-72 text-primary opacity-35 lg:block"
+                />
                 <div data-anim="stagger" className="max-w-xl">
                     <div>
                         <Tag>Tutor</Tag>
@@ -1509,7 +1557,7 @@ function Tutors() {
                                         }}
                                     />
                                 </div>
-                                <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-full border-4 border-muted bg-card px-4 py-1 text-sm font-bold">
+                                <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-full border-4 border-primary bg-card px-4 py-1 text-sm font-bold">
                                     {t.subject}
                                 </span>
                             </div>

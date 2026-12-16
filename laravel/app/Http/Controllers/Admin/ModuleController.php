@@ -37,6 +37,7 @@ class ModuleController extends Controller
     public function store(Request $request): RedirectResponse
     {
         DB::table('modules')->insert([...$this->validated($request), 'created_at' => now(), 'updated_at' => now()]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Modul ditambahkan.']);
 
         return to_route('admin.modules.index');
     }
@@ -44,6 +45,7 @@ class ModuleController extends Controller
     public function update(Request $request, int $module): RedirectResponse
     {
         abort_unless(DB::table('modules')->where('id', $module)->update([...$this->validated($request), 'updated_at' => now()]), 404);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Perubahan modul disimpan.']);
 
         return to_route('admin.modules.index');
     }
@@ -51,6 +53,8 @@ class ModuleController extends Controller
     public function destroy(int $module): RedirectResponse
     {
         DB::table('modules')->where('id', $module)->delete(); // progress rows cascade
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Modul dihapus.']);
 
         return back();
     }

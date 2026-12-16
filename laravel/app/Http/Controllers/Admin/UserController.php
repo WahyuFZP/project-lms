@@ -35,6 +35,7 @@ class UserController extends Controller
             throw ValidationException::withMessages(['role' => 'Peran akun sendiri tidak bisa diubah.']);
         }
         DB::table('users')->where('id', $user)->update(['role' => $data['role'], 'updated_at' => now()]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Peran pengguna diubah.']);
 
         return back();
     }
@@ -51,6 +52,7 @@ class UserController extends Controller
             'user_id' => $user, 'attempts_left' => $data['attempts'], 'expires_at' => now()->addDays((int) $data['days']),
             'created_at' => now(), 'updated_at' => now(),
         ]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Kuota ditambahkan ke akun pengguna.']);
 
         return back();
     }

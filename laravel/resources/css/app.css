@@ -138,14 +138,14 @@
     --chart-4: #1c1917;
     --chart-5: #f5a623;
     --radius: 0.625rem;
-    --sidebar: #ffffff;
-    --sidebar-foreground: #1c1917;
-    --sidebar-primary: #1e40af;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e4ebfb;
-    --sidebar-accent-foreground: #172f80;
-    --sidebar-border: #e7e5e4;
-    --sidebar-ring: #1e40af;
+    --sidebar: #132257;
+    --sidebar-foreground: #e6ecfb;
+    --sidebar-primary: #ffffff;
+    --sidebar-primary-foreground: #172f80;
+    --sidebar-accent: #20357a;
+    --sidebar-accent-foreground: #e6ecfb;
+    --sidebar-border: #2e468f;
+    --sidebar-ring: #93b4f5;
 }
 
 .dark {
@@ -182,13 +182,13 @@
     --chart-3: #bccffa;
     --chart-4: #fafaf9;
     --chart-5: #f5b84a;
-    --sidebar: #1c1917;
+    --sidebar: #10193a;
     --sidebar-foreground: #e7e5e4;
     --sidebar-primary: #93b4f5;
     --sidebar-primary-foreground: #0d1b45;
     --sidebar-accent: #1b2c5e;
     --sidebar-accent-foreground: #d5e0fb;
-    --sidebar-border: #292524;
+    --sidebar-border: #263566;
     --sidebar-ring: #93b4f5;
 }
 
@@ -380,6 +380,25 @@ details[open]::details-content {
 }
 
 /*
+ * Batik kawung, the pattern participants know from office Fridays. Painted in the current text
+ * colour and faded out by --batik-fade, so it never sits at full strength behind copy.
+ */
+@utility batik {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: -10;
+    background-color: currentColor;
+    mask-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cg transform='translate(24 24)'%3E%3Cg transform='rotate(45)'%3E%3Cellipse cx='17' rx='13.5' ry='8'/%3E%3Cpath d='M12 0h10'/%3E%3C/g%3E%3Cg transform='rotate(135)'%3E%3Cellipse cx='17' rx='13.5' ry='8'/%3E%3Cpath d='M12 0h10'/%3E%3C/g%3E%3Cg transform='rotate(225)'%3E%3Cellipse cx='17' rx='13.5' ry='8'/%3E%3Cpath d='M12 0h10'/%3E%3C/g%3E%3Cg transform='rotate(315)'%3E%3Cellipse cx='17' rx='13.5' ry='8'/%3E%3Cpath d='M12 0h10'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(var(--batik-fade, to left), #000, transparent 75%);
+    mask-size:
+        48px 48px,
+        100% 100%;
+    mask-composite: intersect;
+}
+
+/*
  * Accent washes for dashboard cards: one hue, three depths (user request, so gradients are allowed here).
  * .vivid remaps the colour tokens inside the card so text, bars, links and icons turn white
  * without touching the components. Each stop keeps white text at 4.5:1 or more; muted text is
@@ -401,6 +420,7 @@ details[open]::details-content {
         --color-destructive: #fff;
         --color-ring: #fff;
         --color-highlight: #fff;
+        --color-highlight-foreground: var(--vivid-ink);
         --color-highlight-ink: #fff;
         color: #fff;
         background-image: linear-gradient(

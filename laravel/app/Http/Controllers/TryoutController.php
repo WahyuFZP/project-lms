@@ -57,20 +57,7 @@ class TryoutController extends Controller
                 JOIN blueprints b ON b.id = p.blueprint_id
                 JOIN exam_results r ON r.session_id = s.id
                 WHERE s.user_id = ? ORDER BY s.submitted_at DESC LIMIT 10', [$userId])),
-            // Every finished attempt, a page at a time; `history` above keeps the last 10 for the score chart.
-            'attempts' => DB::table('exam_sessions as s')
-                ->join('exam_packages as p', 'p.id', '=', 's.package_id')
-                ->join('exam_results as r', 'r.session_id', '=', 's.id')
-                ->where('s.user_id', $userId)
-                ->orderByDesc('s.submitted_at')
-                ->select('s.id', 'p.name', 's.submitted_at', 'r.total', 'r.passed', DB::raw('p.formation_id IS NOT NULL AS skb'))
-                ->paginate(6, pageName: 'riwayat')->withQueryString(),
-            'stats' => DB::selectOne('
-                SELECT COUNT(*) AS taken, MAX(r.total) AS best, ROUND(AVG(r.total))::int AS average,
-                       COUNT(*) FILTER (WHERE r.passed) AS passed
-                FROM exam_results r JOIN exam_sessions s ON s.id = r.session_id
-                JOIN exam_packages p ON p.id = s.package_id
-                WHERE s.user_id = ? AND p.formation_id IS NULL', [$userId]), // SKD only; SKB has another scale
+            'stats' => self::stats($userId),
             // Lowest share of points over all finished attempts; links to the newest attempt with that topic.
             'weakTopics' => self::weakTopics($userId),
             'nextEvent' => DB::selectOne('
@@ -82,6 +69,35 @@ class TryoutController extends Controller
             'formation' => self::formation($request->user()->target_formation_id, $userId),
             'leaderboard' => self::leaderboard($userId),
         ]);
+    }
+
+    /** Every finished try-out, newest first, a page at a time. */
+    public function history(Request $request): Response
+    {
+        $userId = $request->user()->id;
+
+        return Inertia::render('history/index', [
+            'attempts' => DB::table('exam_sessions as s')
+                ->join('exam_packages as p', 'p.id', '=', 's.package_id')
+                ->join('exam_results as r', 'r.session_id', '=', 's.id')
+                ->where('s.user_id', $userId)
+                ->orderByDesc('s.submitted_at')
+                ->select('s.id', 'p.name', 's.submitted_at', 'r.total', 'r.passed', 'r.scores', DB::raw('p.formation_id IS NOT NULL AS skb'))
+                ->paginate(10)
+                ->through(fn ($a) => [...(array) $a, 'scores' => json_decode($a->scores, true)]),
+            'stats' => self::stats($userId),
+        ]);
+    }
+
+    /** SKD only; SKB has another scale. */
+    private static function stats(int $userId): object
+    {
+        return DB::selectOne('
+            SELECT COUNT(*) AS taken, MAX(r.total) AS best, ROUND(AVG(r.total))::int AS average,
+                   COUNT(*) FILTER (WHERE r.passed) AS passed
+            FROM exam_results r JOIN exam_sessions s ON s.id = r.session_id
+            JOIN exam_packages p ON p.id = s.package_id
+            WHERE s.user_id = ? AND p.formation_id IS NULL', [$userId]);
     }
 
     /** Topics by share of points earned across all submitted try-outs, weakest first. */
@@ -107,13 +123,14 @@ class TryoutController extends Controller
     {
         $today = ($now ?? now())->setTimezone('Asia/Jakarta')->startOfDay();
         $days = collect(DB::select("
-            SELECT (answered_at AT TIME ZONE 'Asia/Jakarta')::date AS day, COUNT(*) AS answered FROM (
-                SELECT a.answered_at FROM exam_answers a JOIN exam_sessions s ON s.id = a.session_id
+            SELECT (answered_at AT TIME ZONE 'Asia/Jakarta')::date AS day, COUNT(*) AS answered,
+                   COUNT(*) FILTER (WHERE tryout) AS tryout FROM (
+                SELECT a.answered_at, true AS tryout FROM exam_answers a JOIN exam_sessions s ON s.id = a.session_id
                 WHERE s.user_id = ? AND a.option_id IS NOT NULL
                 UNION ALL
-                SELECT answered_at FROM practice_answers WHERE user_id = ?
+                SELECT answered_at, false FROM practice_answers WHERE user_id = ?
             ) x WHERE answered_at >= ? GROUP BY 1", [$userId, $userId, $today->copy()->subDays(60)]))
-            ->pluck('answered', 'day');
+            ->keyBy('day');
 
         // A streak survives until the end of today, so it counts back from yesterday when today is still empty.
         $day = $days->has($today->toDateString()) ? $today->copy() : $today->copy()->subDay();
@@ -123,7 +140,21 @@ class TryoutController extends Controller
             $day = $day->subDay();
         }
 
-        return ['today' => (int) ($days[$today->toDateString()] ?? 0), 'target' => self::DAILY_TARGET, 'streak' => $streak];
+        $monday = $today->copy()->startOfWeek(CarbonInterface::MONDAY);
+        $week = array_map(function (int $i) use ($monday, $days) {
+            $date = $monday->copy()->addDays($i)->toDateString();
+            $tryout = (int) ($days->get($date)->tryout ?? 0);
+
+            return ['date' => $date, 'tryout' => $tryout, 'practice' => (int) ($days->get($date)->answered ?? 0) - $tryout];
+        }, range(0, 6));
+
+        return [
+            'date' => $today->toDateString(),
+            'today' => (int) ($days->get($today->toDateString())->answered ?? 0),
+            'target' => self::DAILY_TARGET,
+            'streak' => $streak,
+            'week' => $week,
+        ];
     }
 
     // shortcut: one target for everyone; make it a profile setting if users ask to change it.

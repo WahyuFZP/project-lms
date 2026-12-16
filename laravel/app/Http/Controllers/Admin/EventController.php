@@ -61,6 +61,7 @@ class EventController extends Controller
                 'review_opens_at' => $closes->addSeconds($package->duration_sec),
             ]);
         });
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Jadwal try-out akbar disimpan.']);
 
         return back();
     }
@@ -73,6 +74,7 @@ class EventController extends Controller
             throw ValidationException::withMessages(['event' => 'Event yang sudah dikerjakan peserta tidak bisa dihapus.']);
         }
         DB::table('events')->where('id', $event)->delete();
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Jadwal try-out akbar dihapus.']);
 
         return back();
     }

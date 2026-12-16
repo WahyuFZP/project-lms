@@ -44,6 +44,7 @@ class SavedQuestionController extends Controller
         // Saving shows keys later, so only questions the user has already seen reviewed.
         abort_unless(QuestionAccess::reviewedBy($request->user()->id, $question), 403);
         DB::table('saved_questions')->insertOrIgnore(['user_id' => $request->user()->id, 'question_id' => $question]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Soal disimpan. Buka lagi di menu Soal tersimpan.']);
 
         return back();
     }
@@ -51,6 +52,7 @@ class SavedQuestionController extends Controller
     public function destroy(Request $request, int $question): RedirectResponse
     {
         DB::table('saved_questions')->where('user_id', $request->user()->id)->where('question_id', $question)->delete();
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Soal dihapus dari daftar tersimpan.']);
 
         return back();
     }
